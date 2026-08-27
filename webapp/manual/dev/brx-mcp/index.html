@@ -34,6 +34,7 @@
 <h1>Getting started with <code>brx-mcp</code></h1>
 <p class="subtitle">From <code>pip install</code> to a live game in six commands — plus the MCP tools for driving a gun from an AI agent</p>
 <p class="meta"><span class="lv">Last verified <time datetime="2026-08-27">2026-08-27</time></span><a class="md-link" href="/manual/dev/brx-mcp.md">View as Markdown</a></p>
+<details class="legend"><summary>What the badges mean</summary><ul><li><span class="badge b-bench" title="Verified on our bench"><i aria-hidden="true">✅</i><span>bench</span></span> Verified on our bench</li><li><span class="badge b-official" title="Official Battle Company docs"><i aria-hidden="true">📖</i><span>official</span></span> Official Battle Company docs</li><li><span class="badge b-apk" title="Decoded from the Callsign app"><i aria-hidden="true">🔍</i><span>app</span></span> Decoded from the Callsign app</li><li><span class="badge b-community" title="Community-reported"><i aria-hidden="true">👥</i><span>community</span></span> Community-reported</li><li><span class="badge b-software" title="Built + software-tested"><i aria-hidden="true">🧪</i><span>software</span></span> Built + software-tested</li><li><span class="badge b-spec" title="Specified only"><i aria-hidden="true">📐</i><span>spec</span></span> Specified only</li><li><span class="badge b-wip" title="Under construction"><i aria-hidden="true">🚧</i><span>under construction</span></span> Under construction</li></ul><p>Nothing unconfirmed is published — see <a href="/credits/">Credits &amp; sourcing</a>.</p></details>
 </header>
 <section class="blk blk-callout co-info" data-type="callout"><aside class="callout info" role="note"><p><code>brx-mcp</code> is the project&#39;s lab instrument: a pure-Python (<code>bleak</code> + <code>mcp</code>) CLI and MCP server that runs on <strong>whichever machine owns the Bluetooth radio</strong> — Windows, macOS or Linux. It enforces the known-safe list, refuses malformed frames, records every session, and has a <code>panic</code> tool.</p><p class="src"><span>Source:</span> README.md (quickstart, Safety)</p></aside></section>
 <section class="blk blk-code" data-type="code"><pre><code class="language-bash"># on the machine with the BLE radio (Windows PowerShell, macOS terminal, or Linux):
@@ -100,8 +101,8 @@ claude mcp add brx -- python.exe -m brx_mcp
 <td><code>ir-capture</code> · <code>ir-emit</code> · <code>ir-range</code></td>
 <td>Drive the ESP32 IR transceiver rig</td>
 </tr>
-</tbody></table>
-</div><p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/mcp/brx_mcp/__main__.py" rel="noopener">mcp/brx_mcp/__main__.py</a> (dispatch table)</p></section>
+</tbody></table></div>
+<p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/mcp/brx_mcp/__main__.py" rel="noopener">mcp/brx_mcp/__main__.py</a> (dispatch table)</p></section>
 <section class="blk blk-table" data-type="table"><h2 id="mcp-tools-what-an-agent-can-call">MCP tools (what an agent can call)</h2><div class="table-wrap"><table>
 <thead>
 <tr>
@@ -141,8 +142,8 @@ claude mcp add brx -- python.exe -m brx_mcp
 <td>Resources: <code>protocol_doc</code>, <code>known_devices</code>, <code>capture</code></td>
 <td>The protocol reference, the device registry, capture files</td>
 </tr>
-</tbody></table>
-</div><p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/mcp/brx_mcp/server.py" rel="noopener">mcp/brx_mcp/server.py</a></p></section>
+</tbody></table></div>
+<p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/mcp/brx_mcp/server.py" rel="noopener">mcp/brx_mcp/server.py</a></p></section>
 <section class="blk blk-callout co-tip" data-type="callout"><aside class="callout tip" role="note" id="platform-notes"><strong class="co-title">Platform notes.</strong><p>macOS: grant your terminal Bluetooth permission; CoreBluetooth reports per-machine <strong>UUIDs instead of MAC addresses</strong>, so never pattern-match on address format and expect to re-scan per machine. Gen1 taggers use Bluetooth Classic — <code>bleak</code> is BLE-only, so pair in the OS and use the serial port (guide todo). Captures and the device registry live in <code>~/.brx-mcp/</code>.</p><p class="src"><span>Source:</span> README.md; CLAUDE.md; <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/gotchas.md" rel="noopener">docs/gotchas.md</a></p></aside></section>
 <section class="blk blk-steps" data-type="steps"><h2 id="recommended-first-session-safe-order">Recommended first session (safe order)</h2><div class="steps"><ol>
 <li><code>scan</code> → note the address. <code>identify</code> → confirm <code>$PONG</code> and read the <code>$VERSION</code> reply.</li>

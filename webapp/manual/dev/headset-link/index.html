@@ -34,6 +34,7 @@
 <h1>Headset, link and what survives</h1>
 <p class="subtitle">Which state lives where — and what a BLE drop, a headset switch-off, or a power-cycle each wipe</p>
 <p class="meta"><span class="badge b-bench" title="Verified on our bench"><i aria-hidden="true">✅</i><span>bench</span></span><span class="badge b-apk" title="Decoded from the Callsign app"><i aria-hidden="true">🔍</i><span>app</span></span><span class="badge b-community" title="Community-reported"><i aria-hidden="true">👥</i><span>community</span></span><span class="lv">Last verified <time datetime="2026-08-27">2026-08-27</time></span><a class="md-link" href="/manual/dev/headset-link.md">View as Markdown</a></p>
+<details class="legend"><summary>What the badges mean</summary><ul><li><span class="badge b-bench" title="Verified on our bench"><i aria-hidden="true">✅</i><span>bench</span></span> Verified on our bench</li><li><span class="badge b-official" title="Official Battle Company docs"><i aria-hidden="true">📖</i><span>official</span></span> Official Battle Company docs</li><li><span class="badge b-apk" title="Decoded from the Callsign app"><i aria-hidden="true">🔍</i><span>app</span></span> Decoded from the Callsign app</li><li><span class="badge b-community" title="Community-reported"><i aria-hidden="true">👥</i><span>community</span></span> Community-reported</li><li><span class="badge b-software" title="Built + software-tested"><i aria-hidden="true">🧪</i><span>software</span></span> Built + software-tested</li><li><span class="badge b-spec" title="Specified only"><i aria-hidden="true">📐</i><span>spec</span></span> Specified only</li><li><span class="badge b-wip" title="Under construction"><i aria-hidden="true">🚧</i><span>under construction</span></span> Under construction</li></ul><p>Nothing unconfirmed is published — see <a href="/credits/">Credits &amp; sourcing</a>.</p></details>
 </header>
 <section class="blk blk-compare" data-type="compare"><h2 id="state-survival-matrix">State survival matrix</h2><div class="table-wrap"><table>
 <thead>
@@ -101,8 +102,8 @@
 <td>Cleared</td>
 <td><span class="badge b-bench" title="Verified on our bench"><i aria-hidden="true">✅</i><span>bench</span></span></td>
 </tr>
-</tbody></table>
-</div><p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/protocol/brx-protocol.md" rel="noopener">protocol/brx-protocol.md</a> §7r (E1), §7n; <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/experiment-log.md" rel="noopener">docs/experiment-log.md</a> (2026-08-24 $NAME; EMP recovery matrix)</p></section>
+</tbody></table></div>
+<p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/protocol/brx-protocol.md" rel="noopener">protocol/brx-protocol.md</a> §7r (E1), §7n; <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/experiment-log.md" rel="noopener">docs/experiment-log.md</a> (2026-08-24 $NAME; EMP recovery matrix)</p></section>
 <section class="blk blk-diagram" data-type="diagram"><figure class="fig fig-svg fig-pending" id="DEV-09" style="--ratio:16/9"><div class="ph ph-svg" role="img" aria-label="Grid: rows = config, alive/dead+pools, ammo, `$TID`/LED colour, `$NAME`, player id, score/clock, fn-23 state; columns = BLE drop, headset off, power-cycle. Cells filled blue &quot;survives&quot;, amber &quot;wiped&quot;, grey &quot;never on gun / untested&quot;, each with a two-word note."><span class="ph-id">DEV-09</span><span class="ph-kind">diagram pending</span></div><figcaption>The matrix above as a grid graphic.</figcaption></figure><p class="src"><span>Source:</span> as above</p></section>
 <section class="blk blk-callout co-warn" data-type="callout"><aside class="callout warn" role="note" id="headset-off-no-ble"><strong class="co-title">Headset off = no BLE.</strong><p>Switching a linked headset off makes the gun send <code>$DISCONNECT,*</code> and drop. A headset-less gun &quot;connects&quot;, answers a quick <code>$PING</code>, then dies within seconds and echoes <strong>nothing</strong> to a config head. A power-cycled gun needs its headset re-linked before BLE holds. <strong>A held link plus <code>$ALCD</code> echoes <em>is</em> the headset check</strong> — there is no dedicated probe. The official app silently drops a headset-less gun within ~1.2 s.</p><p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/protocol/brx-protocol.md" rel="noopener">protocol/brx-protocol.md</a> §7m, §7r</p></aside></section>
 <section class="blk blk-table" data-type="table"><h2 id="headset-behaviours-native-autonomous-they-work-under-any-hos">Headset behaviours (native, autonomous — they work under any host&#39;s game head)</h2><div class="table-wrap"><table>
@@ -128,8 +129,8 @@
 <td>During play — normal</td>
 <td><span class="badge b-bench" title="Verified on our bench"><i aria-hidden="true">✅</i><span>bench</span></span> (operator)</td>
 </tr>
-</tbody></table>
-</div><p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/experiment-log.md" rel="noopener">docs/experiment-log.md</a> (2026-08-27 headset LED)</p></section>
+</tbody></table></div>
+<p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/experiment-log.md" rel="noopener">docs/experiment-log.md</a> (2026-08-27 headset LED)</p></section>
 <section class="blk blk-table" data-type="table"><h2 id="other-headset-facts">Other headset facts</h2><div class="table-wrap"><table>
 <thead>
 <tr>
@@ -173,8 +174,8 @@
 <td>APK + captures</td>
 <td><span class="badge b-apk" title="Decoded from the Callsign app"><i aria-hidden="true">🔍</i><span>app</span></span> <span class="badge b-bench" title="Verified on our bench"><i aria-hidden="true">✅</i><span>bench</span></span></td>
 </tr>
-</tbody></table>
-</div><p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/protocol/brx-protocol.md" rel="noopener">protocol/brx-protocol.md</a> §7h, §7m, §7r, tok1 section; <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/experiment-log.md" rel="noopener">docs/experiment-log.md</a> (2026-08-27)</p></section>
+</tbody></table></div>
+<p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/protocol/brx-protocol.md" rel="noopener">protocol/brx-protocol.md</a> §7h, §7m, §7r, tok1 section; <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/experiment-log.md" rel="noopener">docs/experiment-log.md</a> (2026-08-27)</p></section>
 <section class="blk blk-callout co-tip" data-type="callout"><aside class="callout tip" role="note" id="screamers"><strong class="co-title">Screamers.</strong><p>A tagger left powered all day can stop holding BLE — advertising normally but connect-then-drop or hanging on connect — the community-documented &quot;screamer&quot; state. Power-rest guns between sessions; keep them charged (firmware won&#39;t re-pair below a battery threshold).</p><p class="src"><span>Source:</span> <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/gotchas.md" rel="noopener">docs/gotchas.md</a>; <a href="https://github.com/tony99nyr/open-brx/blob/main/docs/experiment-log.md" rel="noopener">docs/experiment-log.md</a> (2026-08-26 screamer)</p></aside></section>
 
 </article>
