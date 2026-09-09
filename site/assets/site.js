@@ -93,4 +93,129 @@
         body.innerHTML = `<tr><td colspan="${cols.length}">This table could not load (${err.message}). The data file is at <code>/data/${key}.json</code>.</td></tr>`;
       });
   }
+  // ---- search ----
+  // These pages run long, so a result must land on a HEADING, not a page. And what people look up
+  // in a protocol reference is a symbol: an exact identifier hit outranks everything else.
+  const form = document.querySelector('.find');
+  if (form) {
+    const input = form.querySelector('#q');
+    const panel = form.querySelector('#results');
+    let rows = null, active = -1, items = [];
+
+    const load = () => rows ? Promise.resolve(rows) : fetch('/data/search.json')
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(d => (rows = d.map(r => ({ ...r, lb: flat(r.b || '') }))))
+      .catch(err => { rows = []; panel.innerHTML = `<p class="r-none">Search could not load (${err.message}).</p>`; return rows; });
+
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const mark = (t, q) => {
+      const i = t.toLowerCase().replace(/['\u2019]/g, '').indexOf(q);
+      if (i < 0) return esc(t);
+      return `${esc(t.slice(0, i))}<mark>${esc(t.slice(i, i + q.length))}</mark>${esc(t.slice(i + q.length))}`;
+    };
+
+    // A section that DEFINES a symbol beats one that merely mentions it, so the heading is checked
+    // first. Otherwise "$WEAP" ranked an audio page above "$WEAP: the weapon definition".
+    const flat = t => String(t).toLowerCase().replace(/['\u2019]/g, '');
+    // Show the sentence that matched, not the section's first line.
+    const snippet = (r, q) => {
+      const body = r.b || '';
+      if (!body) return '';
+      const i = r.lb.indexOf(q);
+      if (i < 0) return `<span class="r-t">${esc(body.slice(0, 110))}</span>`;
+      const from = Math.max(0, i - 42);
+      const cut = body.slice(from, from + 150);
+      return `<span class="r-t">${from ? '&hellip;' : ''}${mark(cut, q)}&hellip;</span>`;
+    };
+
+    const score = (r, q) => {
+      const h = flat(r.h);
+      const ids = ' ' + r.x.toLowerCase() + ' ';
+      if (h === q) return 0;
+      if (h.includes(q)) return 1;                          // "$WEAP: the weapon definition"
+      if (ids.includes(' ' + q + ' ')) return 2;            // exact symbol in the body
+      if (r.x.toLowerCase().includes(q)) return 3;          // partial symbol
+      if (r.lb.includes(q)) return 4;
+      return 99;
+    };
+    // Tie-break: the section that says it MOST is the one that is about it.
+    // Ties are common for a symbol that two pages mention. The section that is ABOUT symbols
+    // carries dozens of them; a passing mention carries one. So: how often it says the word,
+    // then how symbol-dense the section is. That puts "t14" on the $WEAP token map rather than
+    // on a voice-pack table that happens to name it once.
+    const weight = (r, q) => {
+      const hits = (flat(r.x) + ' ' + r.lb).split(q).length - 1;
+      const density = Math.min(r.x ? r.x.split(' ').length : 0, 40);
+      return -(hits * 1000 + density);
+    };
+
+    // Multi-word: every word must appear somewhere in the section. "headset pairing" found nothing
+    // when it was treated as one literal string.
+    const scoreQuery = (r, q) => {
+      const words = q.split(/\s+/).filter(Boolean);
+      if (words.length < 2) return score(r, q);
+      const hay = flat(r.h + ' ' + r.x) + ' ' + r.lb;
+      if (!words.every(w => hay.includes(w))) return 99;
+      return flat(r.h).includes(q) ? 1 : 3;
+    };
+
+    const render = hits => {
+      items = hits;
+      active = hits.length ? 0 : -1;
+      if (!hits.length) {
+        panel.innerHTML = `<p class="r-none">Nothing matches ${esc(JSON.stringify(input.value.trim()))}.</p>`;
+      } else {
+        const q = input.value.trim().toLowerCase();
+        panel.innerHTML = hits.map((r, i) => `<a role="option" href="${r.u}" id="r${i}"${i === 0 ? ' aria-selected="true" class="on"' : ' aria-selected="false"'}>
+          <span class="r-h">${mark(r.h, q)}</span><span class="r-p">${esc(r.p)}</span>
+          ${snippet(r, q)}</a>`).join('');
+      }
+      panel.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    };
+
+    const close = () => {
+      panel.hidden = true; active = -1; items = [];
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    };
+
+    const move = d => {
+      if (!items.length) return;
+      active = (active + d + items.length) % items.length;
+      [...panel.children].forEach((el, i) => {
+        const on = i === active;
+        el.classList.toggle('on', on);
+        el.setAttribute('aria-selected', String(on));
+        if (on) { el.scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', el.id); }
+      });
+    };
+
+    input.addEventListener('input', async () => {
+      // drop apostrophes so "wont fire" finds "won't fire"
+      const q = input.value.trim().toLowerCase().replace(/['\u2019]/g, '');
+      if (q.length < 2) return close();
+      const data = await load();
+      if (!data.length) return;
+      const hits = data.map(r => [scoreQuery(r, q), weight(r, q.split(/\s+/)[0]), r]).filter(([s]) => s < 99)
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map(([, , r]) => r);
+      render(hits);
+    });
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter' && items[active]) { e.preventDefault(); location.href = items[active].u; }
+      else if (e.key === 'Escape') { close(); input.blur(); }
+    });
+
+    document.addEventListener('click', e => { if (!form.contains(e.target)) close(); });
+    // "/" jumps to search, the convention on a reference site; cmd-K too for the people who expect it
+    document.addEventListener('keydown', e => {
+      const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+      if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault(); input.focus(); input.select();
+      }
+    });
+  }
 })();
