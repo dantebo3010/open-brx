@@ -1,0 +1,131 @@
+/* Open BRX site. A documentation page: one column, readable, light and dark. */
+
+:root {
+  --bg: #ffffff; --panel: #f6f7f9; --ink: #1a1d21; --muted: #5b6470;
+  --line: #d9dde3; --line-strong: #6b7684; --accent: #0b6bcb; --code-bg: #f2f4f7;
+  color-scheme: light;
+}
+/* no data-theme = follow the reader's system setting */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --panel: #161b22; --ink: #e6edf3; --muted: #9aa4b2;
+    --line: #2a313b; --line-strong: #7d8899; --accent: #58a6ff; --code-bg: #161b22;
+    color-scheme: dark;
+  }
+}
+/* an explicit choice wins in both directions */
+:root[data-theme="dark"] {
+  --bg: #0e1116; --panel: #161b22; --ink: #e6edf3; --muted: #9aa4b2;
+  --line: #2a313b; --line-strong: #7d8899; --accent: #58a6ff; --code-bg: #161b22;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #ffffff; --panel: #f6f7f9; --ink: #1a1d21; --muted: #5b6470;
+  --line: #d9dde3; --line-strong: #6b7684; --accent: #0b6bcb; --code-bg: #f2f4f7;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+:where(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px;
+}
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--accent); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--bg); padding: 8px; z-index: 10; }
+
+/* ---- chrome ---- */
+.top {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.brand { font-weight: 700; text-decoration: none; color: var(--ink); }
+.topnav { display: flex; gap: 14px; flex-wrap: wrap; margin-right: auto; }
+.topnav a { color: var(--muted); text-decoration: none; padding: 6px 2px; min-height: 36px; display: inline-flex; align-items: center; }
+.topnav a:hover, .topnav a[aria-current="page"] { color: var(--ink); }
+.topnav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.theme {
+  background: none; border: 1px solid var(--line-strong); color: var(--ink);
+  border-radius: 6px; padding: 8px 12px; min-height: 36px; cursor: pointer; font: inherit; font-size: 14px;
+}
+main { max-width: 62rem; margin: 0 auto; padding: 24px 20px 64px; }
+footer {
+  border-top: 1px solid var(--line); padding: 20px; color: var(--muted);
+  font-size: 14px; max-width: 62rem; margin: 0 auto;
+}
+
+/* ---- text ---- */
+h1 { font-size: 2rem; line-height: 1.2; margin: 8px 0 4px; }
+h2 { font-size: 1.4rem; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.1rem; margin: 24px 0 4px; }
+h2, h3 { scroll-margin-top: 16px; }
+p, ul, ol { margin: 12px 0; }
+li { margin: 4px 0; }
+.meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+blockquote {
+  margin: 16px 0; padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--accent); color: var(--ink);
+}
+blockquote p { margin: 8px 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+
+/* ---- toc ---- */
+.toc {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px 16px; margin: 16px 0 24px;
+}
+.toc p { margin: 0 0 6px; font-weight: 600; font-size: 14px; color: var(--muted); }
+.toc ul { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.toc li { break-inside: avoid; }
+
+/* ---- code ---- */
+/* a long wire frame in inline code has no spaces, so let it break rather than push the page wide */
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+p, li, td, th, dd { overflow-wrap: break-word; }
+pre {
+  position: relative; background: var(--code-bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+pre .copy {
+  position: absolute; top: 8px; right: 8px; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 10px;
+  min-height: 32px; font: inherit; font-size: 12px; cursor: pointer;
+}
+
+/* ---- tables ---- */
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel); position: sticky; top: 0; font-weight: 600; }
+tbody tr:hover { background: var(--panel); }
+
+/* ---- generated tables ---- */
+.dt-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.dt-bar input {
+  flex: 1 1 220px; padding: 8px 12px; min-height: 36px; font: inherit;
+  border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); color: var(--ink);
+}
+.dt-count { color: var(--muted); font-size: 14px; }
+.dt-note { color: var(--muted); font-size: 13px; }
+.dt [data-more] {
+  background: var(--bg); border: 1px solid var(--line-strong); color: var(--ink);
+  border-radius: 6px; padding: 8px 14px; min-height: 36px; font: inherit; cursor: pointer;
+}
+.todo { background: #ffd5d5; color: #7a0000; padding: 8px 12px; border-radius: 6px; }
+
+@media (max-width: 640px) {
+  main { padding: 16px 14px 48px; }
+  h1 { font-size: 1.6rem; }
+  .toc ul { columns: 1; }
+  /* eight nav links wrap to three rows and eat the first screen; tighten rather than hide,
+     because a burger that opens a drawer is more machinery than this site needs */
+  .top { padding: 8px 14px; gap: 8px 12px; }
+  .topnav { gap: 4px 12px; font-size: 14px; order: 3; width: 100%; }
+  .topnav a { min-height: 32px; }
+  .theme { padding: 6px 10px; min-height: 32px; }
+}
