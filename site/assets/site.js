@@ -44,7 +44,13 @@
 
     head.innerHTML = `<tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr>`;
 
-    const cell = v => v === null || v === undefined || v === '' ? 'n/a' : String(v);
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const cell = (v, r, key) => {
+      if (v === null || v === undefined || v === '') return 'n/a';
+      // an unconfirmed machine transcription is marked, not passed off as a known meaning
+      if (key === 'meaning' && r.heard === false) return `<i class="unheard">${esc(v)}</i>`;
+      return esc(v);
+    };
     const render = () => {
       const q = search.value.trim().toLowerCase();
       const hits = q ? rows.filter(r => cols.some(c => String(r[c[0]] ?? '').toLowerCase().includes(q))) : rows;
@@ -54,7 +60,7 @@
         return;
       }
       body.innerHTML = hits.slice(0, shown)
-        .map(r => `<tr>${cols.map(c => `<td>${cell(r[c[0]])}</td>`).join('')}</tr>`).join('');
+        .map(r => `<tr>${cols.map(c => `<td>${cell(r[c[0]], r, c[0])}</td>`).join('')}</tr>`).join('');
       if (hits.length > shown) {
         body.insertAdjacentHTML('beforeend',
           `<tr><td colspan="${cols.length}"><button type="button" data-more>Show ${Math.min(PAGE, hits.length - shown)} more</button></td></tr>`);
