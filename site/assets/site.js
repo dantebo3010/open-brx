@@ -71,8 +71,11 @@
       if (!e.target.closest('[data-more]')) return;
       shown += PAGE;
       render();
-      // the button destroys itself on re-render, which dropped focus to <body>
-      body.querySelector('[data-more]')?.focus();
+      // the button destroys itself on re-render, which dropped focus to <body>. On the LAST click
+      // there is no next button, so fall back to the live count: focus should stay in the table.
+      const next = body.querySelector('[data-more]');
+      if (next) next.focus();
+      else { count.setAttribute('tabindex', '-1'); count.focus(); }
     });
 
     fetch(`/data/${key}.json`)
