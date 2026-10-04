@@ -27,6 +27,8 @@
     {
       "at": "armed_before_t0",
       "state": {"phase":"armed","alive":false,"spawned":false,"hp":0,"armor":0,"shield":0,"activeSlot":0,"ammo":0,"reserve":0,"deaths":0,"spawnLost":false,"reconciling":false},
+      "facts": [],
+      "reports": [],
       "writes": [
         "$STOP,*",
         "$PHONE,*",
@@ -81,6 +83,8 @@
     {
       "at": "t0_spawn_lost",
       "state": {"phase":"live","alive":true,"spawned":true,"hp":0,"armor":0,"shield":0,"activeSlot":0,"ammo":0,"reserve":0,"deaths":0,"spawnLost":false,"reconciling":false},
+      "facts": [],
+      "reports": [],
       "writes": [
         "$PSET,7,1,45,70,0,50,,H44,JAD,VA3,,,,,VA7,H06,,H36,H21,X49,U15,W71,,*",
         "$PLAYX,0,*",
@@ -98,6 +102,8 @@
     {
       "at": "checked_and_resent",
       "state": {"phase":"live","alive":true,"spawned":true,"hp":45,"armor":70,"shield":0,"activeSlot":0,"ammo":32,"reserve":192,"deaths":0,"spawnLost":false,"reconciling":false},
+      "facts": [],
+      "reports": [{"kind":"ack_config","body":{"config_id":"golden-tdm","ok":true,"gun_echo":"$LCD,0,0,0,0,0,0,*"}}],
       "writes": [
         "$LIFE,0,0,0,*",
         "$HLED,6,2,120,120,10,2,*",
@@ -123,6 +129,8 @@
     {
       "at": "alive_and_settled",
       "state": {"phase":"live","alive":true,"spawned":true,"hp":45,"armor":70,"shield":0,"activeSlot":0,"ammo":32,"reserve":192,"deaths":0,"spawnLost":false,"reconciling":false},
+      "facts": [],
+      "reports": [],
       "writes": []
     }
   ]
