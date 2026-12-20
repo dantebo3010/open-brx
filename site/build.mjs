@@ -40,6 +40,7 @@ const PAGES = [
   { file: 'platform/modes.md', slug: '/docs/modes', section: 'docs', nav: 'Modes and setup', layout: 'doc' },
   { file: 'platform/leds.md', slug: '/docs/leds', section: 'docs', nav: 'The lights', layout: 'doc' },
   { file: 'platform/download.md', slug: '/download', section: 'docs', nav: 'Download', layout: 'doc' },
+  { file: 'platform/privacy.md', slug: '/privacy', section: 'docs', nav: null, layout: 'doc' },
   { file: 'manual/index.md', slug: '/manual', section: 'manual', nav: null, layout: 'manual' },
   { file: 'manual/hardware.md', slug: '/manual/hardware', section: 'manual', nav: 'Hardware', layout: 'doc' },
   { file: 'manual/operate.md', slug: '/manual/operate', section: 'manual', nav: 'Operate', layout: 'doc' },

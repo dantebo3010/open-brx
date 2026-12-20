@@ -23,6 +23,8 @@ cd open-brx
 ```
 
 On Windows, double-click `start.cmd` in the folder, or run `.\start.cmd` in PowerShell.
+On a Mac, you can double-click `Start Open BRX.command` in the folder instead: it opens Terminal and runs
+`./start.sh` for you.
 
 First, the script makes sure Node.js 22.12 or later is installed. If it is missing or too old, the script offers
 to install it (Homebrew on a Mac, winget on Windows). Then it prints five numbered steps:
@@ -56,6 +58,10 @@ Linux, open a terminal in the unzipped folder and run:
 ```
 sh start.sh
 ```
+
+On a Mac you can double-click `Start Open BRX.command` instead. A downloaded file is not signed by Apple. If
+macOS says it cannot verify it, click **Done**, open **System Settings > Privacy & Security**, click
+**Open Anyway** beside the file's name, then **Open**. macOS asks only once.
 
 The script cannot update a download: to get a newer version, download it again. To install git instead, see
 [git-scm.com](https://git-scm.com/downloads).
