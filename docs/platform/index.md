@@ -1,6 +1,6 @@
 # The BRX, unlocked.
 
-Open source software that turns stock Battle Company BRX taggers into a hosted game system. A laptop writes the match. A phone rides each tagger. No subscription, no venue Wi-Fi during play, and the taggers stay exactly as they shipped.
+Open source software that turns stock Battle Company BRX taggers into a hosted game system. A laptop writes the match. A phone rides each tagger. No subscription, no venue Wi-Fi during play, and the tagger firmware stays exactly as it shipped.
 
 - [Get the app](/download/)
 - [Read the BRX manual](/manual/)
@@ -15,7 +15,7 @@ counts
 
 ### A BRX is a laser tag gun. Open BRX is the software that runs the game.
 
-The Battle Company BRX is a rifle-shaped laser tag gun with a wireless sensor headset, sold by [Battle Company](https://battlecompany.com/) and built like it walked out of Halo: infrared shots, real hit sensing, a scope you sight in yourself, a speaker full of sounds. Battle Company built it as a serious system for home players, not a toy. Out of the box it plays a handful of built-in games from its own menu. Open BRX is free, open-source software that takes over the game: a laptop keeps score and sets the rules, a phone on each tagger shows the player what is happening, and the taggers themselves stay exactly as they shipped.
+The Battle Company BRX is a rifle-shaped laser tag gun with a wireless sensor headset, sold by [Battle Company](https://battlecompany.com/) and built like it walked out of Halo: infrared shots, real hit sensing, a scope you sight in yourself, a speaker full of sounds. Battle Company built it as a serious system for home players, not a toy. Out of the box it plays a handful of built-in games from its own menu. Open BRX is free, open-source software that takes over the game: a laptop keeps score and sets the rules, a phone on each tagger shows the player what is happening, and the tagger firmware stays exactly as it shipped.
 
 ## Mission Control
 
@@ -48,7 +48,7 @@ The BRX Companion holds the Bluetooth link to one tagger and shows what the tagg
 
 ### Every rule yours.
 
-Play the defaults or change the cap, the clock, respawn, health, armour and what each slot may carry. Save it. Modes are Python, and new ones are welcome.
+Play the defaults or change the cap, the clock, respawn, health, armour and what each slot may carry. Save it. Modes are open source, and new ones are welcome.
 
 ```data
 modes
@@ -76,15 +76,15 @@ huddemo
 
 ### Talk to your tagger.
 
-brx-mcp is the instrument underneath everything. A Python command line and an MCP server that drive a BRX over Bluetooth from Windows, macOS or Linux. Scan, identify, listen. Read firmware, battery and health. Write custom weapons. Load sound packs over USB. Capture and replay the IR word with the ESP32 rig.
+brx-mcp is the instrument underneath everything. A Python command line and an MCP server that drive a BRX over Bluetooth from a Windows or Mac laptop. Scan, identify, listen. Read firmware, battery and health. Write custom weapons. Search and play the 2,477 sounds on the gun. Capture and replay the IR word with the ESP32 rig.
 
 ```
 # find every tagger in range, then read one
 $ python -m brx_mcp scan
-Tactix-XXXX   FE:AD:FD:XX:XX:XX   -58 dBm
-Tactix-XXXX   FE:AD:FD:XX:XX:XX   -71 dBm
-$ python -m brx_mcp diagnose FE:AD:FD:XX:XX:XX
-firmware v4.32 · battery 7.9 V · ping answered
+  FE:AD:FD:XX:XX:XX  rssi=-58  name='Tactix2'
+  FE:AD:FD:XX:XX:XX  rssi=-71  name='Tactix2'
+$ python -m brx_mcp fleet
+  Tactix2              fw=v4.32     batt=  7.9V (80%)   ping=  40ms rssi=-58
 
 # or let an agent drive the bench over MCP
 > scan for taggers and read every battery
@@ -99,13 +99,13 @@ brx-mcp also speaks MCP, the protocol AI agents use to call tools. So an agent c
 
 ![A BRX smart grenade in hill mode, lit](/photos/grenade.jpg)
 
-A King of the Hill or Domination point is presence: a spare phone or an M5StickS3 sits on the objective and sends a Bluetooth beacon, and each player's phone knows when its player stands inside the circle. Set a BRX smart grenade to hill mode instead and it also works as a king-of-the-hill objective, shot rather than stood on: the taggers already see its beacon, so possession is read off the player's own tagger, with no base, no extra hardware and no firmware change. The same presence idea gives you respawn points: a spare phone works as one today.
+A King of the Hill or Domination point is presence: a spare phone or an M5StickS3 sits on the objective and sends a Bluetooth beacon, and each player's phone knows when its player stands inside the circle. A BRX smart grenade in hill mode also works as an objective, shot rather than stood on: the taggers already see its beacon, so possession is read off the player's own tagger, with no base, no extra hardware and no firmware change. You set it through the Mission Control API. The same presence idea gives you respawn points: a spare phone works as one.
 
 ## The kit
 
 ### A tagger, a headset, a phone and a mount.
 
-Everything a player carries. The tagger and headset are stock Battle Company BRX. The phone is any Android or iPhone with Bluetooth, running the BRX Companion. The mount is an ordinary rail phone clamp. The taggers stay exactly as they shipped.
+Everything a player carries. The tagger and headset are stock Battle Company BRX. The phone is an Android phone or an iPhone with Bluetooth, running the BRX Companion. The mount is an ordinary rail phone clamp. The tagger firmware stays exactly as it shipped.
 
 ![The kit laid out: BRX tagger, headset, phone with the HUD, and the rail mount](/photos/kit.jpg)
 
@@ -127,7 +127,7 @@ manual
 
 - **MIT licensed.** Run it yourself, change it, ship your own modes and sound packs.
 - **Nothing flashed.** Everything goes over the tagger's Bluetooth serial protocol. Your taggers still work with everything else.
-- **Field ready.** Start on a laptop hotspot. Players walk out of range and the game keeps running on the phones.
+- **Field ready.** Start on a travel router or a laptop hotspot. Players walk out of range and the game keeps running on the phones.
 - **Credit.** Protocol discovery: LaserTagMods (JEDGE / JBOX). Open BRX is independent and not endorsed by Battle Company.
 
 ## Get it

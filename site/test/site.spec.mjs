@@ -140,7 +140,7 @@ it('4a · the arsenal publishes CAPTURED wire values, never the rebalanced UI ba
   }
 
   // every published number equals its token in that weapon's own frame
-  const TOK = { dmg: 5, cycle_ms: 14, mag: 16, reserve: 40, reload_ms: 18, heat: 24, sound: 27 };   // reserve is t40, the player's spare rounds (F207); t17 is twice it
+  const TOK = { dmg: 5, cycle_ms: 14, mag: 16, reserve: 17, reload_ms: 18, heat: 24, sound: 27 };   // reserve is t17, the rounds the player carries; t40 is half of it (what a bare $WEAP leaves until $SPAWN)
   const drift = [];
   for (const r of rows) {
     const f = src.find(w => w.weapon_id === r.id).capture.frame.split(',');

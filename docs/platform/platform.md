@@ -61,10 +61,10 @@ Each phone holds a Bluetooth link to one tagger. Taggers hit each other by infra
 
 - **Bluetooth rides the player.** One phone, one tagger, in the same pocket. The link never leaves range, so the match runs from the bundle the phone already holds.
 - **The laptop goes dark on purpose.** Mission Control pushes the game, then talks to no tagger until the recap. Players scatter across a park and nothing stops.
-- **Wi-Fi is allowed to drop.** Kills, deaths and objective time queue on the phone and flush the next time it reaches Mission Control. Results can arrive late, but they are not lost.
+- **Wi-Fi is allowed to drop.** Kills, deaths and objective time queue on the phone and flush the next time it reaches Mission Control. Results can arrive late.
 - **No signal at go.** The start is a clock time agreed in advance. Every phone counts itself down, so the first second of the match needs no network at all.
 - **Backhaul for phones with data.** Turn the tunnel on in Mission Control and any phone with a data plan reaches it from wherever it has signal. Nothing to install or set up on the phone: the join code carries both addresses.
-- **Coverage is counted, not assumed.** Mission Control counts which phones can still reach it away from the Wi-Fi; the rule is on [Run a match](/docs/run-a-game). When every phone is covered, the score cap and last-one-standing ends reach every phone that keeps its signal. Either way, a phone Mission Control cannot hear finishes on the time limit.
+- **Coverage is counted, not assumed.** Mission Control counts which phones can still reach it away from the Wi-Fi; the rule is on [Run a match](/docs/run-a-game). When every phone is covered, the score cap reaches every phone that keeps its signal. Either way, a phone Mission Control cannot hear finishes on the time limit.
 
 What the shape costs, stated plainly:
 
@@ -85,12 +85,12 @@ Every phone keeps its own tally. As each one comes back into range, Mission Cont
 
 ```
 $ python -m brx_mcp scan
-Tactix-XXXX   FE:AD:FD:XX:XX:XX   -58 dBm
-$ python -m brx_mcp diagnose FE:AD:FD:XX:XX:XX
-firmware v4.32 · battery 7.9 V · ping answered
+  FE:AD:FD:XX:XX:XX  rssi=-58  name='Tactix2'
+$ python -m brx_mcp fleet
+  Tactix2              fw=v4.32     batt=  7.9V (80%)   ping=  40ms rssi=-58
 ```
 
-A Python command line and an MCP server for the tagger itself. Scan, diagnose, write a custom weapon, load a sound pack, capture the IR word. It is also the protocol AI agents use to call tools, so an agent can run the bench with you.
+A Python command line and an MCP server for the tagger itself. Scan, diagnose, write a custom weapon, play any sound on the gun, capture the IR word. It is also the protocol AI agents use to call tools, so an agent can run the bench with you.
 
 ## Get it
 

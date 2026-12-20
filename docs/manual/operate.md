@@ -1,5 +1,5 @@
 # Operating the BRX
-Last verified: 2026-10-16
+Last verified: 2026-12-20
 
 This page covers stock BRX gear: a tagger, a headset, maybe a grenade, and the Callsign app. It
 gets you from box on the table to a game running, using no laptop, cable, or BLE protocol; that
@@ -264,8 +264,8 @@ That is the classic headset lockout. Look at the headset: rainbow means re-pair 
 
 ### The phone app connects, then drops within a couple of seconds
 
-The app needs a paired headset and quietly disconnects without one. The gun is fine. Get the
-headset lit before you open the app.
+Without a linked headset, the gun drops the app's link about a second after it connects. The gun
+is not broken. Get the headset lit before you open the app.
 
 ### Only some guns joined the phone game
 
@@ -374,7 +374,7 @@ this section covers building a game and the gotchas that catch new users.
 
 **Callsign at a glance:**
 
-- Keep the phone within about 1 m of its gun for the whole match. It is the game engine.
+- Keep the phone mounted on its gun for the whole match. It is the game engine.
 - A hosted game typically takes about 1 minute to show up as joinable on a second phone. It
   round-trips through the cloud.
 - On connect the app sets the gun's volume, and Android and iOS send different values (see
@@ -476,13 +476,14 @@ while it runs.
 | Trigger only reloads / chirps | you are in a menu, the game has not started, or the gun is locked |
 | "Dead / out of ammo" noise on trigger | you are dead and a respawn station is set up, so go to the station |
 
-> **Where hits land.** The headset carries sensor domes front, left, right and back, and the gun
+> **Where hits land.** The headset carries four sensor domes, and the gun
 > has a sensor of its own. At field distances the dome that catches the shot is the one you were
 > facing with. Point-blank, IR floods every receiver and any dome can report it. The damage is
 > the same either way, because a dome hit is a hit.
 
-> **Dead means dead.** A tagger that is dead (out of health) ignores all incoming IR. It cannot
-> take a hit, be healed, or be armed by a station until it respawns.
+> **Dead means out of the fight.** A dead tagger cannot take a hit or be healed. In a stock game,
+> the one signal it still answers is the beacon of a respawn station that it was armed to. In a
+> game hosted from an app, only the host can bring it back.
 
 > **Warning: the "screamer".** Owners widely report this in hosted or online play. After about
 > an hour some guns fail with a loud buzz and need a reboot. They also report that a low battery
@@ -518,7 +519,7 @@ What the numbers on the box mean once the sun comes out.
 - **It bounces.** In small rooms and near walls a shot can reflect back onto your own headset.
   Use indoor mode indoors. On 2026-10-02 a wall bounce killed its own shooter with friendly fire off. That was
   seen once and is not yet repeated.
-- **The headset is the bigger target.** Head-height domes on four sides catch far more than the
+- **The headset is the bigger target.** Four head-height domes catch far more than the
   gun's own sensor, so snipers aim for the head.
 - **Close range is chaos.** Point-blank, every dome reports. At distance the facing dome
   reports. Neither changes the damage.
@@ -536,7 +537,7 @@ Keep it charged, keep it dry, and turn it off between rounds.
 **Between games:**
 
 - **Power off between rounds.** Guns left powered for many hours develop Bluetooth trouble
-  ("screamers"), and a power-rest clears it.
+  ("screamers"). A quick power cycle helps only for a short time.
 - **Charge every pack after a game day**, and top up before the next one. A low pack quietly
   breaks Bluetooth re-pairing.
 - **Headsets on USB.** Any 5 V USB source charges them. Check every headset before a game day.

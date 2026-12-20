@@ -1,5 +1,5 @@
 # Meet the BRX
-Last verified: 2026-11-22
+Last verified: 2026-12-20
 
 This page names every part of the BRX tagger, headset and grenade. It explains what each button, port and light does, and it lists the specs for anyone building their own gear.
 
@@ -23,9 +23,9 @@ The system, in three objects:
 > **What the BRX is not.** This shapes everything else in the manual.
 > - No screen. Lights and voice lines are the only way to see your ammo and health. The commercial Battle Rifle Pro has an LCD. The BRX does not.
 > - No WiFi. Bluetooth is the only radio that reaches the outside world (Classic on Gen1, BLE on Gen2/3).
-> - Keeps no game state. Switch it off and on, and any settings you sent it are gone. It never reports a score, and a stock game keeps no score at all. "How do I see my score?" is the first question at every game.
+> - Keeps no game state. Switch it off and on, and any game settings you sent it are gone (the gun's name is the one exception). It never reports a score, and a stock game keeps no score at all. "How do I see my score?" is the first question at every game.
 > - No headset cable. The headset is wireless. There is no headset jack on the tagger.
-> - No firmware backup. You can write firmware over USB, but you can never read it back (the bootloader is write-only).
+> - No firmware backup. The bootloader is write-only, so the gun cannot read its firmware back. USB disk mode shows a `.BIN` file that you can copy, but nobody has proved it matches the firmware that runs.
 
 > A gun whose headset is off, unpaired or flat just refuses to join a hosted or app game. No error, no voice line. That is the number one cause of a wasted game start.
 
@@ -90,13 +90,13 @@ What a shot looks like on the air, bench-measured:
 
 Where you can be tagged:
 
-- **Headset domes**: the main target. There are four sensor domes and four LEDs on the headset, one of each at the back. The bench can tell a front dome hit from a back dome hit on the wire. Battle Company sells front, left and right sensor boards as spares.
+- **Headset domes**: the main target. The headset has four sensor domes. The wire reports which one caught a hit: the bench mapped one front dome and one back dome, and the positions of the other two are not mapped. Battle Company sells front, left and right sensor boards as spares.
 - **Gun body sensor**: a hit sensor on the rifle itself.
 - **The tagger says which sensor caught it**: at normal range it knows whether a tag landed front, back or on the gun. Point-blank, IR floods every receiver and you cannot trust the answer.
 
 ### The sight
 
-- The tagger's sight has a green kill-confirm flash. Score a kill and the sight goes green. In a hosted game the flash is one `$SFLASH` frame per kill, which arrives about 0.4 s after the trigger burst ends. That figure is the delay before the flash, not how long it lasts; the length of the flash is not documented anywhere.
+- The tagger's sight has a green kill-confirm flash. Score a kill and the sight goes green. In a game hosted by Open BRX, the host sends one `$SFLASH` frame per kill, about 0.4 s after the trigger burst ends. That figure is the delay before the flash, not how long it lasts; the length of the flash is not documented anywhere.
 - Sighting a scope happens in Target Mode (hold LEFT while powering on). Shots do zero damage, ammo is unlimited, and a direct hit flashes the target's headset green. Owners sight snipers long (300-400 ft) and shotguns or SMGs close (50-100 ft).
 
 ## Lights and what they mean
@@ -179,7 +179,7 @@ Tagger battery:
 | Play time | ~8 h |
 | Alternative | 6 x AA alkaline. Never rechargeable AAs. |
 | Swap | undo one screw near the reload switch |
-| Live readout on the wire | pack voltage, cell voltage and charge % every ~30 s (e.g. 7.52 V pack / 3.96 V cell / 43%) |
+| Live readout on the wire | pack voltage and cell voltage about every 30 s in app mode (e.g. 7.52 V pack / 3.96 V cell). Two more numbers follow, and one of them is probably charge %, but which one is not settled |
 
 > **Polarity is reversed.** Battle Company wires the pack connector the opposite way to the usual convention. Check it with a meter before you wire any replacement pack, external charger or adapter. Getting it wrong risks damaging the tagger.
 
@@ -187,7 +187,7 @@ Power habits that keep a fleet alive:
 
 - **Charge outside the gun**: owners splice a BRX AC adapter onto a spare connector. Keep a stack of charged packs and swap them in the field.
 - **Keep them topped up**: below a certain battery level the stock firmware stops re-pairing Bluetooth. That quietly drops players out of hosted games.
-- **Rest the guns between sessions**: a tagger left powered all day can enter the "screamer" state. It buzzes loudly and refuses connections until you reboot it and let it rest.
+- **Rest the guns between sessions**: a tagger left powered all day can stop holding a Bluetooth link. It still advertises, but connections hang, and a power cycle helps only for a short time. Owners also report "screamers": guns that fail with a loud buzz after about an hour of hosted play.
 - **Riding electronics**: an add-on may pull under ~300 mA from the tagger, and Battle Company confirmed that is fine. Anything bigger should carry its own power bank.
 
 Headset power:
@@ -220,7 +220,7 @@ Identify your generation:
 
 > **Gen2 vs Gen3** look the same over the air to every tool available. Both use BLE with Nordic UART. The one difference the community relies on is the Gen-3 headset. It has its own re-pair steps (hold the headset button and RIGHT at tagger power-on for "PAIRING MODE").
 
-> **Firmware note.** Firmware v4.30+ was a "makeover" update. It wipes your settings and breaks headset pairing until you set it up again. It also needs a completely new audio file set. The units checked run `v4.32` with a `devhost` build string. The official Callsign app refuses that build ("supported version is until v2.01e"). Firmware cannot be backed up, because the bootloader is write-only. Never reflash without Battle Company's original image in hand.
+> **Firmware note.** Firmware v4.30+ was a "makeover" update. It wipes your settings and breaks headset pairing until you set it up again. It also needs a completely new audio file set. The units checked run `v4.32` with a `devhost` build string. The official Callsign app shows a warning for that build ("supported version is until v2.01e") but still runs a game. Firmware cannot be backed up, because the bootloader is write-only. Never reflash without Battle Company's original image in hand.
 
 ## Grenade and accessories
 

@@ -1,5 +1,5 @@
 # Sound, voice and updates
-Last verified: 2026-11-22
+Last verified: 2026-12-20
 
 How BRX plays sound: what the gun does on its own, what a host has to trigger, and how to change what you hear over USB or through a firmware update.
 
@@ -31,7 +31,7 @@ Only one sound is truly stuck: the boot chime.
 | Item | Value |
 |---|---|
 | Shape | `$PLAY,<soundID>,<volume>,<priority>,<announcerID>,,,,*`. Token 1 is the local effect sound; token 4 is a second, independent announcer/voice slot. |
-| Two slots at once | `$PLAY,,4,6,V3A,,,,*` leaves the effect slot empty and says "kill". Both slots can carry an id at once: the app's game-end frame is `$PLAY,VSF,4,6,JAY,,,,*` (victory sting plus "victory"). |
+| Two slots at once | `$PLAY,,4,6,V3A,,,,*` leaves the effect slot empty and plays the Heavy kill-confirm line ("All clear"). Both slots can carry an id at once: the app's game-end frame is `$PLAY,VSF,4,6,JAY,,,,*` ("Victory" plus the victory music). |
 | Slots behave differently | Token 1 interrupts: sending a new id there cuts off whatever is playing, in either slot, even mid-word. Token 4 queues: a new id there waits its turn and plays after what is ahead of it, several deep. This is true of the slot, not the id: an effect id sent through token 4 queues exactly like a voice line does. Put anything that must never be cut off in token 4, and accept that anything urgent in token 1 can cut a line short. |
 | Required tokens | Volume and priority are required. `$PLAY,VA33,,,,,,,*` was silent on the bench; `$PLAY,VA33,4,6,,,,,*` spoke "game over". The official apps use `3,9` (Android) and `3,6` / `4,6` (iOS Callsign): app conventions, not protocol constants. |
 | Stop playback | `$PLAYX,0,*` stops playback right away. The app sends it just after `$STOP` on connect, and it also silences a spawn voice line if sent right after `$SPAWN`. One stop per write stops only the clip playing; several stops in one write can clear every queued clip. |
@@ -40,7 +40,7 @@ Only one sound is truly stuck: the boot chime.
 
 ### Where kill feedback comes from, and what the green sight flash is
 
-Score a kill in a game the app hosts, and your gun gets three things from the host over Bluetooth. `$SFLASH,*` is the green sight flash: the scope/sight LED goes green as a kill confirm. `$PLAY,,4,6,V3A,,,,*` says the "kill" line on the announcer slot. On a lead change, a score line such as `VB17` plays too. You get one `$SFLASH` per kill, about 0.4 s after the trigger burst.
+Score a kill in a game the app hosts, and your gun gets three things from the host over Bluetooth. `$SFLASH,*` is the green sight flash: the scope/sight LED goes green as a kill confirm. `$PLAY,,4,6,V3A,,,,*` plays the kill-confirm line ("All clear") on the announcer slot. On a lead change, a score line such as `VB17` plays too. You get one `$SFLASH` per kill, about 0.4 s after the trigger burst.
 
 `$SFLASH` is bare, with no arguments. It works on an idle unspawned gun and needs no companion frame.
 
@@ -98,10 +98,10 @@ Prefixes and character names are restated from David Knox's audio map; counts co
 |---|---|---|
 | `VA` | Male (the default announcer; also the connect/countdown/game-over lines) | 321 |
 | `VB` | Scout / clean female (score & lead lines such as `VB17` live here) | 90 |
-| `VE` | Clean male | 9 (+13 `VEx` lines) |
+| `VE` | Soldier | 9 (+13 `VEx` lines) |
 | `VM` | Clean female | 9 (+12) |
-| `VP` | Clean male (alt) | 9 (+12) |
-| `VS` | Clean commander (game-end stings `VS6`, `VSB`, `VSF`) | 9 (+9) |
+| `VP` | Clean male | 9 (+12) |
+| `VS` | Resistance commander (game-end stings `VS6`, `VSB`, `VSF`) | 9 (+9) |
 | `VC` | Sentinel | 9 (+13) |
 | `VD` | Female sniper | 9 (+13) |
 | `VF` / `VG` | Creature / female creature | 9 (+13) each |
@@ -117,9 +117,9 @@ Prefixes and character names are restated from David Knox's audio map; counts co
 
 The pattern repeats across every `V<n>`/`V<letter>` family.
 
-- **A "move" line**: Heavy `V3I` "Get some", Male `VAQ` "Let's move out", Scout `VBI` "Let's move", Valkyrie `VHT` "Weapons hot", Clean male `VEI` "Locked and loaded".
+- **A "move" line**: Heavy `V3I` "Get some", Male `VAQ` "Let's move out", Scout `VBI` "Let's move", Valkyrie `VHT` "Weapons hot", Soldier `VEI` "Locked and loaded".
 - **About four gasps** (Heavy `V3E`/`V3F`/`V3G`/`V3H`) and **three death screams** (Heavy `V33`/`V34`/`V35`; Male `VA3`/`VA4`/`VA5`; Medic `V85`/`V83`/`V84`).
-- **A kill line**: Heavy `V3A`, Male `VAA`, Scout `VBA`, Medic `V8S`, Valkyrie `VHR`, Clean male `VEA`. `V3A` is the exact clip the official app plays on every scored kill.
+- **A kill line**: Heavy `V3A`, Male `VAA`, Scout `VBA`, Medic `V8S`, Valkyrie `VHR`, Soldier `VEA`. `V3A` is the exact clip the official app plays on every scored kill.
 - **A flavor line**: Medic `V8W` "One shot, one kill".
 
 **Weapon callouts (announcer says the weapon name)**
@@ -133,7 +133,7 @@ The pattern repeats across every `V<n>`/`V<letter>` family.
 | SMG-x3 | `VA5R` | `G10` |
 | TAR-33 (silenced AR) | `VA6B` | not documented |
 
-> **Killstreak audio is not free under a phone or host.** "Double kill" and its friends are announced natively only in a game started from the gun's own menu. As soon as a host drives the gun over Bluetooth, the host must play them itself (`$PLAY` on the announcer slot). The Open BRX phone app does this: it plays the streak line on the announcer slot when it scores the kill. A bare Bluetooth script gets silence.
+> **Killstreak audio is not free under a phone or host.** "Double kill" and its friends are announced natively only in a game started from the gun's own menu. As soon as a host drives the gun over Bluetooth, the host must play them itself (`$PLAY` on the announcer slot). The Open BRX phone app does this: it plays the streak line on the announcer slot when Mission Control's kill feedback names a medal. A bare Bluetooth script gets silence.
 
 ## The sound bank
 
@@ -193,7 +193,7 @@ One port, one `.BIN`. Firmware for the tagger, headset, hatchet, shield and side
 
 ### Known issues and Battle Company-verified fixes
 
-- **Headset won't pair after an update.** The Battle-Company-verified recovery: downgrade to `BCgunV2_02e.bin`, run `SETUP` from the USB serial console, re-pair the headset, then re-upgrade to `BCgunV2_08b.bin`.
+- **Headset won't pair after an update.** A fix the community reports Battle Company verified: downgrade to `BCgunV2_02e.bin`, run `SETUP` from the USB serial console, re-pair the headset, then re-upgrade to `BCgunV2_08b.bin`.
 - **Re-pair a headset** without the downgrade: boot the gun holding RIGHT ("install accessory"), power the headset, then press its button once.
 - **Admin lock blocks hosting.** Locked taggers (LEFT+RIGHT 3 s, or LEFT+RIGHT+SELECT 3 s) can't host. v4.30 adds hold-SELECT to unlock.
 - **Version you're on:** the serial console's `QUERY` reports it. The guns on the bench run v4.32.
@@ -209,7 +209,7 @@ One port, one `.BIN`. Firmware for the tagger, headset, hatchet, shield and side
 
 ## Volume
 
-30 is silence. The gun menu offers volume 1-5. Over Bluetooth the same control is a 0-100 scale. On that scale, the gap between "quiet" and "you hear nothing" is smaller than you would think.
+At 30 you hear no weapon or game audio. The gun menu offers volume 1-5. Over Bluetooth the same control is a 0-100 scale. On that scale, the gap between "quiet" and "you hear nothing" is smaller than you would think.
 
 **The scales, side by side**
 
