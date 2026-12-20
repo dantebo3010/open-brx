@@ -29,17 +29,23 @@ it can't be hit, it needs to be justified explicitly in the PR, not just tested.
 **Set up the environment first**, if you have not already: `./start.sh --setup-only` (macOS, Linux) or
 `start.cmd --setup-only` (Windows) from the repo root. It installs Node.js and Python if needed, creates
 the Python `.venv`, and builds the Mission Control console. It stops after setup instead of starting
-Mission Control. See `README.md` → *Quickstart: run Mission Control* for the full one-command path, and
+Mission Control. See `README.md` → *Getting started* for the full one-command path, and
 the per-piece sections below for what each test suite needs beyond that.
 
+**npm is the package manager.** You need Node.js 22.12 or later and its npm; pnpm and corepack are not needed. The
+repo root has no dependencies. `app/`, `site/` and `webapp/mc/` each have their own `package-lock.json`: install
+there with `npm ci`, never `pnpm install`. `npm run test:all` runs `npm ci` (and fetches Playwright's Chromium) in
+each of those folders that a selected job needs and that has no `node_modules` yet, so a fresh clone needs no
+extra step.
+
 The repo has several independently-testable pieces, useful while you iterate on one of them (see each
-piece's own command below). **Before opening a PR, run `pnpm run test:all`** (plus `-- --ui` if you
+piece's own command below). **Before opening a PR, run `npm run test:all`** (plus `-- --ui` if you
 touched `app/src`, `webapp/mc/src`, a UI gate or an e2e script): that is the final check, not any one
 suite on its own.
 
-**Everything at once:** `pnpm run test:all` from the repo root runs the unit gates of all four pieces in parallel
-(about 3 to 5 min on a 32-core box). The slowest jobs, `mcp-core` and `mcp-sim`, set that time; they run in parallel, at `secs` 300 each in `scripts/lib/jobs.mjs`. `pnpm run test:all -- --ui` adds the browser gates: `app` screens, moments, logsync and e2e, and every
-`webapp/mc` e2e script (about 7 min on a 32-core box, set by `app-screens`). `pnpm run test:all -- site mcp` runs only the jobs whose names
+**Everything at once:** `npm run test:all` from the repo root runs the unit gates of all four pieces in parallel
+(about 3 to 5 min on a 32-core box). The slowest jobs, `mcp-core` and `mcp-sim`, set that time; they run in parallel, at `secs` 300 each in `scripts/lib/jobs.mjs`. `npm run test:all -- --ui` adds the browser gates: `app` screens, moments, logsync and e2e, and every
+`webapp/mc` e2e script (about 7 min on a 32-core box, set by `app-screens`). `npm run test:all -- site mcp` runs only the jobs whose names
 match, and `-- --list` prints the names. It builds `app/www` once first, gives every e2e script its own free ports, and
 writes one log per job (`scripts/test-all.mjs` states the parallel-safety rules it depends on).
 
@@ -74,15 +80,15 @@ What every job can rely on:
   and git-ignored. `mcp/tests/test_build_state_in_checkout.py` fails if a config puts build state under
   `node_modules` or outside the checkout.
 
-`pnpm run test:all -- --cache` reuses successful job results when the job's declared inputs
+`npm run test:all -- --cache` reuses successful job results when the job's declared inputs
 (`inputs` in `scripts/lib/jobs.mjs`), command and tools match. Caching is off by default. Entries live at
 `$(git rev-parse --git-common-dir)/brx-test-cache`; delete that directory to clear them. A run with an environment
 variable that can change a result is not cached (it says which). Use `--no-cache` to run without cached results.
 The land lane runs its full gate without the cache (its environment bypasses it, so every job reruns), and also without it for failure reruns. Run
-`pnpm run test:all -- --no-cache` nightly as the cache canary.
+`npm run test:all -- --no-cache` nightly as the cache canary.
 
 **After merging `origin/main`** into a branch that was already green, re-run only what the merge could have
-touched: `pnpm run test:all -- --changed [base]` (the base, if given, goes right after `--changed`) diffs
+touched: `npm run test:all -- --changed [base]` (the base, if given, goes right after `--changed`) diffs
 against `base` (tracked changes plus any untracked files), maps the changed paths to jobs (`scripts/lib/changed.mjs`),
 and prints the selection and why. Default base: `HEAD^1` if HEAD is a merge commit (its first parent is the
 branch before the merge), else the merge-base with `origin/main`. Right after `git merge origin/main`, though,
@@ -96,7 +102,7 @@ and `site` (which renders `docs/platform`/`docs/manual`) are needed, plus `app-t
 `scripts/lib/changed.mjs`). An unknown top-level directory selects all three. A new test that reads docs widely goes
 into the `docs` group. `mcp/tests/test_test_all_changed.py` checks the docs paths the other test files name against
 these rules; it is a static check, so a path built at run time can still slip past it. An unmapped path inside a known
-tree, or a change to the runner itself, the root `package.json`/`pnpm-lock.yaml` or a CI workflow file
+tree, or a change to the runner itself, the root `package.json` or a CI workflow file
 (`FULL_SUITE_TRIGGERS` in `scripts/lib/changed.mjs`), selects everything: fail safe, never a
 narrower guess. A job name typed after `--changed` (e.g. `--changed [base] mcp site`) ADDS to that selection, a
 union, never a replacement: if the diff's own fail-safe already picked everything, naming jobs by hand adds
@@ -295,7 +301,7 @@ cold:
 - What the gun actually did (LEDs, sound, `$HP`/`$SIR` state) versus what you expected.
 - Whether the result was one-off or repeatable, and under what conditions.
 
-For a **software** PR, run `pnpm run test:all` (plus `-- --ui` for a UI change) first and say the
+For a **software** PR, run `npm run test:all` (plus `-- --ui` for a UI change) first and say the
 result in the PR description. If you added or changed a fact in `docs/manual/`, link the supporting
 experiment-log or followup evidence in the PR body; manual pages intentionally do not carry per-sentence
 `src:` lines.

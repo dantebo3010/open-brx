@@ -24,6 +24,8 @@ const USAGE = `Usage: ./start.sh [options] [-- Mission Control options]     (Win
   --no-update      do not check GitHub for a newer version (also skips the cloudflared update)
   --yes            accept the default answer to every question (it never deletes a broken .venv)
   --cloudflared    ask about cloudflared again, even if you said no before
+  --get-pip        on Debian or Ubuntu without python3-venv (no sudo): make .venv without it and run
+                   pip's installer, downloaded from https://bootstrap.pypa.io/get-pip.py
   --report [SESSION]  make a bug report zip for a session (default: the newest) and open a
                        prefilled GitHub issue in your browser
   --help           show this help
@@ -35,7 +37,7 @@ const args = process.argv.slice(2);
 const dash = args.indexOf('--');
 const own = dash === -1 ? args : args.slice(0, dash);
 const passthrough = dash === -1 ? [] : args.slice(dash + 1);
-const known = new Set(['--demo', '--setup-only', '--no-update', '--yes', '--cloudflared', '--report', '--help', '-h']);
+const known = new Set(['--demo', '--setup-only', '--no-update', '--yes', '--cloudflared', '--get-pip', '--report', '--help', '-h']);
 // --report can take one optional value straight after it: the session to report on.
 const reportAt = own.indexOf('--report');
 const reportSession = reportAt !== -1 && own[reportAt + 1] && !own[reportAt + 1].startsWith('-') ? own[reportAt + 1] : null;
@@ -186,6 +188,30 @@ async function installPython(found) {
     : ['Install Python 3.11 or later from https://www.python.org/downloads/', ...(isWindows ? ['Tick "Add python.exe to PATH" in the installer, then open a new terminal.'] : [])];
   stop(why, ...fix);
 }
+// Debian and Ubuntu ship Python without ensurepip (the python3-venv package), so a plain `-m venv` fails there. The fix
+// is one apt line. Only when the host asks (--get-pip) does this make the venv without pip and run PyPA's installer
+// script, downloaded at that moment: a launcher must not run fetched code that nobody asked for.
+const GET_PIP_URL = process.env.OPEN_BRX_GET_PIP_URL || 'https://bootstrap.pypa.io/get-pip.py';
+async function makeVenv(found) {
+  const venvRun = venvArgs => run(found.cmd, [...found.pre, '-m', 'venv', ...venvArgs, '.venv'], opt('--get-pip') ? { stdio: 'ignore' } : {});
+  if (venvRun([]).status === 0 && existsSync(venvPython())) return true;
+  if (!opt('--get-pip')) return false;
+  rmSync(join(root, '.venv'), { recursive: true, force: true });
+  if (venvRun(['--without-pip']).status !== 0 || !existsSync(venvPython())) return false;
+  note(`--get-pip: running pip's installer from ${GET_PIP_URL}`);
+  const getPip = join(root, '.venv', 'get-pip.py');
+  try {
+    const response = await fetch(GET_PIP_URL, { signal: AbortSignal.timeout(60000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    writeFileSync(getPip, Buffer.from(await response.arrayBuffer()));
+  } catch (error) {
+    note(`could not download pip: ${error.message}`);
+    return false;
+  }
+  const installed = run(venvPython(), [getPip, '--quiet', '--disable-pip-version-check', '--no-warn-script-location']);
+  rmSync(getPip, { force: true });
+  return installed.status === 0;
+}
 async function python() {
   step('Python and the Mission Control package');
   const venv = venvPython();
@@ -205,10 +231,13 @@ async function python() {
     if (!found?.cmd) found = await installPython(found);
     if (!found?.cmd) stop('Python 3.11 or later was installed, but this terminal cannot see it yet.', 'Close this terminal and open a new one.');
     ok(`found Python ${found.version.text}`);
-    if (run(found.cmd, [...found.pre, '-m', 'venv', '.venv']).status !== 0 || !existsSync(venv)) {
+    if (!(await makeVenv(found))) {
       rmSync(join(root, '.venv'), { recursive: true, force: true });
       stop('could not create the Python environment (.venv).',
-        ...(process.platform === 'linux' ? ['On Debian or Ubuntu: sudo apt install python3-venv'] : ['Reinstall Python from https://www.python.org/downloads/']));
+        ...(process.platform === 'linux'
+          ? ['On Debian or Ubuntu: sudo apt install python3-venv',
+            `No sudo? Run the start script with --get-pip: it downloads pip's installer from ${GET_PIP_URL} and runs it.`]
+          : ['Reinstall Python from https://www.python.org/downloads/']));
     }
     ok('created .venv');
   } else {
@@ -222,8 +251,12 @@ async function python() {
   const imports = current && venvImports();
   if (imports) return ok('Mission Control package is installed');
   console.log('  ..  installing the Mission Control package (the first time takes a minute)');
-  const pip = run(venv, ['-m', 'pip', 'install', '--disable-pip-version-check', '--quiet', '-c', './mcp/constraints.txt', '-e', './mcp[mc]']);
+  // Captured, not shown: a good install prints pages of build-tool warnings that mean nothing to a host.
+  const pip = run(venv, ['-m', 'pip', 'install', '--disable-pip-version-check', '--quiet', '-c', './mcp/constraints.txt', '-e', './mcp[mc]'],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (pip.status !== 0) {
+    process.stdout.write(pip.stdout ?? '');
+    process.stderr.write(pip.stderr ?? '');
     // Offline on match day: a venv that already imports Mission Control still starts. Only a missing or
     // broken venv is fatal. The stamp is left alone, so the next online run retries the install.
     if (!venvImports()) stop('pip could not install the Mission Control package (see the messages above).', 'Check the internet connection.');

@@ -16,20 +16,20 @@ that `./start.sh` does not install.
 After the one-time setup, from the repository root run:
 
 ```bash
-pnpm mc
+npm run mc
 ```
 
 This checks the prepared Python environment and Mission Control UI, refuses occupied ports, starts the
 authenticated server, opens the exact token-bearing URL in the Mac browser, and writes a launch record
 under `~/.brx-mcp/sessions/<launch-id>/`. The directory contains `mc.log`, `session.sqlite`,
 `manifest.json`, and `mc-session.json`. (`./start.sh` runs the same check-then-start step after it has
-made sure Node, Python and the console are in place; `pnpm mc` skips straight to starting when they
+made sure Node, Python and the console are in place; `npm run mc` skips straight to starting when they
 already are.)
 
 **The backhaul starts itself (F595).** With `cloudflared` installed, MC starts the internet tunnel at the
 kit push (once a phone is bound), and again if a bound phone reports mobile data before the whistle or during
 the match. ARM never waits for it. Phones stay on the Wi-Fi and use the tunnel only after they lose it. The console switch still turns it off, and an OFF holds until Mission Control restarts or a new session starts.
-Pass `--no-tunnel` (`pnpm mc --no-tunnel`) to keep it manual. A dev run with `--demo`, `--ephemeral` or
+Pass `--no-tunnel` (`node scripts/mc.mjs --no-tunnel`) to keep it manual. A dev run with `--demo`, `--ephemeral` or
 `--fake-net` never starts it.
 
 **Keeping `cloudflared` current.** `./start.sh` installs `cloudflared` on request. On every start it updates the
@@ -180,13 +180,13 @@ curl -s http://127.0.0.1:8765/ | grep -o 'index-[A-Za-z0-9_-]*\.js'
 ls -t webapp/mc/dist/assets/*.js | head -1 | xargs basename
 ```
 
-Start Mission Control from the repository root with `pnpm mc` as described above and in
+Start Mission Control from the repository root with `npm run mc` as described above and in
 [`field-runbook-mc.md`](field-runbook-mc.md).
 
 **If you need a redirect, do not use a pipe.** `| tee` does not survive as a long-running background
 process here (it died twice); `>` is fine:
 ```bash
-pnpm mc > ~/mc-$(date +%Y%m%d-%H%M).log 2>&1 &
+npm run mc > ~/mc-$(date +%Y%m%d-%H%M).log 2>&1 &
 ```
 Every restart mints a **new operator token** and prints it in that log. Read it back with:
 ```bash
@@ -229,8 +229,8 @@ cd mcp && ../.venv/bin/python run_tests.py
 - **Stale e2e servers** (`cd app && node tools/e2e.mjs`, the phone e2e). The suite now binds free ports, so a killed
   run no longer blocks the next one, but its demo MC can stay alive and hold memory. Find and stop it by process:
   `pkill -f "[b]rx_mcp.mc .*--no-auth"` (the brackets stop the pattern matching the shell that runs it; it also stops
-  an MC you started by hand with `--no-auth`). `pnpm run test:all` kills its jobs' process groups on a timeout or Ctrl-C.
-- **`pnpm run test:all` reads the Mac's memory from `vm_stat`** (free, inactive and speculative pages). When the
+  an MC you started by hand with `--no-auth`). `npm run test:all` kills its jobs' process groups on a timeout or Ctrl-C.
+- **`npm run test:all` reads the Mac's memory from `vm_stat`** (free, inactive and speculative pages). When the
   reading leaves too little after the 3000 MB reserve, a job that runs alone may use the reserve. If the reading is
   lower than the job itself, the first job starts after 60 s, and then one job runs at a time while the reading stays low (F565). For
   more parallel jobs on a small Mac, lower the reserve, for example `BRX_TEST_POOL_RESERVE_MB=1000`.
@@ -238,7 +238,7 @@ cd mcp && ../.venv/bin/python run_tests.py
 
 ## 4. Reading a session store — the thing that settles arguments
 
-A direct MC run writes `~/.brx-mcp/mc/session-<id>.sqlite`. A `pnpm mc` launch writes `~/.brx-mcp/sessions/<launch-id>/session.sqlite`. Both contain `envelopes` (every node message) and
+A direct MC run writes `~/.brx-mcp/mc/session-<id>.sqlite`. A `npm run mc` launch writes `~/.brx-mcp/sessions/<launch-id>/session.sqlite`. Both contain `envelopes` (every node message) and
 `matches` (config + recap). It has repeatedly beaten recollection, including the operator's and mine.
 
 ```python

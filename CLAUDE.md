@@ -48,31 +48,27 @@ token positions, the app's 2166-id sound list, game modes, grenade); the 2477 so
 
 ## Environment (important)
 
-- **Package manager: `pnpm` at the repo root** (`packageManager: pnpm@9.15.0`) — `pnpm mc`, `pnpm run test:all`.
-  ⚠️ **`app/`, `site/` and `webapp/mc/` are the exception: they are npm-locked** (each has its own
+- **Package manager: npm.** The repo root has no dependencies and no lockfile: `npm run mc`, `npm run test:all`
+  (or `node scripts/mc.mjs`, `node scripts/test-all.mjs`). pnpm and corepack are not needed; `pnpm run` still works at
+  the root for those who use it. ⚠️ **`app/`, `site/` and `webapp/mc/` are npm-locked** (each has its own
   `package-lock.json`; `build`/`build:ci` run `npm ci` in `app/` and `site/`, which is what Cloudflare executes, and
-  `.github/workflows/ci.yml` runs `npm ci` in `webapp/mc/`). So: pnpm for anything at the root,
-  `npm` inside those three. Do not `pnpm install` in them: it would strand the lockfile CI depends on.
-  If `app/` ever fails with *"This is not the tsc command you are looking for"*, its `node_modules` is incomplete
-  (`typescript` is a declared devDependency): `cd app && npm install`. Note npm versions shuffle `peer` markers in
-  `package-lock.json` on install — that churn is noise, do not commit it. **A fresh git worktree has no `node_modules`
-  in `app/`, `site/` or `webapp/mc/`:** run `npm ci` in each (or symlink them), or `test:all` fails at `app-build`.
+  `.github/workflows/ci.yml` runs `npm ci` in `webapp/mc/`). Never `pnpm install` in them: it would strand the
+  lockfile CI depends on. If `app/` ever fails with *"This is not the tsc command you are looking for"*, its
+  `node_modules` is incomplete (`typescript` is a declared devDependency): `cd app && npm ci`. Note npm versions
+  shuffle `peer` markers in `package-lock.json` on install — that churn is noise, do not commit it. **A fresh clone or
+  worktree has no `node_modules` in `app/`, `site/` or `webapp/mc/`:** `test:all` runs `npm ci` (and fetches
+  Playwright's Chromium) in each one its jobs need, or symlink them from the main checkout first.
   See CONTRIBUTING.md → *Running things*.
-- WSL Python dev venv: `.venv/` (`.venv/bin/python`; has websockets/starlette/uvicorn/zeroconf/pytest;
-  system python3 has no pip — bootstrap via get-pip if recreating). `cd mcp && python3 run_tests.py`
-  must stay green under system python (tests needing extras skip cleanly).
-- **A newcomer's one-command setup+start is `./start.sh` / `start.cmd`** (`scripts/start.mjs`); it does
-  not replace this dev venv, and the dev venv still needs the test extras (pytest, httpx) by hand.
 - **Bug reports:** `./start.sh --report [launch-id]` (or the console's ☰ → Report a problem, `POST /api/report`)
   runs `python -m brx_mcp.mc.report`: a scrubbed `open-brx-report-<id>.zip` for a PUBLIC GitHub issue
   (`.github/ISSUE_TEMPLATE/bug_report.yml`). To read one: unzip, then `python -m brx_mcp.mc.diag session.sqlite`.
   The scrub's rules and its guard live in `report.py`'s docstring; a guard refusal means a scrub gap, never
   loosen the guard to get a zip out. Tests: `test_mc_report.py`, `test_launcher.py`, `test/e2e/report.mjs`.
-- **Which tests to run.** Run `pnpm run test:all` from the repo root before committing (a few minutes; see CONTRIBUTING.md), not the
+- **Which tests to run.** Run `npm run test:all` from the repo root before committing (a few minutes; see CONTRIBUTING.md), not the
   suites one by one. Add `-- --ui` (about 7 min) before the FIRST push of a change to `app/src`, `webapp/mc/src`,
   a UI gate or an e2e script: **CI runs only `mc-play` of the browser gates (blocking since F512)**, and `site`
   not at all. The lander runs them all, but a red there costs a whole batch. After merging `origin/main`, use
-  `pnpm run test:all -- --changed <base>` instead of the full suite. It uses a per-checkout lock and a shared
+  `npm run test:all -- --changed <base>` instead of the full suite. It uses a per-checkout lock and a shared
   resource pool: a second run in the same checkout waits, while different worktrees can run together. Full
   detail and flags: `CONTRIBUTING.md` → *Running things*.
 - **Reaching main: the land lane.** Do not push to `main`. Commit on a branch, gate your own suites as above, then

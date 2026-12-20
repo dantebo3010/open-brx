@@ -276,7 +276,7 @@ where NEXT points. Tier 0 and Tier 1 together take about 3 h. Every phone runs 0
 | P1 | Fast-forward the main checkout to `origin/main` (`git merge --ff-only`). The Windows venv runs that checkout, so steps 3 and 33 need it. First check that no session has uncommitted work there. | an agent, on Tony's go |
 | P2 | Check the APK: `sha256sum` of `brx-companion-0.4.30-android-release.apk` (from the local 0.4.30 release worktree, `webapp/download/`) reads `2ac7e64e…`, as its build.json says. | an agent |
 | P3 | Install that APK on both player Pixels and on the grey Pixel (the hill). Open the app once; its build reads 0.4.30. | Tony, or an agent over wireless adb if Tony says so |
-| P4 | Start MC from the main checkout, detached, with `pnpm mc --bench-volume 65` (not `pnpm mc -- ...`: `scripts/mc.mjs` passes a bare `--` on to MC). Check that the banner shows the main sha and the BENCH VOLUME line. | an agent |
+| P4 | Start MC from the main checkout, detached, with `node scripts/mc.mjs --bench-volume 65` (through npm it is `npm run mc -- --bench-volume 65`: npm takes the first `--` itself). Check that the banner shows the main sha and the BENCH VOLUME line. | an agent |
 | P5 | Charge every gun, headset and phone. Pick two guns and their headsets (Tactix-FE30 and Tactix-9498, as Group E pins them). | Tony |
 | P6 | `$VOL,65` on every gun for the laptop MCP steps (the bench-session skill). | an agent |
 
@@ -292,7 +292,7 @@ Both guns, both player phones, MC, and the grey Pixel as the hill. Run in this o
 | AM4 | 20 | TDM, start to result | A 5 min TDM match from a preset (MC arm, START). Control: the first kill of the match scores on both HUDs and on the MC board. Then each player: 3 kills, a timed respawn after each, and 5 ALT swaps with a shot after each. Pass: every kill scores once, the down player stays down until the respawn (no HUD cards, F296's down loop on the headset), each respawn fires, no life starts at 0/0 (F533), and no swap leaves the HUD on a weapon that does not fire (F542). At the whistle: RESULT PENDING, then the result on both phones and the debrief on MC. |
 | AM5 | 20 | KOTH and the hill | A KOTH match with the grey Pixel as the hill, 5 min, every phone on the hill (this also gives NEXT step 52's F342 numbers: read them from this match). Control: one player alone captures and the hill banks HELD time. Then a contest, then the owner killed on the hill (1017 L4: no banking while down). Pass: capture, contest and bank as L4 writes them; at the whistle the console shows WAITING FOR CONTROL POINT 1 until the hill reports, and the result counts the hill. |
 | AM6 | 10 | FFA and the result wait (A83) | A 3 min FFA match. At the whistle, put phone 2 in airplane mode. Pass: the console names phone 2 with FINAL IN, phone 1 shows RESULT PENDING, and at 2 min the console shows FINAL AFTER 2 MIN WITHOUT. Airplane mode off: phone 2 gets the current result, never PROVISIONAL (the F630 and F633 fixes). Then in the debrief, rename one player and move one to the other team: no result changes or clears (the F631, F632 and F634 fixes). |
-| AM7 | 5 | outdoor play volume | Stop MC (no match ARMED or LIVE), restart it with plain `pnpm mc`, and check that the BENCH VOLUME line is gone. Arm one gun for an outdoor match: its head sends `$VOL,90`. Outdoors at about 10 m, Tony hears the shot and the kill sounds. Control: the same gun on the bench MC at 65. Then restart MC with `--bench-volume 65` for Tier 1. |
+| AM7 | 5 | outdoor play volume | Stop MC (no match ARMED or LIVE), restart it with plain `npm run mc`, and check that the BENCH VOLUME line is gone. Arm one gun for an outdoor match: its head sends `$VOL,90`. Outdoors at about 10 m, Tony hears the shot and the kill sounds. Control: the same gun on the bench MC at 65. Then restart MC with `--bench-volume 65` for Tier 1. |
 
 **GO / NO-GO for the afternoon.** GO for TDM and FFA when AM2, AM4 and AM7 pass. GO for KOTH when AM5 passes too.
 NO-GO for every mode when a phone cannot link its gun (AM2), or a match will not arm or start, or kills do not score
@@ -360,7 +360,7 @@ Group G (the Sticks, NEXT steps 63 to 84) and Group H (the field network, steps 
 - **Mode:** TDM or FFA; KOTH only if AM5 passed (the GO line above).
 - **Venue:** outdoors, so play volume is 90. MC runs with no `--bench-volume`: the console header shows no BENCH VOL
   tag.
-- **MC:** from the main checkout root, `pnpm mc`. Restart it only between matches, never while a match is ARMED or
+- **MC:** from the main checkout root, `npm run mc`. Restart it only between matches, never while a match is ARMED or
   LIVE.
 - **Phones and guns:** each player's Pixel on 0.4.30 with the gun it linked in AM2; the grey Pixel is the hill for
   KOTH. Use only guns that passed AM2 and AM3. Do not open the Callsign app on any of them.

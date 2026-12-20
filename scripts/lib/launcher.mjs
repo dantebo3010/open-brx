@@ -2,7 +2,7 @@
 // Everything here must work on macOS, Windows and Linux, and must not need any npm package.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { bundleStale } from './bundles.mjs';
 
@@ -85,6 +85,22 @@ export function installStamp(repoRoot = root) {
   return hash.digest('hex').slice(0, 16);
 }
 
+// The npm-locked packages. Use npm inside them, never pnpm. The repo root has no dependencies and no lockfile.
+export const NPM_DIRS = ['app', 'site', 'webapp/mc'];
+
+/** The npm packages that `jobs` (resolved test-all jobs) need and that have no node_modules at all, not even a link.
+ *  A job needs the package it runs in; a job that reads app/www needs app, and one that reads webapp/mc/dist needs webapp/mc. */
+export function missingNodeModules(repoRoot, jobs) {
+  const needed = new Set();
+  for (const job of jobs) {
+    if (NPM_DIRS.includes(job.cwd)) needed.add(job.cwd);
+    if (job.www) needed.add('app');
+    if (job.dist) needed.add('webapp/mc');
+  }
+  const linked = dir => { try { lstatSync(join(repoRoot, dir, 'node_modules')); return true; } catch { return false; } };
+  return NPM_DIRS.filter(dir => needed.has(dir) && !linked(dir));
+}
+
 /** Fingerprints the declared npm inputs and the installed npm lock marker for one package directory. */
 export function npmInstallState(dir) {
   const hash = createHash('sha256');
@@ -154,4 +170,26 @@ export function macPreflight(print, { interfaces, run, pythonPath }) {
   } catch (error) {
     print(`(network check skipped: ${error.message})`);
   }
+}
+
+// ---- console output of a launched Mission Control ----------------------------------------------
+// mc.mjs runs MC with -v so mc.log (the bug-report evidence) keeps DEBUG lines. A host does not need them on screen.
+const DEBUG_LINE = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} DEBUG /;
+/** A writer that drops MC's DEBUG log lines unless `showDebug`. A partial line waits for its end, at most `idleMs`. */
+export function consoleFilter(write, showDebug, idleMs = 200) {
+  if (showDebug) return { push: write, flush() {} };
+  let pending = '';
+  let timer = null;
+  const emit = text => { if (text && !DEBUG_LINE.test(text)) write(text); };
+  const flush = () => { if (timer) clearTimeout(timer); timer = null; emit(pending); pending = ''; };
+  return {
+    push(chunk) {
+      const lines = (pending + chunk).split(/(?<=\n)/);
+      pending = lines[lines.length - 1].endsWith('\n') ? '' : lines.pop();
+      for (const line of lines) emit(line);
+      if (timer) clearTimeout(timer);
+      timer = pending ? setTimeout(flush, idleMs) : null;
+    },
+    flush,
+  };
 }

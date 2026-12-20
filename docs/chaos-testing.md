@@ -24,7 +24,7 @@ A chaos run stands up the real Session, NetServer, Compiler and session store in
 After every step it checks every invariant.
 
 The code is `mcp/brx_mcp/chaos/`. The CI tests are `mcp/tests/test_chaos_*.py`. They run as the `chaos`
-job of `pnpm run test:all`.
+job of `npm run test:all`.
 
 ## Run it
 
@@ -32,7 +32,7 @@ Run everything from `mcp/` with the dev venv (`../.venv/bin/python`), because th
 
 | You want | Command |
 |---|---|
-| The CI set | `python3 run_tests.py chaos` (or `pnpm run test:all -- chaos` from the root) |
+| The CI set | `python3 run_tests.py chaos` (or `npm run test:all -- chaos` from the root) |
 | The names of scenarios, actions and invariants | `python -m brx_mcp.chaos list` |
 | One seed | `python -m brx_mcp.chaos run --scenario tdm-mixed --seed 7 [--steps 60] [--nodes 16]` |
 | Many seeds (exploration, not CI) | `python -m brx_mcp.chaos explore --scenario tdm-mixed --seeds 500 [--start 1000]` |

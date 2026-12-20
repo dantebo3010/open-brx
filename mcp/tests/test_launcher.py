@@ -444,3 +444,109 @@ def test_the_mac_firewall_check_warns_only_when_phones_could_be_blocked():
     assert "Stealth mode is ON" in _firewall({"globalState": off, "stealth": "Stealth mode enabled", "apps": ""}, py)
     assert _firewall({"globalState": off, "stealth": "Stealth mode disabled", "apps": ""}, py) == "[]"
     assert _firewall({"globalState": "", "stealth": "", "apps": ""}, py) == "[]"   # unreadable output never warns
+
+
+def _no_ensurepip_run(*flags: str) -> tuple[str, str | None]:
+    """Run start.mjs where a fake python3 refuses a plain `-m venv` (Debian or Ubuntu without python3-venv) and a
+    local server stands in for bootstrap.pypa.io. The fake venv python records each get-pip.py run and fails pip, so
+    a run ends at the pip install. Returns the output and what the venv recorded (None: get-pip.py never ran)."""
+    import http.server
+    import threading
+
+    base = Path(tempfile.mkdtemp(prefix="brx-nopip-test-"))
+    server = None
+    try:
+        for rel in ("scripts/start.mjs", "scripts/lib/launcher.mjs", "scripts/lib/bundles.mjs", "scripts/lib/cloudflared.mjs"):
+            (base / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / rel, base / rel)
+        (base / "mcp").mkdir()
+        (base / "mcp" / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+        (base / "mcp" / "constraints.txt").write_text("bleak<3\n", encoding="utf-8")
+        served = base / "served"
+        served.mkdir()
+        (served / "get-pip.py").write_text("# stand-in\n", encoding="utf-8")
+        handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(served), **k)  # noqa: E731
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        bin_dir = base / "bin"
+        bin_dir.mkdir()
+        venv_py = bin_dir / "venv-python"
+        venv_py.write_text("#!/bin/sh\ncase \"$*\" in\n  *get-pip.py*) cat \"$1\" >> \"$(dirname \"$0\")/../ran-get-pip\";;\n"
+                           "  *'import sys'*) echo '3 12';;\n  *) exit 1;;\nesac\n", encoding="utf-8")
+        venv_py.chmod(0o755)
+        fake = bin_dir / "python3"
+        fake.write_text("#!/bin/sh\ncase \"$*\" in\n  *'import sys'*) echo '3 12';;\n"
+                        f"  *'-m venv --without-pip .venv'*) mkdir -p .venv/bin && cp {venv_py} .venv/bin/python;;\n"
+                        "  *'-m venv .venv'*) echo 'ensurepip is not available' >&2; exit 1;;\n  *) exit 1;;\nesac\n",
+                        encoding="utf-8")
+        fake.chmod(0o755)
+        for tool in ("node", "mkdir", "cp", "cat", "dirname"):
+            (bin_dir / tool).symlink_to(shutil.which(tool))
+        env = {"PATH": str(bin_dir), "HOME": str(base), "BRX_MCP_HOME": str(base / "home"), "NO_COLOR": "1",
+               "OPEN_BRX_GET_PIP_URL": f"http://127.0.0.1:{server.server_address[1]}/get-pip.py"}
+        res = subprocess.run([str(bin_dir / "node"), str(base / "scripts" / "start.mjs"), "--no-update", *flags], cwd=base,
+                             env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+        ran = base / ".venv" / "ran-get-pip"
+        assert not (base / ".venv" / "get-pip.py").exists(), "the downloaded script is removed after it ran"
+        return res.stdout + res.stderr, ran.read_text(encoding="utf-8") if ran.exists() else None
+    finally:
+        if server:
+            server.shutdown()
+        shutil.rmtree(base, ignore_errors=True)
+
+
+def test_a_python_without_ensurepip_stops_with_the_apt_line_and_runs_no_download():
+    needs(NODE and os.name != "nt", "node on a POSIX shell")
+    out, ran = _no_ensurepip_run()
+    assert ran is None, "get-pip.py runs only when the host passes --get-pip"
+    assert "Setup stopped: could not create the Python environment" in out, out
+    assert "sudo apt install python3-venv" in out and "--get-pip" in out, out
+
+
+def test_get_pip_makes_the_venv_without_ensurepip_and_names_the_url():
+    needs(NODE and os.name != "nt", "node on a POSIX shell")
+    out, ran = _no_ensurepip_run("--get-pip")
+    assert ran == "# stand-in\n", out
+    assert "--get-pip: running pip's installer from http://127.0.0.1:" in out, out
+    assert "created .venv" in out and "ensurepip is not available" not in out, out
+    assert "Setup stopped: pip could not install" in out, out
+
+
+def test_the_console_drops_debug_lines_and_keeps_the_rest():
+    """mc.mjs runs MC with -v so mc.log keeps DEBUG lines; the host's console shows them only with -v."""
+    from _node import run_node_json
+
+    expr = ("import('./scripts/lib/launcher.mjs').then(({consoleFilter}) => { const runs = [false, true].map(show => {"
+            " let out = ''; const f = consoleFilter(t => { out += t; }, show);"
+            " f.push('2026-12-20 17:07:07.115 DEBUG brx.mc.netinfo: probe failed\\n2026-12-20 17:07:07.113 INFO brx');"
+            " f.push('.mc: compiler\\nMission Control  http://h:8765/#tok=t \\nTraceback'); f.flush(); return out; });"
+            " console.log(JSON.stringify(runs)); })")
+    quiet, loud = run_node_json(expr, cwd=REPO)
+    assert quiet == "2026-12-20 17:07:07.113 INFO brx.mc: compiler\nMission Control  http://h:8765/#tok=t \nTraceback", quiet
+    assert "DEBUG brx.mc.netinfo" in loud and loud.endswith("Traceback"), loud
+    assert "'-v'" in (REPO / "scripts" / "mc.mjs").read_text(), "mc.log must keep the DEBUG lines"
+
+
+def test_test_all_installs_only_the_missing_npm_packages_its_jobs_need():
+    from _node import run_node_json
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for d in ("app", "site", "webapp/mc"):
+            (root / d).mkdir(parents=True)
+        (root / "webapp" / "mc" / "node_modules").symlink_to(root)   # a worktree's link counts as installed
+        expr = ("import('./scripts/lib/launcher.mjs').then(m => console.log(JSON.stringify(["
+                f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'mcp'}}]),"
+                f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'site', www: true}}]),"
+                f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'app', dist: true}}, {{cwd: 'webapp/mc'}}])])))")
+        assert run_node_json(expr, cwd=REPO) == [[], ["app", "site"], ["app"]]
+
+
+def test_no_package_manager_is_pinned_at_the_root():
+    """npm is enough (F-onboarding 2026-12-20): a `packageManager` field makes corepack demand one tool, and the root
+    has no dependencies to lock."""
+    package = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
+    assert "packageManager" not in package
+    tracked = subprocess.run(["git", "ls-files", "pnpm-lock.yaml", "package-lock.json", "yarn.lock"], cwd=REPO,
+                             capture_output=True, text=True, check=True).stdout.split()
+    assert tracked == [], f"the root has no dependencies, so it keeps no lockfile: {tracked}"

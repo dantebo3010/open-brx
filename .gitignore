@@ -63,3 +63,7 @@ mcp/balance_results_summary.txt
 
 # Vite optimiser cache, per checkout (webapp/mc/vite.config.ts cacheDir)
 webapp/mc/.vite-cache/
+
+# The root has no dependencies, so it keeps no lockfile (npm or pnpm would write an empty one).
+/package-lock.json
+/pnpm-lock.yaml

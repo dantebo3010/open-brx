@@ -110,8 +110,8 @@ const REGISTRY = (() => {
 export const registryEntriesFor = p => REGISTRY.filter(g => g.paths.some(re => re.test(p))).map(g => g.name);
 
 // The runner and the job registry (every job's command, cost and inputs) change how any job runs. Root package metadata
-// controls the test command, and the root lockfile can change installed job tools.
-const FULL_SUITE_TRIGGERS = new Set(['scripts/test-all.mjs', 'scripts/lib/jobs.mjs', 'scripts/lib/budget.mjs', 'scripts/lib/scheduler.mjs', 'scripts/lib/test-all-cli.mjs', 'scripts/lib/gate-record.mjs', 'scripts/lib/report.mjs', 'scripts/lib/job-runner.mjs', 'scripts/lib/screens-raise.mjs', 'scripts/lib/cache-plan.mjs', 'scripts/lib/lock.mjs', 'scripts/lib/pool.mjs', 'package.json', 'pnpm-lock.yaml']);
+// controls the test command. The root has no dependencies, so it has no lockfile.
+const FULL_SUITE_TRIGGERS = new Set(['scripts/test-all.mjs', 'scripts/lib/jobs.mjs', 'scripts/lib/budget.mjs', 'scripts/lib/scheduler.mjs', 'scripts/lib/test-all-cli.mjs', 'scripts/lib/gate-record.mjs', 'scripts/lib/report.mjs', 'scripts/lib/job-runner.mjs', 'scripts/lib/screens-raise.mjs', 'scripts/lib/cache-plan.mjs', 'scripts/lib/lock.mjs', 'scripts/lib/pool.mjs', 'package.json']);
 const isCiWorkflow = p => p.startsWith('.github/workflows/');
 const KNOWN_TOP_LEVEL = new Set(['app', 'webapp', 'mcp', 'site', 'docs', 'protocol', 'hardware', 'scripts', '.github', '.claude']);
 
