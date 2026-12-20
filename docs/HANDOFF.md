@@ -67,6 +67,8 @@ F703 (late join after a restart) and F702 (clock step at the gate) fixed: log 12
 ## Lane: brx-desk-follow
 F705, F704 and p26 (land status offline) fixed: log 12-11; F706, F707, F708 open
 
+## Lane: brx-bench-prep
+The 2026-11-29 bench recorded, every bench row read and simulated, the sheet THIS WEEK in bench-plan: log 12-20; F709, F710, F711 open
 ## Start here
 
 1. **Next sitting:** the NEXT sheet in [`bench-plan.md`](bench-plan.md); record evidence and promote or close each row
