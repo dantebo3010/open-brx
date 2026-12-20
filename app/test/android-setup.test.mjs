@@ -175,3 +175,32 @@ test('android-setup.sh SPLASH patch: refuses cleanly (non-zero exit, unchanged f
   assert.match(stderr, /AppTheme\.NoActionBarLaunch not found in a known shape/);
   assert.equal(readFileSync(file, 'utf8'), unknownShape, 'nothing is half-applied when the patch refuses');
 });
+
+// The manifest patch turns off Android Auto Backup: with it on, the player name, the Mission Control keys and
+// the debug switch go to the user's Google Drive and come back on a reinstall, which privacy.md says cannot happen.
+test('android-setup.sh MANIFEST patch: the Capacitor template allowBackup="true" becomes "false", and a rerun keeps it', () => {
+  const src = readFileSync(SCRIPT, 'utf8');
+  const start = src.indexOf(`python3 - "$MANIFEST" <<'PY'`);
+  const bodyStart = src.indexOf('\n', start) + 1;
+  const end = src.indexOf('\nPY\n', bodyStart);
+  assert.ok(start > 0 && end > bodyStart, 'the MANIFEST heredoc must still be in android-setup.sh');
+  const dir = mkdtempSync(path.join(tmpdir(), 'brx-android-manifest-'));
+  const file = path.join(dir, 'AndroidManifest.xml');
+  writeFileSync(file, `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name">
+        <activity android:name=".MainActivity" />
+    </application>
+</manifest>
+`);
+  for (let run = 0; run < 2; run++) {
+    const r = spawnSync('python3', ['-', file], { input: src.slice(bodyStart, end + 1), encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const out = readFileSync(file, 'utf8');
+    assert.match(out, /android:allowBackup="false"/);
+    assert.doesNotMatch(out, /android:allowBackup="true"/);
+    assert.equal(out.match(/allowBackup/g).length, 1);
+  }
+});

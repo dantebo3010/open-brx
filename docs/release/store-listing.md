@@ -85,8 +85,9 @@ call; option A is the safer answer if review asks.
 
 **Option A (declare it):**
 - Data collected: Personal info > Name (the player name); App activity > Other actions (match events); App info and
-  performance > Diagnostics (the app log, the phone model, the battery level).
-- Purpose: App functionality, for all three. Optional: no (a match needs them).
+  performance > Diagnostics (the app log, the phone model, the battery level); Device or other IDs (the app's own
+  random node id).
+- Purpose: App functionality, for all four. Optional: no (a match needs them).
 - Shared with third parties: no.
 - Encrypted in transit: no. The local Wi-Fi link is plain `ws://`; only the internet backup runs over TLS.
 - Deletion: the user asks the host, who holds the data on the host's laptop. The app deletes its own data on

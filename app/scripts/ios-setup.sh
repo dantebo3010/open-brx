@@ -131,13 +131,10 @@ set_str NSBluetoothPeripheralUsageDescription "$BT_MSG"   # iOS 12 and earlier
 # --- Camera usage string ------------------------------------------------------
 # Same trap as Bluetooth above, and it bit for real (Tony, iPhone, field 2026-09-11):
 # iOS TERMINATES the app the instant it touches the camera without this key. No prompt,
-# no error, no log line -- the HUD just dies. Two callers need it:
-#   (a) the CAM look-through button (@capacitor-community/camera-preview, src/app.js:295)
-#   (b) the in-app MC join QR scanner (webview getUserMedia, src/app.js:429)
-# android-setup.sh had carried android.permission.CAMERA for both since it was written;
-# only the iOS side was ever missing. Audio is NOT needed -- cam.start() passes
-# disableAudio:true -- so no NSMicrophoneUsageDescription here on purpose.
-CAM_MSG="Open BRX uses the camera for the see-through HUD and to scan the Mission Control join code."
+# no error, no log line -- the HUD just dies. Two callers need it, both QR scanners through
+# webview getUserMedia: the MC join scan (src/app.js) and the station scan (src/utility.js).
+# Both ask for video only, so no NSMicrophoneUsageDescription here on purpose.
+CAM_MSG="Open BRX uses the camera to scan the Mission Control join code."
 set_str NSCameraUsageDescription "$CAM_MSG"
 
 # --- Field LAN gates (docs/spec/contracts.md §5, the node<->MC wire) ---------

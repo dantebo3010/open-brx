@@ -6,7 +6,8 @@ project. Open BRX is free, open-source software. It has no accounts, no ads, no 
 
 ## What the developer receives
 
-Nothing. The app and Mission Control send no data to the Open BRX developer or to any company. The only way data
+Nothing. The app and Mission Control send no data to the Open BRX developer. No company receives game data,
+except that the internet backup, when a host turns it on, runs through Cloudflare (see below). The only way data
 reaches the developer is a bug report that a host chooses to file in public on GitHub (see *Bug reports*).
 
 ## What the phone app sends, and to whom
@@ -15,9 +16,12 @@ The app talks to two things you choose: your tagger, and the Mission Control tha
 laptop.
 
 - **To your tagger, over Bluetooth:** game settings and commands. The tagger sends back shots, hits and its state.
-- **To the host's Mission Control:** your player name, the name of your tagger, what happens in the match (shots,
+- **To the host's Mission Control:** your player name, a random id that the app makes for itself, the name of your
+  tagger, what happens in the match (shots,
   hits, kills, respawns, pickups), your phone's make and model, its battery level, the app version, and a
   diagnostic log of the app. Mission Control uses this to run the match and show the results.
+
+- **To an app you pick, only when you ask:** the app's diagnostic log, through your phone's share menu.
 
 The phone and Mission Control talk over the game's local Wi-Fi. If the host turns on the internet backup and your
 phone loses the Wi-Fi, the same data goes to that Mission Control through a Cloudflare tunnel that the host starts.
@@ -29,15 +33,16 @@ Cloudflare carries the traffic; it does not receive it as a customer of Open BRX
 - **Location, on Android 11 and older only:** those Android versions cannot scan for Bluetooth devices without it.
   The app does not read your location.
 - **Local network (iOS):** to find and talk to Mission Control on the game Wi-Fi.
-- **Camera:** to scan the Mission Control join code, and for the see-through HUD if you turn it on. The app does not
-  save or send camera images.
+- **Camera:** to scan the Mission Control join code. The app does not save or send camera images.
 - **Notifications (Android):** the app lists this permission for a planned status notice, but it does not ask for
   it today.
 
 ## What stays on your phone
 
 The app stores its settings on your phone: the Mission Control it last joined, your player name, its key for that
-Mission Control, and its own diagnostic log. Uninstalling the app deletes them.
+Mission Control, your recent match results and its own diagnostic log. The Android app turns off Google's app
+backup, so these do not go to your Google Drive. On an iPhone they are part of your own iCloud or computer backup,
+like any app's settings, and restoring that backup brings them back. Otherwise, uninstalling the app deletes them.
 
 ## What Mission Control stores
 

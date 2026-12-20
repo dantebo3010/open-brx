@@ -64,12 +64,13 @@ def main(ios_dir):
     with open(pbx, encoding="utf-8") as f:
         s = f.read()
     ver = version()
-    s = stamp_version(s, ver, build_number(ver))
+    build = build_number(ver)
+    s = stamp_version(s, ver, build)
     s = add_privacy_manifest(s)
     with open(pbx, "w", encoding="utf-8") as f:
         f.write(s)
     shutil.copyfile(MANIFEST_SRC, os.path.join(ios_dir, "App", "App", NAME))
-    print(f"   version {ver} ({build_number(ver)}), {NAME} in the App target")
+    print(f"   version {ver} ({build}), {NAME} in the App target")
 
 
 if __name__ == "__main__":

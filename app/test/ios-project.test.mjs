@@ -41,6 +41,7 @@ test('one build-number formula for Android and iOS, and it refuses a number it c
   const r = py('-c', 'import sys; sys.path.insert(0, "scripts"); from app_version import build_number as b; print(b("0.4.14"), b("1.2.3"))');
   assert.equal(r.stdout.trim(), '414 10203');
   assert.notEqual(py('-c', 'import sys; sys.path.insert(0, "scripts"); from app_version import build_number as b; b("0.100.0")').status, 0);
+  assert.notEqual(py('-c', 'import sys; sys.path.insert(0, "scripts"); from app_version import build_number as b; b("0.4.51-rc1")').status, 0, 'a pre-release would reuse 0.4.51\'s build number');
   const android = fs.readFileSync(path.join(APP, 'scripts/android-setup.sh'), 'utf8');
   assert.match(android, /from app_version import build_number, version/);
   const ios = fs.readFileSync(path.join(APP, 'scripts/ios-setup.sh'), 'utf8');

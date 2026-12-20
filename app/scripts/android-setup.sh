@@ -93,6 +93,13 @@ ENTRIES = [
 if 'android:usesCleartextTraffic' not in s:
     s = re.sub(r'(<application\b)', r'\1 android:usesCleartextTraffic="true"', s, count=1)
 
+# 2d) no Android Auto Backup: it would copy the player name, the Mission Control keys and the debug
+#     switch to the user's Google Drive and restore them on a reinstall (privacy.md says uninstall deletes them).
+if 'android:allowBackup="false"' not in s:
+    s, n = re.subn(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', s, count=1)
+    if n == 0:
+        s = re.sub(r'(<application\b)', r'\1 android:allowBackup="false"', s, count=1)
+
 # 2c) landscape-only, rail-mounted: force it on the main activity.
 if 'android:screenOrientation' not in s:
     s = re.sub(r'(<activity\b)', r'\1 android:screenOrientation="landscape"', s, count=1)
