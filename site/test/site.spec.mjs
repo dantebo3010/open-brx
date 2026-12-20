@@ -80,7 +80,8 @@ it('1b · a doc page opens with its title, and its header lists its own section'
     expect(await first.evaluate(e => e.tagName), `${u} does not open with its title`).toBe('H1');
     // the header names the section the page is in, and marks this page as current
     const here = page.locator('.topnav a[aria-current="page"]');
-    if (u !== '/credits/' && u !== '/docs/') expect(await here.count(), `${u} has no current-page mark in the header`).toBe(1);
+    // /credits and /privacy have no header entry (the footer and the store listings link them)
+    if (!['/credits/', '/docs/', '/privacy/'].includes(u)) expect(await here.count(), `${u} has no current-page mark in the header`).toBe(1);
     // the wordmark names the place: BRX/ DOCS in the manual, PLATFORM/ DOCS in the platform half
     const wm = (await page.locator('.wm').innerText()).replace(/\s+/g, ' ').trim();
     const want = u.startsWith('/manual') || u === '/credits/' ? /^BRX ?\/ ?DOCS$/i : /^PLATFORM ?\/ ?DOCS$/i;   // every doc page carries DOCS; only the two landings are bare
