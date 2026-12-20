@@ -1,6 +1,6 @@
 # One laptop. One phone per tagger.
 
-The Open BRX platform is three pieces of software that run a laser tag match on stock Battle Company BRX taggers: Mission Control on a laptop, the BRX Companion on each player's phone, and brx-mcp underneath. Nothing is flashed to the tagger. Everything goes over the tagger's own Bluetooth serial protocol.
+The Open BRX platform is three pieces of software that run a laser tag match on stock Battle Company BRX taggers: Mission Control on a laptop, the BRX Companion on each player's phone, and brx-mcp underneath. Nothing is flashed to the tagger. Everything goes over the tagger's own Bluetooth serial protocol, which LaserTagMods (JEDGE / JBOX) first worked out.
 
 - [Get the app](/download/)
 - [Read the docs](/docs/)
