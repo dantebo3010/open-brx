@@ -140,7 +140,7 @@ The firmware has seven fire-mode behaviours, all confirmed on the trigger. Every
 | Charge, fire on release | charge while you hold, fire when you let go | Charge Rifle |
 | Melee | a swing the gyro picks up | Melee |
 
-> **The app's own weapon categories** (a UI grouping, not a wire field): Rifle, SMG, Sniper, Shotgun, Heavy, Energy, Support, Power, Exotic, Launcher, Stun, plus Ability and Melee. Nothing the gun receives says which category a weapon is in, so this manual uses a role grouping instead. The table's Role column uses Open BRX's own grouping (Assault, CQB, Marksman, Power, Melee). The per-weapon notes use the Callsign-era grouping, which adds Support.
+> **The app's own weapon categories** (a UI grouping, not a wire field): Rifle, SMG, Sniper, Shotgun, Heavy, Energy, Support, Power, Exotic, Launcher, Stun, plus Ability and Melee. Nothing the gun receives says which category a weapon is in, so this manual uses a role grouping instead. The table's Role column uses Open BRX's grouping (Assault, CQB, Marksman, Power, Melee). The per-weapon notes also name a Support group (AMR, Suppressor, Energy Rifle and Charge Rifle), which the Role column files under Assault and Marksman.
 
 > **No stock weapon has an alt-fire.** The secondary-fire fields are empty on all 20 captured frames. The orange ALT button cycles perks and abilities in the modes that have them. Every weapon is also just data: a host can send its own weapon into any of the gun's 6 slots, with its own damage, rate, clip, reload, burst, overheat and sounds. That is exactly what Open BRX does.
 

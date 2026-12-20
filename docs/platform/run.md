@@ -49,7 +49,7 @@ For Mission Control plus phones, all of the above, and:
 - The armory map for your taggers (`~/.brx-mcp/armory.json`) on the machine that will host.
 - Keep `~/.brx-mcp/mc-install-secret` on the machine that hosts. A new one makes every phone scan the QR again.
 - Put the router in the middle of the field, raised. Give it a steady internet uplink or none at all.
-- Type the field Wi-Fi password once in Mission Control (menu, Field Wi-Fi), so a phone can rejoin by itself after the match.
+- Type the field Wi-Fi password once in Mission Control (menu, Field Wi-Fi), so CONNECT AND SYNC can try to rejoin it after the match.
 - Optional, for phones that have a data plan: internet at the laptop and `cloudflared` installed (the
   start script offers to install it for you and keeps it at version 2026.10.2 or later). See *Reaching phones over the internet* below.
 
@@ -247,8 +247,9 @@ internet, so Android decides the network is dead and sends new connections over 
 game network cannot be reached. After a range drop mid-match, Android also blocks the router for a while
 (5 minutes, then 10, then 20). The app's held Wi-Fi request does not stop Android from dropping the game
 Wi-Fi or from blocking it. Mission Control shows an amber OFF THE FIELD WI-FI line when a phone is on another
-network. After the match, the player taps CONNECT AND SYNC on the phone's result screen. It rejoins the
-field Wi-Fi, finds Mission Control and sends the results. It needs the field Wi-Fi password, which the host
+network. After the match, the player taps CONNECT AND SYNC on the phone's result screen. It tries to rejoin the
+field Wi-Fi (Android may ask the player to approve the network, and opens its Wi-Fi panel if the join fails),
+finds Mission Control and sends the results. It needs the field Wi-Fi password, which the host
 types once in Mission Control (menu, Field Wi-Fi). CONNECT AND SYNC is not yet bench-proven. If it fails,
 tap the field network in the phone's Wi-Fi settings, which clears Android's block. Mission Control turns the internet tunnel
 on by itself when it hears that (see *Reaching phones over the internet*). If an operator turned it off, turn
