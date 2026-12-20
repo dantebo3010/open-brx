@@ -102,6 +102,37 @@ def test_sigint_keeps_the_last_edit():
     assert _run(signal.SIGINT) == 778
 
 
+def test_ctrl_c_stops_without_a_traceback():
+    """The start script says "Press Ctrl+C to stop it". uvicorn raises KeyboardInterrupt again after its graceful
+    shutdown, so a clean stop printed a traceback (launch-prep newcomer check, 2026-12-20)."""
+    needs(HAVE, "uvicorn/starlette")
+    needs(os.name != "nt", "POSIX signals")
+    home = pathlib.Path(tempfile.mkdtemp())
+    port, ws = _free_port(), _free_port()
+    env = {**os.environ, "BRX_MCP_HOME": str(home), "PYTHONPATH": str(MCP)}
+    p = subprocess.Popen([sys.executable, "-m", "brx_mcp.mc", "--host", "127.0.0.1", "--port", str(port),
+                          "--ws-port", str(ws), "--fake-net", "--no-auth"], env=env,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        end = time.monotonic() + 60
+        while True:
+            try:
+                _req("GET", f"http://127.0.0.1:{port}/api/state")
+                break
+            except Exception:
+                if time.monotonic() > end or p.poll() is not None:
+                    raise AssertionError("control: MC never came up")
+                time.sleep(0.2)
+        p.send_signal(signal.SIGINT)
+        _, err = p.communicate(timeout=30)
+        assert b"Traceback" not in err, err.decode(errors="replace")[-2000:]
+        assert p.returncode == 0, p.returncode
+    finally:
+        if p.poll() is None:
+            p.kill()
+        import shutil
+        shutil.rmtree(home, ignore_errors=True)
+
 def _app(token):
     from starlette.testclient import TestClient  # noqa: F401
     from brx_mcp.mc.api import create_app

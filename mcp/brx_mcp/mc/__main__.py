@@ -928,7 +928,12 @@ def main(argv=None):
     # stays (Codex r1). Started through the Node launcher, MC inherits the default instead (libuv resets it).
     if hasattr(signal, "SIGHUP") and signal.getsignal(signal.SIGHUP) is not signal.SIG_IGN:
         signal.signal(signal.SIGHUP, lambda *_: setattr(server, "should_exit", True))
-    server.run(sockets=[http_sock])
+    try:
+        server.run(sockets=[http_sock])
+    except KeyboardInterrupt:
+        # uvicorn shuts down gracefully on Ctrl+C, then raises it again. Without this catch the start script's
+        # "Press Ctrl+C to stop it" ends in a traceback (launch-prep newcomer check, 2026-12-20).
+        pass
 
 
 if __name__ == "__main__":
