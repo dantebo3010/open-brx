@@ -1145,6 +1145,8 @@
   {
    "weapon_id": "stripper",
    "name": "Breacher",
+   "hidden": true,
+   "hidden_why": "F712 (Tony, 2026-12-20: disable every weapon we have not tested): no bench or field run has fired the Breacher on a real gun through our stack. Unhiding this row is the ship step, after the F712 bench step passes.",
    "cls": 5,
    "role": "support",
    "types": ["support", "close"],

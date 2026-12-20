@@ -66,6 +66,8 @@ Chaos at 10 to 20 players on real kits, field 12-06 faults: log 12-08; F701, F70
 F703 (late join after a restart) and F702 (clock step at the gate) fixed: log 12-08; F704 open
 ## Lane: brx-desk-follow
 F705, F704 and p26 (land status offline) fixed: log 12-11; F706, F707, F708 open
+## Lane: brx-weapons-gate
+Untested weapons disabled (13 on, 13 off; the Breacher newly off), compile refuses a hidden weapon: log 12-20; bench F712
 
 ## Start here
 

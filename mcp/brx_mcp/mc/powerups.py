@@ -83,14 +83,25 @@ def _catalog(catalog: _Magazines | None) -> _Magazines:
     return WeaponCatalog()
 
 
+def _offered(preset: str, catalog: _Magazines) -> bool:
+    """F712: a weapon preset whose weapon the catalogue hides (not yet tested on a gun) is not offered."""
+    row = _PRESETS[preset]
+    lookup = getattr(catalog, "row", None)
+    return row["kind"] != "weapon" or not (lookup and (lookup(row["weapon_id"]) or {}).get("hidden"))
+
+
 def expand(preset: str, catalog: _Magazines | None = None) -> StationItem:
-    """One preset as the full `StationItem` MC stores on the assignment. Raises ValueError on an unknown id."""
+    """One preset as the full `StationItem` MC stores on the assignment. Raises ValueError on an unknown id, and
+    on a weapon preset whose weapon is hidden (F712)."""
     row = _PRESETS.get(preset) if isinstance(preset, str) else None
     if row is None:
         raise ValueError(f"item_preset must be one of: {', '.join(PRESET_IDS)}")
+    cat = _catalog(catalog)
+    if not _offered(preset, cat):
+        raise ValueError(f"{row['name']} IS DISABLED (NOT YET TESTED ON A GUN)")
     item: dict = dict(row)
     if item["kind"] == "weapon":
-        item["charges"] = int(_catalog(catalog).spawn_ammo(item["weapon_id"])[0])
+        item["charges"] = int(cat.spawn_ammo(item["weapon_id"])[0])
     return item   # type: ignore[return-value]
 
 
@@ -138,7 +149,7 @@ def apply_overrides(item: StationItem, a: dict) -> StationItem:
 def presets_view(enabled: bool, catalog: _Magazines | None = None) -> PowerupsView:
     """`GET /api/powerups`."""
     cat = _catalog(catalog)
-    rows: list[PowerupPreset] = [{"preset": p, "item": expand(p, cat)} for p in PRESET_IDS]
+    rows: list[PowerupPreset] = [{"preset": p, "item": expand(p, cat)} for p in PRESET_IDS if _offered(p, cat)]
     return {"enabled": bool(enabled), "presets": rows}
 
 

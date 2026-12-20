@@ -2224,6 +2224,17 @@ class Compiler:
             out.append({"weapon_id": wid, "slot": slot})
         return out
 
+    def _refuse_hidden_weapons(self, ids: list[str | None]) -> None:
+        """F712 (Tony, 2026-12-20: disable every weapon we have not tested). A `hidden` catalogue row never reaches a
+        player. Every path before this one remaps a hidden id silently (`pieces.drop_retired_policy`,
+        `State._check_loadout`, `powerups.expand`), so this rail only fires when a path forgets. Then the push is
+        refused, and no untested weapon goes onto a gun. Melee is hidden too, but no loadout or pickup names it.
+        A bench arms a hidden weapon from `catalog.resolve()`, which this rail does not cover."""
+        bad = [w for w in ids if w and (self.catalog.row(w) or {}).get("hidden")]
+        if bad:
+            names = ", ".join(str((self.catalog.row(w) or {}).get("name") or w).upper() for w in bad)
+            raise ValueError(f"F712 GUARD: {names} IS DISABLED (NOT YET TESTED ON A GUN) AND CANNOT BE COMPILED INTO A GAME")
+
     @staticmethod
     def _pickup_carrier(pickups: list[PowerupSlot]) -> list[Player]:
         """A stand-in roster row that 'carries' the pickup weapons, so the A17 hit plan (and so every gun's
@@ -2798,6 +2809,7 @@ class Compiler:
         if plan is None:
             plan = self.hit_plan([player, *self._pickup_carrier(pickups)], rekey=False)
 
+        self._refuse_hidden_weapons([w0, w1, *(pu["weapon_id"] for pu in pickups)])
         return _Build(config=config, player=player, teams=teams, plan=plan, prof=prof,
                       night=night, ffa=ffa, gc=gc, pnum=pnum, tid=tid, w0=w0, w1=w1,
                       mods=mods, swap_mods=swap_mods, armor_piercing=armor_piercing,
