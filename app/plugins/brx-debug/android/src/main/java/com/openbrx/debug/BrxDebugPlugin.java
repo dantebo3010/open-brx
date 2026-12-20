@@ -12,13 +12,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
  * B21: WebView debugging (chrome://inspect, the CDP forward) is a switch on the phone, not a build choice.
- * Capacitor applies `webContentsDebuggingEnabled` from capacitor.config.json when it builds the WebView;
- * plugins load after that, so load() applies the stored choice before the page runs. The switch is
- * process-wide and takes effect at once. Flip DEFAULT_ON to false for a public release.
+ * Capacitor builds the WebView inspectable only on a debuggable APK (capacitor.config.json sets no
+ * `webContentsDebuggingEnabled`); plugins load after that, so load() applies the stored choice before the page
+ * runs. The switch is process-wide and takes effect at once.
+ *
+ * The default (no stored choice yet) is `plugins.BrxDebug.defaultOn` in capacitor.config.json, the one switch
+ * for Android and iOS. A public release sets it to false (app/RELEASING.md).
  */
 @CapacitorPlugin(name = "BrxDebug")
 public class BrxDebugPlugin extends Plugin {
-    static final boolean DEFAULT_ON = true;   // Tony 2026-09-25: on while MVP features are still being built
+    /** Used only when capacitor.config.json has no `plugins.BrxDebug.defaultOn`. Tony 2026-09-25: on while MVP is built. */
+    static final boolean FALLBACK_DEFAULT_ON = true;
     private static final String PREFS = "brx_debug";
     private static final String KEY = "webview_debugging";
 
@@ -26,7 +30,9 @@ public class BrxDebugPlugin extends Plugin {
         return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    private boolean stored() { return prefs().getBoolean(KEY, DEFAULT_ON); }
+    private boolean defaultOn() { return getConfig().getBoolean("defaultOn", FALLBACK_DEFAULT_ON); }
+
+    private boolean stored() { return prefs().getBoolean(KEY, defaultOn()); }
 
     private void apply(boolean on) {
         getActivity().runOnUiThread(() -> WebView.setWebContentsDebuggingEnabled(on));
@@ -41,7 +47,7 @@ public class BrxDebugPlugin extends Plugin {
         JSObject out = new JSObject();
         out.put("enabled", forced() || stored());
         out.put("forced", forced());
-        out.put("defaultOn", DEFAULT_ON);
+        out.put("defaultOn", defaultOn());
         return out;
     }
 

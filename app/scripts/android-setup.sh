@@ -261,14 +261,15 @@ fi
 # --- app version: keep the APK in step with app/package.json ---------------------------------
 # `npx cap add android` writes versionName "1.0" / versionCode 1. That is Capacitor's placeholder,
 # not our version, and it is what a downloader sees in Settings > Apps. Stamp the real one, and
-# derive a monotonic versionCode from it (0.1.0 -> 100) so a later build upgrades over an older one.
+# derive a monotonic versionCode from it (scripts/app_version.py: 0.1.0 -> 100) so a later build upgrades over an older one.
 echo "==> stamping app version from package.json"
-python3 - android/app/build.gradle package.json <<'VERSTAMP'
-import json, re, sys
-gradle, pkg = sys.argv[1], sys.argv[2]
-ver = json.load(open(pkg, encoding="utf-8"))["version"]
-major, minor, patch = (int(x) for x in (ver.split(".") + ["0", "0"])[:3])
-code = major * 10000 + minor * 100 + patch
+python3 - android/app/build.gradle <<'VERSTAMP'
+import re, sys
+sys.path.insert(0, "scripts")
+from app_version import build_number, version   # one formula for Android and iOS
+gradle = sys.argv[1]
+ver = version()
+code = build_number(ver)
 s = open(gradle, encoding="utf-8").read()
 s = re.sub(r"versionCode\s+\d+", f"versionCode {code}", s, count=1)
 s = re.sub(r'versionName\s+"[^"]*"', f'versionName "{ver}"', s, count=1)

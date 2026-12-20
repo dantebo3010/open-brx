@@ -317,7 +317,8 @@ last, because regenerating the platform wipes it.
 That last point is why **`scripts/ios-setup.sh` exists**: iOS settings we depend on have to live in
 a committed script rather than in the Xcode project. It applies the Bluetooth and camera usage strings,
 local-network/Bonjour and ATS exceptions, background Bluetooth mode, export-compliance declaration,
-fullscreen and landscape settings. These are not optional — **iOS terminates an app that touches
+fullscreen and landscape settings, and through `scripts/ios-project.py` the version, the build number and the
+privacy manifest (`scripts/ios/PrivacyInfo.xcprivacy`) that App Store Connect needs. These are not optional — **iOS terminates an app that touches
 CoreBluetooth or the camera without the corresponding usage string**, and the crash gives no hint why.
 
 ## Notes
@@ -329,8 +330,9 @@ CoreBluetooth or the camera without the corresponding usage string**, and the cr
   WebView debugging (chrome://inspect on Android, Safari ▸ Develop on iOS) on or off. `plugins/brx-debug`
   stores the choice and applies it when the app starts, so it holds across restarts and in the release
   build: Android through `WebView.setWebContentsDebuggingEnabled`, iOS through WKWebView's `isInspectable`
-  (`BrxDebugPlugin.java` / `BrxDebugPlugin.swift`). The default is ON (`DEFAULT_ON` / `defaultOn`) while MVP
-  features are still being built. `isInspectable` needs iOS 16.4; below that (or on any build where the
+  (`BrxDebugPlugin.java` / `BrxDebugPlugin.swift`). The default, before a player flips it, is one key for both
+  platforms: `plugins.BrxDebug.defaultOn` in `capacitor.config.json`. It is ON for tester cuts; a public release sets it
+  to false (`RELEASING.md`, *Public release*). `isInspectable` needs iOS 16.4; below that (or on any build where the
   native call fails) the panel shows the switch as UNSUPPORTED rather than ON/OFF or an error. The iOS
   plugin is written but not yet built with Xcode — the `iphone-build` skill exercises it on the MacBook.
 - **iOS deployment target is 16.2** (`scripts/ios-setup.sh` writes it), so an iPhone X (which tops out at iOS 16.7) is supported.

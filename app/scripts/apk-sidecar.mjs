@@ -6,9 +6,13 @@
 //   node scripts/apk-sidecar.mjs write --apk <built.apk> --out <dir> --version <v> --variant debug|release
 //                                      --git <sha> --dirty 0|1 --gradle <variables.gradle> [--slug <owner/repo> --release <tag>]
 //   node scripts/apk-sidecar.mjs set-url --out <dir> --url <u> --release <tag>
+//   node scripts/apk-sidecar.mjs bundle --aab <built.aab> --out <dir> --version <v> --version-code <n>
+//                                       --git <sha> --dirty 0|1 --gradle <variables.gradle>
 //
 // `write` copies the APK to `<out>/brx-companion-<version>-android-<variant>.apk`, prunes every other APK
 // there (the site build refuses to guess between two), and writes the sidecar. It never publishes.
+// `bundle` copies the Google Play App Bundle to `<out>/brx-companion-<version>-android-release.aab` and writes
+// its record, `<out>/play.json`, beside it. Nothing reads play.json but the person who uploads the AAB.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -69,6 +73,31 @@ export function writeSidecar(o) {
   return { file, sidecar };
 }
 
+/** @param {string} version */
+export const aabName = version => `brx-companion-${version}-android-release.aab`;
+
+/**
+ * The record of one App Bundle for Google Play: what to check in Play Console after the upload.
+ * @param {{aab:string, out:string, version:string, versionCode:number, git:string, dirty:boolean, gradle:string,
+ *          now?:() => Date}} o
+ * @returns {{file:string, record:Record<string, unknown>}}
+ */
+export function writeBundle(o) {
+  if (!Number.isInteger(o.versionCode) || o.versionCode < 1) throw new Error(`apk-sidecar: bad versionCode ${o.versionCode}`);
+  const file = aabName(o.version);
+  fs.mkdirSync(o.out, { recursive: true });
+  fs.copyFileSync(o.aab, path.join(o.out, file));
+  const buf = fs.readFileSync(path.join(o.out, file));
+  const gradle = fs.readFileSync(o.gradle, 'utf8');
+  const record = {
+    file, version: o.version, versionCode: o.versionCode, minSdk: sdk(gradle, 'minSdk'), targetSdk: sdk(gradle, 'targetSdk'),
+    built: (o.now ? o.now() : new Date()).toISOString(), bytes: buf.length,
+    sha256: crypto.createHash('sha256').update(buf).digest('hex'), git: o.git, dirty: o.dirty,
+  };
+  fs.writeFileSync(path.join(o.out, 'play.json'), JSON.stringify(record, null, 1) + '\n');
+  return { file, record };
+}
+
 /** @param {{out:string, url:string, release:string}} o */
 export function setUrl(o) {
   const p = path.join(o.out, 'build.json');
@@ -102,6 +131,10 @@ if (isMain) {
     const url = a.slug && a.release ? releaseAssetUrl(a.slug, a.release, file0) : undefined;
     const { file } = writeSidecar({ apk: a.apk, out: a.out, version: a.version, variant, git: a.git,
       dirty: a.dirty === '1', gradle: a.gradle, url, release: a.release });
+    process.stdout.write(file + '\n');
+  } else if (cmd === 'bundle') {
+    const { file } = writeBundle({ aab: a.aab, out: a.out, version: a.version, versionCode: Number(a['version-code']),
+      git: a.git, dirty: a.dirty === '1', gradle: a.gradle });
     process.stdout.write(file + '\n');
   } else if (cmd === 'set-url') {
     setUrl({ out: a.out, url: a.url, release: a.release });

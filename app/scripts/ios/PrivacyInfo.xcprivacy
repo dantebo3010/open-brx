@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The app's own privacy manifest. ios-setup.sh copies it to ios/App/App/ and ios-project.py adds it to the
+  App target's resources (ios/ is generated, so the source of truth is this file).
+
+  Tracking: none. Collected data: none (the app sends match data only to the Mission Control the player
+  joins on the local network, never to the developer; docs/platform/privacy.md).
+
+  Required-reason APIs that code in the App target calls. Capacitor itself ships its own manifest.
+  - UserDefaults, CA92.1 (read and write data only this app uses): plugins/brx-debug stores the
+    WebView debugging choice.
+  - FileTimestamp, C617.1 (timestamps of files in the app container): @capacitor/filesystem reads file
+    dates for its stat call, and it ships no manifest of its own.
+  Re-check this list when a native plugin is added (Xcode's privacy report lists what the build uses).
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

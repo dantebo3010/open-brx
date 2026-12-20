@@ -5,10 +5,14 @@
   "loggingBehavior": "none",
   "android": {
     "allowMixedContent": true,
-    "webContentsDebuggingEnabled": true,
     "minWebViewVersion": 111
   },
   "server": {
     "errorPath": "webview-too-old.html"
+  },
+  "plugins": {
+    "BrxDebug": {
+      "defaultOn": true
+    }
   }
 }

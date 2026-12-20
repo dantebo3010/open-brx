@@ -1,6 +1,6 @@
 # Releasing the app
 
-The steps for cutting a release-signed APK. `<version>` below is `app/package.json`'s `version`; its
+The steps for cutting a release-signed APK, then the Google Play and Apple store builds. `<version>` below is `app/package.json`'s `version`; its
 notes are `release-notes/app-v<version>.md`, written to be pasted as the GitHub release body.
 
 ## Release cut checklist
@@ -19,9 +19,8 @@ Tony gives the go; nothing below publishes until then.
    - `aapt2 dump badging` must show `versionName='<version>'`, `versionCode='<version-code>'` (`android-setup.sh`
      derives `<version-code>` from `<version>`'s semver, e.g. `0.4.14` → `414`).
 
-Android ships ON; the iOS default is written but uncompiled (B21, `DEFAULT_ON` in `BrxDebugPlugin.java`,
-`defaultOn` in `BrxDebugPlugin.swift`). Keep it on for tester cuts. For a public release, set both to
-`false` first. A player's own stored choice still wins.
+WebView debugging ships ON for tester cuts. For a public release (a store build, or a GitHub build meant
+for players), follow *Public release* below first.
 
 ## On the go (Tony)
 
@@ -58,3 +57,49 @@ From 0.4.6 on, a new release installs over the old one.
 - **Blocked by Play Protect**: tap "More details", then "Install anyway". This is a sideloaded build.
 - **Still failing**: collect `adb logcat | grep -i PackageManager` from a bench laptop and send it to Tony.
   Do not ask the player to change anything else on the phone.
+
+## Public release
+
+One step: set `plugins.BrxDebug.defaultOn` to `false` in `app/capacitor.config.json`, and commit it with the version
+bump. Both platforms read that key (`plugins/brx-debug`), so a new install starts with WebView debugging off. A player
+can still turn it on in the ⓘ panel, and a stored choice from an earlier install still wins. Nothing else in the app
+config turns debugging on: Capacitor makes only a debuggable (debug) APK inspectable. Set it back to `true` for the
+next tester cut.
+
+## Google Play
+
+Play takes an Android App Bundle (AAB), not an APK. Build it from the same committed bump as the APK:
+
+```bash
+cd app && npm run android:bundle
+```
+
+It signs with the same release key as the APK (the upload key, in Play's words) and writes
+`app/build/play/brx-companion-<version>-android-release.aab` and `app/build/play/play.json` (version, `versionCode`,
+`minSdk`, `targetSdk`, bytes, sha256, commit, dirty). `AAB_OUT_DIR` sends it elsewhere. It never touches
+`webapp/download/` and it uploads nothing. It skips the GitHub tag check of the APK build, because Play Console itself
+refuses a `versionCode` it already has. Check the signer as in step 3, with
+`keytool -printcert -jarfile <the .aab>`: it must show the release key.
+
+Upload it by hand in Play Console (the track Tony picks: internal, closed or production). Before the first upload:
+
+- **Play App Signing key.** Play signs what it installs with its own app signing key. To let a Play install and a
+  GitHub APK upgrade over each other, enrol with *Use my own key* and export the release key with Play's PEPK tool.
+  With a Google-generated key, a player must uninstall the GitHub build before installing from Play. This choice is
+  permanent for the package.
+- **targetSdk.** Play's floor for new apps and updates is API 36 from 31 August 2026. The build reads `targetSdk`
+  from the generated `android/variables.gradle`; `play.json` records it. Check it after a Capacitor bump.
+- **Public release** above.
+
+## Apple (TestFlight, then the App Store)
+
+On the MacBook, with full Xcode and the paid Apple Developer Program team selected in the App target:
+
+1. `cd app && npm ci && npm run ios:setup`. `scripts/ios-setup.sh` sets every store setting: the usage strings,
+   `ITSAppUsesNonExemptEncryption`, the privacy manifest (`scripts/ios/PrivacyInfo.xcprivacy`) and the version.
+   The version is `package.json`'s; the build number is the Android `versionCode` (`scripts/app_version.py`).
+   App Store Connect refuses a build number it already has, so a second upload of one version needs a version bump.
+2. In Xcode: *Product > Archive*, then *Distribute App > App Store Connect > Upload*. This uploads to TestFlight
+   only; nothing reaches the App Store until a person submits it for review in App Store Connect.
+3. The first build for external testers goes through Beta App Review. Internal testers (up to 100 team members) need
+   no review.
