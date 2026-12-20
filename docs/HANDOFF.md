@@ -21,6 +21,11 @@ brx-desk-reds, row-triage, desk-three, desk-four, desk-emu and desk-swap are in 
 **Next:** land brx-field-1206 after Tony signs its storyboard; then the bench rows P23 to P27 and SR24. F128 and
 F691 are desk rows not yet given to a lane.
 **Blocked:** Tony's storyboard signoff.
+## Lane: brx-site-review, accuracy of the public site
+**State (2026-12-20):** every page the site builds was checked against main and the bench evidence; the fixes are on
+branch `brx-site-review` (log 2026-12-20). Weapon names on `docs/platform/index.md` and `arsenal.md` are unchanged
+until brx-weapons-gate lands its enabled list. **Next:** after the weapons gate lands, re-check the landing weapon
+names against `weapons.json`; F720 and F721 are desk rows for any lane.
 ## Lane: brx2, tooling, the test system, CI and the docs structure
 **State (2026-11-02):** the balance review (`mcp/tools/balance_review.py`, skill `balance-review`) judges a change
 on the scenario list in its `SCENARIO_VERSION`; Tony's decisions are in `docs/balance-decisions.md`. The 2026-11-01
