@@ -254,8 +254,8 @@ types once in Mission Control (menu, Field Wi-Fi). CONNECT AND SYNC is not yet b
 tap the field network in the phone's Wi-Fi settings, which clears Android's block. Mission Control turns the internet tunnel
 on by itself when it hears that (see *Reaching phones over the internet*). If an operator turned it off, turn
 it back on. That phone then reaches Mission Control over mobile
-data by itself, and its row reads BACKHAUL. A phone with no mobile data at all is simply on the game
-Wi-Fi and is not affected.
+data by itself, and its row reads BACKHAUL. A phone with no mobile data at all has no internet route to lose, but it can
+still drop off the game Wi-Fi: use the steps above.
 
 **A tagger will not connect, or connects and drops straight away.** A tagger left powered all day
 starts doing this: power-rest the taggers between sessions. Establishing a Bluetooth link succeeds

@@ -245,7 +245,7 @@ $VOL,69,0,*
 $HLED,,6,,,,,*
 $STOP,*
 $CLEAR,*
-$PLAY,VSF,4,6,JAY,,,,*     # victory sting (slot 1) + "victory" announcer (slot 4); solo game: $PLAY,VS6,4,6,,,,,*
+$PLAY,VSF,4,6,JAY,,,,*     # "Victory!" voice (slot 1) + victory music (slot 4); solo game: $PLAY,VS6,4,6,,,,,*
 ```
 
 ### Do I need the reload-handle pull?
@@ -550,7 +550,7 @@ Hits, health, HUD echoes, buttons and telemetry, plus the proof that the gun kee
 2. On the victim, store `<shooterId, shooterTeam>` from each `$HIR`; when `$HP,0,0,0` arrives, the stored shooter gets the kill.
 3. Send the **shooter's** gun `$SFLASH,*` (green-sight kill confirm) and `$PLAY,,4,6,V3A,,,,*` ("kill" on the announcer slot). The official app does exactly this, three kills giving three pairs.
 4. Score lines go to every gun's announcer slot from its own host: on a lead change, `$PLAY,,4,6,VB17,,,,*` ("takes the lead"). Nothing propagates gun-to-gun; there is no nRF score channel to discover.
-5. Game end: `$PLAY,VSF,4,6,JAY,,,,*` on the winner's guns (victory sting plus "victory").
+5. Game end: `$PLAY,VSF,4,6,JAY,,,,*` on the winner's guns ("Victory!" plus the victory music).
 
 ### Why does a capture show shooter id 0,0?
 

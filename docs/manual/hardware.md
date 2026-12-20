@@ -220,7 +220,7 @@ Identify your generation:
 
 > **Gen2 vs Gen3** look the same over the air to every tool available. Both use BLE with Nordic UART. The one difference the community relies on is the Gen-3 headset. It has its own re-pair steps (hold the headset button and RIGHT at tagger power-on for "PAIRING MODE").
 
-> **Firmware note.** Firmware v4.30+ was a "makeover" update. It wipes your settings and breaks headset pairing until you set it up again. It also needs a completely new audio file set. The units checked run `v4.32` with a `devhost` build string. The official Callsign app shows a warning for that build ("supported version is until v2.01e") but still runs a game. Firmware cannot be backed up, because the bootloader is write-only. Never reflash without Battle Company's original image in hand.
+> **Firmware note.** Firmware v4.30+ was a "makeover" update. It wipes your settings and breaks headset pairing until you re-pair the headset (contact Battle Company if that fails). It also needs a completely new audio file set. The units checked run `v4.32` with a `devhost` build string. The official Callsign app shows a warning for that build ("supported version is until v2.01e") but still runs a game. Firmware cannot be backed up, because the bootloader is write-only. Never reflash without Battle Company's original image in hand.
 
 ## Grenade and accessories
 

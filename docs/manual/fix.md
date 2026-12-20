@@ -104,7 +104,7 @@ about "screamers", the after-an-hour failure that ends hosted games.
    it out before you re-pair.
 4. **Still rainbow after 3 minutes?** → Re-pair with the steps below.
 5. **Just updated firmware (v4.30 or later)?** → The v4.30 "makeover" wipes your config. It also
-   breaks headset pairing until you go back into setup. First try the re-pair steps below. If they
+   breaks headset pairing. First try the re-pair steps below. If they
    fail, contact Battle Company. Owners report a fix from Battle Company that downgrades the
    firmware and runs the factory `SETUP` prompt. Do not try it yourself: the firmware cannot be
    backed up, and a wrong `SETUP` answer re-provisions the gun.
