@@ -29,7 +29,7 @@ One text protocol, three ways in. The BRX speaks a plain ASCII, comma-delimited 
 | Service | `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` |
 | RX characteristic (**write** to tagger) | `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` |
 | TX characteristic (**notify** from tagger) | `6E400003-B5A3-F393-E0A9-E50E24DCCA9E` |
-| Advertised name | `Tactix-XXXX` (the last two bytes of the BLE MAC). The NUS service UUID **is** present in the advertisement, so scan-time generation detection works. |
+| Advertised name | `<gun name>-XXXX`, so `Tactix2-XXXX` from the factory (XXXX is the last two bytes of the BLE MAC; the name part refreshes at boot). The NUS service UUID **is** present in the advertisement, so scan-time generation detection works. |
 | ATT MTU | Negotiates to **23 bytes**. Chunk writes to ~20-byte payloads. This is required, not defensive. |
 | Round trip | `$PING,*` to `$PONG,*` is about 59 ms over BLE. |
 
@@ -710,7 +710,7 @@ No. Over BLE it returns a `$`-framed status array with no serial, PIN or version
 
 ### What is the advertised BLE name vs `Gun Name`?
 
-Two fields: the advertisement is `Tactix-XXXX` from the MAC tail; `Gun Name` is what `$NAME` writes.
+Two fields: the advertisement is the gun name plus the MAC tail (`Tactix2-XXXX` from the factory, refreshed at boot); `Gun Name` is what `$NAME` writes.
 
 ## Headset, link and what survives
 

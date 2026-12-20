@@ -81,10 +81,10 @@ brx-mcp is the instrument underneath everything. A Python command line and an MC
 ```
 # find every tagger in range, then read one
 $ python -m brx_mcp scan
-  FE:AD:FD:XX:XX:XX  rssi=-58  name='Tactix-XXXX'
-  FE:AD:FD:XX:XX:XX  rssi=-71  name='Tactix-XXXX'
+  FE:AD:FD:XX:XX:XX  rssi=-58  name='Tactix2-XXXX'
+  FE:AD:FD:XX:XX:XX  rssi=-71  name='Tactix2-XXXX'
 $ python -m brx_mcp fleet
-  Tactix-XXXX          fw=v4.32     batt=  7.9V          ping=  40ms rssi=-58
+  Tactix2-XXXX         fw=v4.32     batt=  7.9V          ping=  40ms rssi=-58
 
 # or let an agent drive the bench over MCP
 > scan for taggers and read every battery

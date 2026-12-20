@@ -157,7 +157,7 @@ community)**
    LEFT+RIGHT+SELECT for 3 s for the stronger lock.
 6. **Gen-1 tagger?** → It uses Bluetooth Classic. It advertises as `LTP-alpha` with the default
    pair code `0001`. It also needs the headset connected for Bluetooth to work at all. Gen-2/3
-   advertise as `Tactix-XXXX` over BLE with no PIN.
+   advertise as `Tactix2-XXXX` over BLE with no PIN.
 
 > **"My gun is called Tactix2 again."** Opening the official app resets an owner-assigned gun name
 > back to the factory `Tactix2`. The Bluetooth advertised name is `<gun name>-<last 4 hex of the

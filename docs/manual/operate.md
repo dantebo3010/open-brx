@@ -252,7 +252,7 @@ Boot the gun holding RIGHT ("install accessory"), power the headset, then press 
 It is the same boot mode you use to pair a grenade or a sidearm.
 
 > **Warning.** Firmware updates can un-pair everything. Owners report the v4.30 update wipes
-> settings and breaks headset pairing until you re-run setup. Battle Company's own fix involved
+> settings and breaks headset pairing: re-pair the headset, and contact Battle Company if that fails. Battle Company's own fix involved
 > a temporary downgrade. Re-pair after any firmware update, before a game day. Details are in
 > [Firmware updates and factory restore](/manual/sound#firmware-updates-and-factory-restore).
 

@@ -49,7 +49,7 @@ Every weapon in the list above is one of these, and so is the Armor Piercing per
 
 This is a platform built on someone else's firmware, over a serial protocol, and being honest about the edges is more useful than pretending there are none.
 
-- **Range is a hit-odds setting, not a distance.** The range field changes how likely a shot is to register. It does not shorten the beam. We measured it in a garden with two taggers. A very low value barely lands at all. Low values land only some of the time, and above a shelf that starts between 32 and 50 the hit rate stops climbing. So a short-range weapon is not something the hardware lets us simply ask for.
+- **Range is a hit-odds setting, not a distance.** The range field changes how likely a shot is to register. It does not shorten the beam. We measured it in a garden with two taggers. A very low value barely lands at all. Low values land only some of the time, and the hit rate climbs to a shelf that starts somewhere between 32 and 50. So a short-range weapon is not something the hardware lets us simply ask for.
 - **Some weapons fire twice.** The Shotgun and the Rocket Launcher send a second infrared word from the shooter's own headset, about 88 milliseconds behind the first, with its own damage and its own reach. We measured it on the wire rather than reading it off a spec.
 - **The firmware is never modified.** Every weapon here is assembled from frames the tagger already understands. That is a hard rule, not a limitation we are working around.
 

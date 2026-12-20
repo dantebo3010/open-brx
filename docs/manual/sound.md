@@ -189,7 +189,7 @@ One port, one `.BIN`. Firmware for the tagger, headset, hatchet, shield and side
 1. Hold the device's PROGRAM button (a pinhole) while you power it on.
 2. Replace the root firmware file exactly as above, once it shows up as a USB disk.
 
-> **Firmware v4.30 was a "makeover" release.** The community reports that it wipes on-gun config, breaks headset pairing and Callsign until you re-run setup, and requires a completely new audio-file set in `AUDIO`. Gen-1 guns need an extra step after flashing (reboot, then press SELECT three times). Read the release notes and back up `AUDIO` first.
+> **Firmware v4.30 was a "makeover" release.** The community reports that it wipes on-gun config, breaks headset pairing and Callsign until you re-pair (contact Battle Company if that fails), and requires a completely new audio-file set in `AUDIO`. Gen-1 guns need an extra step after flashing (reboot, then press SELECT three times). Read the release notes and back up `AUDIO` first.
 
 ### Known issues and Battle Company-verified fixes
 
