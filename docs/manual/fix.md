@@ -160,9 +160,9 @@ community)**
    advertise as `Tactix-XXXX` over BLE with no PIN.
 
 > **"My gun is called Tactix2 again."** Opening the official app resets an owner-assigned gun name
-> back to the factory `Tactix2`. The Bluetooth advertised name (`Tactix-XXXX`, built from the
-> radio address) is a different field and never changes. This is not a fault. Re-apply your name
-> with your own tools.
+> back to the factory `Tactix2`. The Bluetooth advertised name is `<gun name>-<last 4 hex of the
+> MAC>` and only refreshes at boot. This is not a fault. Re-apply your name with your own tools,
+> then power-cycle.
 
 ### What survives a Bluetooth drop vs. a power cycle
 
@@ -172,7 +172,7 @@ community)**
 | Alive/dead status and ammo count | Yes (the gun keeps counting) | No |
 | Indoor/outdoor mode (ALT at power-on) | Yes | Yes |
 | On-gun menu settings (lives, time, respawn, volume) | Yes | Yes. They are remembered per game mode |
-| Owner-assigned gun name | Yes | Yes |
+| Owner-assigned gun name | Yes | Yes (advert refreshes at boot) |
 | Headset pairing (PIN) | Yes | Yes, but the gun needs the headset re-linked before Bluetooth will hold |
 | Smart grenade's locked objective mode | n/a | Yes. It flashes its mode colour for ~1 s at boot |
 | Firmware and sound files | Yes | Yes |
@@ -188,8 +188,8 @@ When the gun fires but nothing lands, nothing is heard, or nothing lasts.
 ### "IR isn't registering hits"
 
 1. **Same team, friendly fire off?** → yes → Zero damage. The firmware enforces it in both
-   directions (one 2026-09-07 bench run registered team hits the other way round and is still
-   unexplained; treat the rule as documented, not proven): a same-team shot lands nothing, and an
+   directions (confirmed on the bench 2026-10-16; one earlier run,
+   on 2026-09-07, disagreed and is unexplained): a same-team shot lands nothing, and an
    enemy heal lands nothing either. Turn friendly fire on in the game settings if you want same-team
    hits to count.
 2. **Is the target alive and in a started game?** → no → A dead tagger takes no hits. A
@@ -312,8 +312,8 @@ first, every time.
 3. Copy the existing `.BIN` to your computer and keep it. Then delete it from the gun and copy the
    new one to the root. Non-logo guns wait ~10 s and say
    "UPGRADE COMPLETE". Gen-1 guns need an extra step: reboot, then press SELECT three times.
-4. Expect v4.30+ to wipe your config. It also breaks headset pairing until you re-run setup, and
-   it demands a complete new audio set in `AUDIO`.
+4. Expect v4.30+ to wipe your config. It also breaks headset pairing: use the re-pair steps on this page, and contact Battle
+   Company if they fail. It also demands a complete new audio set in `AUDIO`.
 5. Headset, hatchet, shield and sidearm firmware: hold the device's PROGRAM pin-button while
    powering on to enter disk mode, then replace the root file.
 
@@ -533,7 +533,7 @@ Yes. It is reversed from the usual convention. Meter any replacement pack before
 
 ### Why is my gun called Tactix2 again?
 
-Opening the official app resets the owner-set name. Set it again.
+Opening the official app resets the owner-set name. Rename it and power-cycle.
 
 ### Why do guns fail after about an hour of hosted play?
 

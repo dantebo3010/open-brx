@@ -161,7 +161,7 @@ it('4a · the arsenal publishes CAPTURED wire values, never the rebalanced UI ba
   }
   // three the old published table pinned
   const by = n => rows.find(r => r.name === n);
-  expect(by('Assault Rifle')).toMatchObject({ dmg: 9, cycle_ms: 100, mag: 32, sound: 'R01' });
+  expect(by('Assault Rifle')).toMatchObject({ dmg: 9, cycle_ms: 100, mag: 32, reserve: 384, sound: 'R01' });
   // no weapon may publish the raw unlimited flag as a round count
   expect(rows.filter(r => r.reserve === 32768).map(r => r.name), 'raw 32768 published').toEqual([]);
   expect(by('Charge Rifle')).toMatchObject({ sound: 'E03', cycle_ms: 1250, heat: 14 });

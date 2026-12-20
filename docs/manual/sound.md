@@ -193,7 +193,7 @@ One port, one `.BIN`. Firmware for the tagger, headset, hatchet, shield and side
 
 ### Known issues and Battle Company-verified fixes
 
-- **Headset won't pair after an update.** A fix the community reports Battle Company verified: downgrade to `BCgunV2_02e.bin`, run `SETUP` from the USB serial console, re-pair the headset, then re-upgrade to `BCgunV2_08b.bin`.
+- **Headset won't pair after an update.** Try the re-pair below first. If it fails, contact Battle Company. Owners report a fix from Battle Company that downgrades the firmware and runs the factory `SETUP` prompt. Do not try it yourself: the firmware cannot be backed up, and a wrong `SETUP` answer re-provisions the gun.
 - **Re-pair a headset** without the downgrade: boot the gun holding RIGHT ("install accessory"), power the headset, then press its button once.
 - **Admin lock blocks hosting.** Locked taggers (LEFT+RIGHT 3 s, or LEFT+RIGHT+SELECT 3 s) can't host. v4.30 adds hold-SELECT to unlock.
 - **Version you're on:** the serial console's `QUERY` reports it. The guns on the bench run v4.32.

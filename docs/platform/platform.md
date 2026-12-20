@@ -85,9 +85,9 @@ Every phone keeps its own tally. As each one comes back into range, Mission Cont
 
 ```
 $ python -m brx_mcp scan
-  FE:AD:FD:XX:XX:XX  rssi=-58  name='Tactix2'
+  FE:AD:FD:XX:XX:XX  rssi=-58  name='Tactix-XXXX'
 $ python -m brx_mcp fleet
-  Tactix2              fw=v4.32     batt=  7.9V (80%)   ping=  40ms rssi=-58
+  Tactix-XXXX          fw=v4.32     batt=  7.9V          ping=  40ms rssi=-58
 ```
 
 A Python command line and an MCP server for the tagger itself. Scan, diagnose, write a custom weapon, play any sound on the gun, capture the IR word. It is also the protocol AI agents use to call tools, so an agent can run the bench with you.

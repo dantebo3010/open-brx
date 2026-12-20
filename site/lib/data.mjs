@@ -9,7 +9,7 @@ import path from 'node:path';
 
 // $WEAP token positions, from the bench-proven map in docs/manual/dev.md.
 // The frame is `$WEAP,<t0>,<t1>,...`, so token N sits at split index N+1.
-// Reserve is **t17**, the count the player carries (bench 2026-09-18, protocol/brx-protocol.md:440).
+// Reserve is **t17**, the count the player carries (bench 2026-09-18, protocol/brx-protocol.md, the $WEAP token table).
 // t40 is half of t17 in every captured frame: it is what a bare $WEAP leaves behind until $SPAWN.
 const TOK = { damage: 5, cycle: 14, mag: 16, reserve: 17, reload: 18, heat: 24, sound: 27 };
 const tok = (frame, n) => {
