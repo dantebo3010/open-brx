@@ -242,8 +242,8 @@ def test_high1_a_piece_naming_an_unknown_weapon_keeps_the_piece_read_only_with_a
 
 def test_f713_a_hidden_weapon_with_no_visible_sibling_becomes_a_player_pick():
     """F713: the Haze and the Laser Cannon have no visible weapon of their type. A piece fixed to one, or an
-    only-list of them, must not refuse the push (the 2026-09-28 rule: remap silently). The fixed pick
-    becomes a player pick from the offered pool, and the list empties to every offered weapon."""
+    only-list of them, must not refuse the push (the 2026-09-28 rule: remap silently). The Haze is a support
+    secondary, so its slot turns off (Tony 2026-12-21); the primary list empties to every offered weapon."""
     _, path = _store()
     path.write_text(json.dumps({"v": 1, "pieces": [
         {"piece_id": "z1", "kind": "secondary", "name": "Haze Only",
@@ -254,7 +254,7 @@ def test_f713_a_hidden_weapon_with_no_visible_sibling_becomes_a_player_pick():
     rows = {r["name"]: r for r in PieceStore(path).list()}
     haze, cannon = rows["Haze Only"], rows["Cannon List"]
     assert "invalid" not in haze, haze.get("invalid")
-    assert (haze["value"]["choice"], haze["value"]["fixed_id"]) == ("player", None), haze["value"]
+    assert (haze["value"]["choice"], haze["value"]["fixed_id"]) == ("off", None), haze["value"]
     assert "invalid" not in cannon, cannon.get("invalid")
     assert cannon["value"]["only_ids"] == [], cannon["value"]
 
