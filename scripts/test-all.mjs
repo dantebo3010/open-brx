@@ -241,8 +241,11 @@ for (const dir of missingNodeModules(ROOT, selectedJobs)) {
   console.log(`test-all: ${dir}/node_modules is missing or incomplete; running npm ci there`);
   const cwd = path.join(ROOT, dir);
   const modules = path.join(cwd, 'node_modules');
-  if (fs.lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(modules); // a dead link
-  if (npm(['ci', '--no-audit', '--no-fund', '--loglevel=error'], cwd).status !== 0) {
+  // A link (dead, or to an incomplete install) goes, and the worktree installs its own: npm ci empties node_modules,
+  // and through a link it would empty the main checkout's. unlink removes only the link.
+  if (fs.lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(modules);
+  // --package-lock=true: an npmrc with package-lock=false writes no .package-lock.json, and every run would install again.
+  if (npm(['ci', '--no-audit', '--no-fund', '--loglevel=error', '--package-lock=true'], cwd).status !== 0) {
     throw new Error(`npm ci failed in ${dir}; fix it there, then run again`);
   }
 }
@@ -253,7 +256,9 @@ for (const dir of new Set(selectedJobs.map(j => j.cwd).filter(cwd => NPM_DIRS.in
   let chromium;
   try { chromium = createRequire(path.join(cwd, 'package.json'))('playwright').chromium.executablePath(); }
   catch { continue; } // no playwright in this package: the job reports its own error
-  if (fs.existsSync(chromium)) continue;
+  // Headless jobs launch the headless shell, a separate download beside chromium-<rev> (install chromium fetches both).
+  const shell = chromium.replace(/([\\/])chromium-(\d+)[\\/].*$/, '$1chromium_headless_shell-$2');
+  if (fs.existsSync(chromium) && fs.existsSync(shell)) continue;
   console.log(`test-all: fetching the Playwright browser for ${dir}`);
   const bin = path.join(cwd, 'node_modules', '.bin', process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
   const got = spawnSync(bin, ['install', 'chromium'], { cwd, stdio: 'inherit', timeout: 600_000, shell: process.platform === 'win32' });
