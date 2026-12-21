@@ -438,7 +438,10 @@ async function prepareDeps() {
     if (!fs.existsSync(path.join(dir, 'package.json'))) continue;
     const from = path.join(main, d, 'node_modules'), to = path.join(dir, 'node_modules');
     const mine = npmInstallState(dir).land;
-    const same = mine === npmInstallState(path.join(main, d)).land;
+    const mainState = npmInstallState(path.join(main, d));
+    // A main install with no marker (an interrupted npm ci there) is never linked: install in the scratch tree, as for
+    // a lock that differs, and keep that install while it matches this lock.
+    const same = mine === mainState.land && mainState.installed !== null;
     const cur = lstatOrNull(to);
     const drop = () => { if (cur?.isSymbolicLink()) fs.unlinkSync(to); else if (cur) fs.rmSync(to, { recursive: true, force: true }); };
     if (same) {

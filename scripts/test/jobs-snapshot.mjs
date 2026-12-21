@@ -22,7 +22,7 @@ export async function snapshot(ctxs) {
       if (typeof j.env === 'function' && !envKeys.has(j.name)) envKeys.set(j.name, Object.keys(await j.env()).sort());
       const env = typeof j.env === 'function' ? { '<ports>': envKeys.get(j.name) } : (j.env || {});
       const rec = JSON.parse(JSON.stringify({ name: j.name, cwd: j.cwd, cmd: j.cmd, env, mb: j.mb, secs: j.secs, cores: j.cores,
-        ui: !!j.ui, www: !!j.www, dist: !!j.dist, screensShards: j.screensShards ?? null, screensCap: j.screensCap ?? null,
+        ui: !!j.ui, browser: !!j.browser, www: !!j.www, dist: !!j.dist, screensShards: j.screensShards ?? null, screensCap: j.screensCap ?? null,
         tasks: jobTaskAllowance(j) }).split(logs).join('<LOGS>'));
       const key = JSON.stringify(rec);
       if (!ids.has(key)) { ids.set(key, `r${ids.size}`); records[`r${ids.size - 1}`] = rec; }

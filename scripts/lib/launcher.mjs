@@ -163,18 +163,24 @@ export function macPreflight(print, { interfaces, run, pythonPath }) {
 // mc.mjs runs MC with -v so mc.log (the bug-report evidence) keeps DEBUG lines. A host does not need them on screen.
 const DEBUG_HEAD = '0000-00-00 00:00:00.000 DEBUG '; // '0' stands for any digit
 const RECORD = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} (\S+)/;
-/** True while the start of a line is too short to tell whether it opens a DEBUG record. */
-const undecided = head => head.length < DEBUG_HEAD.length
-  && [...head].every((c, i) => (DEBUG_HEAD[i] === '0' ? c >= '0' && c <= '9' : c === DEBUG_HEAD[i]));
-/** A writer that drops MC's DEBUG log lines unless `showDebug`. The start of a line waits only while it could still
- *  open a DEBUG line, however its chunks arrive. Lines with no timestamp always show: MC prints its banner (the
- *  console URL) that way, and hiding it after a DEBUG record would cost more than a stray traceback line. */
+// The lines of a Python traceback that a DEBUG record carries (logged with exc_info). MC's own notes use two spaces,
+// so a line with no timestamp is dropped only when it is one of these, and only inside a DEBUG record.
+const TRACEBACK = ['Traceback (most recent call last):', '  File "', '    '];
+/** A writer that drops MC's DEBUG log lines, and their traceback lines, unless `showDebug`. The start of a line waits
+ *  only while it could still be one of them, however its chunks arrive. Other lines with no timestamp always show:
+ *  MC prints its banner (the console URL) and its notes that way. The last line of a traceback (the error) shows. */
 export function consoleFilter(write, showDebug) {
   if (showDebug) return { push: write, flush() {} };
+  let inDebug = false;  // the last log record was DEBUG
   let show = null;      // the decision for the current line, or null at the start of a line
   let pending = '';     // the start of a line that cannot be decided yet
+  const undecided = head => (head.length < DEBUG_HEAD.length
+      && [...head].every((c, i) => (DEBUG_HEAD[i] === '0' ? c >= '0' && c <= '9' : c === DEBUG_HEAD[i])))
+    || (inDebug && TRACEBACK.some(t => t.length > head.length && t.startsWith(head)));
   const decide = () => {
-    show = RECORD.exec(pending)?.[1] !== 'DEBUG';
+    const record = RECORD.exec(pending);
+    if (record) inDebug = record[1] === 'DEBUG';
+    show = record ? !inDebug : !(inDebug && TRACEBACK.some(t => pending.startsWith(t)));
     if (show && pending) write(pending);
     pending = '';
   };

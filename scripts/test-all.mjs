@@ -241,19 +241,28 @@ for (const dir of missingNodeModules(ROOT, selectedJobs)) {
   console.log(`test-all: ${dir}/node_modules is missing or incomplete; running npm ci there`);
   const cwd = path.join(ROOT, dir);
   const modules = path.join(cwd, 'node_modules');
-  if (fs.lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(modules); // a dead link
-  if (npm(['ci', '--no-audit', '--no-fund', '--loglevel=error'], cwd).status !== 0) {
+  // A link (dead, or to an incomplete install) goes, and the worktree installs its own: npm ci empties node_modules,
+  // and through a link it would empty the main checkout's. unlink removes only the link.
+  if (fs.lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(modules);
+  // --package-lock=true: an npmrc with package-lock=false writes no .package-lock.json, and every run would install again.
+  if (npm(['ci', '--no-audit', '--no-fund', '--loglevel=error', '--package-lock=true'], cwd).status !== 0) {
     throw new Error(`npm ci failed in ${dir}; fix it there, then run again`);
   }
 }
-// Many jobs launch Playwright's Chromium (browser gates, app-test's standby screen, site), which npm ci does not fetch.
-// Fetch it with the package's own copy when it is missing (./start.sh installs webapp/mc without it).
-for (const dir of new Set(selectedJobs.map(j => j.cwd).filter(cwd => NPM_DIRS.includes(cwd)))) {
+// The browser jobs (the --ui gates, app-test's standby screen, site) launch Playwright's Chromium, which npm ci does not
+// fetch. Fetch it with the package's own copy when it is missing (./start.sh installs webapp/mc without it).
+for (const dir of new Set(selectedJobs.filter(j => j.ui || j.browser).map(j => j.cwd))) {
   const cwd = path.join(ROOT, dir);
   let chromium;
   try { chromium = createRequire(path.join(cwd, 'package.json'))('playwright').chromium.executablePath(); }
   catch { continue; } // no playwright in this package: the job reports its own error
-  if (fs.existsSync(chromium)) continue;
+  // Headless jobs launch the headless shell, a separate download beside chromium-<rev>; Playwright writes
+  // INSTALLATION_COMPLETE into each browser folder last. `install chromium` fetches both.
+  const parts = chromium.split(/[\\/]/);
+  const at = parts.findLastIndex(part => /^chromium-\d+$/.test(part));
+  const installed = at >= 0 && fs.existsSync(chromium) && ['chromium', 'chromium_headless_shell'].every(name => fs.existsSync(path.join(
+    parts.slice(0, at).join(path.sep) || path.sep, `${name}-${parts[at].slice('chromium-'.length)}`, 'INSTALLATION_COMPLETE')));
+  if (installed) continue;
   console.log(`test-all: fetching the Playwright browser for ${dir}`);
   const bin = path.join(cwd, 'node_modules', '.bin', process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
   const got = spawnSync(bin, ['install', 'chromium'], { cwd, stdio: 'inherit', timeout: 600_000, shell: process.platform === 'win32' });

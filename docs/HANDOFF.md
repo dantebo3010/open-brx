@@ -78,7 +78,7 @@ Untested weapons disabled (13 on, 13 off; the Breacher newly off), compile refus
 The 2026-11-29 bench recorded, every bench row read and simulated, the sheet THIS WEEK in bench-plan: log 12-20; F709, F710, F711 open
 
 ## Lane: brx-onboarding
-Newcomer path (npm only, quieter start, Getting started): log 12-20; F723 open; Mac double-click untested
+Newcomer path (npm only, quieter start, Getting started): log 12-20; F723 closed 12-21; Mac double-click untested
 
 ## Start here
 
