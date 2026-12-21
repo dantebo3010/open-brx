@@ -1,4 +1,4 @@
-# BRX Combat HUD — the per-player node app
+# BRX Companion — the per-player node app
 
 One codebase → **Android + iOS**, one phone driving **one** BRX tagger over native BLE
 ([Capacitor](https://capacitorjs.com/) + [`@capacitor-community/bluetooth-le`](https://github.com/capacitor-community/bluetooth-le))

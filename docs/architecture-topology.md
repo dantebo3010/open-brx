@@ -68,7 +68,7 @@ flowchart LR
   end
   subgraph FIELD["FIELD — players scatter"]
     subgraph P1["Player 1"]
-      PH1["Phone node<br/>BRX Combat HUD"]
+      PH1["Phone node<br/>BRX Companion"]
       G1["BRX tagger<br/>+ headset"]
       PH1 <-->|"BLE · ONE gun per phone"| G1
     end

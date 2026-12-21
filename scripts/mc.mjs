@@ -82,7 +82,7 @@ async function waitFor(url, child, timeoutMs = 15000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     // We asked it to stop: an exit 0 (the graceful path) or a death by our own fallback signal is a clean stop.
-    if (stopping && (child.exitCode === 0 || child.signalCode)) return stoppedDuringStartup();
+    if ((stopping || interrupted) && (child.exitCode === 0 || child.signalCode)) return stoppedDuringStartup();
     // Pass MC's own code through exactly (0 for --help, 2 for the instance lock or a busy port). A signal death leaves
     // exitCode null but sets signalCode: that is an exit too, reported as 1, not a wait until the start-up timeout.
     if (child.exitCode !== null) fail(`server exited with code ${child.exitCode}; see ${logPath}`, child.exitCode);
@@ -92,7 +92,7 @@ async function waitFor(url, child, timeoutMs = 15000) {
       if (response.ok) {
         await new Promise(resolveWait => setTimeout(resolveWait, 250));
         if (child.exitCode === null && !child.signalCode) return;
-        if (stopping) return stoppedDuringStartup();
+        if (stopping || interrupted) return stoppedDuringStartup();
         fail(`server exited after answering health check; see ${logPath}`);
       }
     } catch (_) { /* still starting */ }
@@ -162,6 +162,7 @@ child.on('error', error => fail(error.message));
 // edits (the debounced snapshot). The token is the one in MC's own printed URL; with --no-auth MC accepts loopback.
 let token = '';   // set once MC prints its URL; a stop before then falls back to the kill
 let stopping = false;
+let interrupted = false;   // Ctrl+C reached MC too: an exit 0 during start-up is then a clean stop
 async function stop() {
   if (stopping || child.exitCode !== null) return;
   stopping = true;
@@ -180,7 +181,7 @@ async function stop() {
 // Ctrl+C in a terminal reaches Mission Control directly: it is in the same process group. Forwarding it
 // again made a second interrupt, and uvicorn printed a traceback on every normal stop. So wait, and stop
 // it only if Mission Control is still running (a SIGINT sent to this process alone, e.g. `kill -INT`).
-process.on('SIGINT', () => { setTimeout(() => { void stop(); }, 5000).unref(); });
+process.on('SIGINT', () => { interrupted = true; setTimeout(() => { void stop(); }, 5000).unref(); });
 process.on('SIGTERM', () => { void stop(); });
 // SIGHUP (a closed terminal or Windows console) and Windows Ctrl+Break also take the graceful path. Honestly, a closed
 // terminal usually kills MC directly first (POSIX sends SIGHUP to the whole group; Windows ends python.exe on

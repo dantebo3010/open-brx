@@ -26,6 +26,8 @@ import http.server, json, os, signal, sys, threading, time
 started = time.monotonic()
 slow = os.environ.get("FAKE_MC_SLOW_HEALTH") == "1"   # the health check fails for 5 s: a stop lands during start-up
 signal.signal(signal.SIGTERM, signal.SIG_IGN)
+if os.environ.get("FAKE_MC_CTRL_C") == "1":   # like the real MC: Ctrl+C is a clean stop, exit 0
+    signal.signal(signal.SIGINT, lambda *a: os._exit(0))
 port = int(sys.argv[sys.argv.index("--port") + 1])
 record = os.environ["FAKE_MC_RECORD"]
 class H(http.server.BaseHTTPRequestHandler):
@@ -51,7 +53,7 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-def _stop_case(slow_health: bool, ready_text: str, expect_text: str = ""):
+def _stop_case(slow_health: bool, ready_text: str, expect_text: str = "", ctrl_c: bool = False):
     needs(NODE, "node")
     if os.name == "nt":
         return   # the fake interpreter relies on a POSIX shebang
@@ -71,10 +73,11 @@ def _stop_case(slow_health: bool, ready_text: str, expect_text: str = ""):
         record = root / "shutdown.json"
         home = root / "home"
         env = {**os.environ, "BRX_MCP_HOME": str(home), "FAKE_MC_RECORD": str(record), "WSL_DISTRO_NAME": "x",
-               "FAKE_MC_SLOW_HEALTH": "1" if slow_health else "0"}
+               "FAKE_MC_SLOW_HEALTH": "1" if slow_health else "0", "FAKE_MC_CTRL_C": "1" if ctrl_c else "0"}
         p = subprocess.Popen([NODE, str(root / "scripts" / "mc.mjs"), "--port", str(_free_port()),
                               "--ws-port", str(_free_port()), "--keep-all"],
-                             cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                             cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             start_new_session=ctrl_c)
         try:
             deadline = time.monotonic() + 30
             out = ""
@@ -84,7 +87,10 @@ def _stop_case(slow_health: bool, ready_text: str, expect_text: str = ""):
                     break
                 out += line
             assert ready_text in out, out
-            p.send_signal(signal.SIGTERM)
+            if ctrl_c:
+                os.killpg(p.pid, signal.SIGINT)   # a terminal Ctrl+C reaches the launcher and MC together
+            else:
+                p.send_signal(signal.SIGTERM)
             p.wait(timeout=30)
             rest = p.stdout.read()
             # the branch under test really ran (under load the stop could land after the slow-health window)
@@ -92,9 +98,10 @@ def _stop_case(slow_health: bool, ready_text: str, expect_text: str = ""):
         finally:
             if p.poll() is None:
                 p.kill()
-        assert record.exists(), (p.returncode, out[-800:], p.stderr.read()[-800:])
-        got = json.loads(record.read_text())
-        assert got == {"path": "/api/shutdown", "shutdown": "1", "auth": "Bearer secret123"}, got
+        if not ctrl_c:
+            assert record.exists(), (p.returncode, out[-800:], p.stderr.read()[-800:])
+            got = json.loads(record.read_text())
+            assert got == {"path": "/api/shutdown", "shutdown": "1", "auth": "Bearer secret123"}, got
         assert p.returncode == 0, (p.returncode, (out + rest)[-600:], p.stderr.read()[-600:])
         manifest = json.loads(next((home / "sessions").glob("*/manifest.json")).read_text())
         assert manifest["status"] == "stopped", manifest
@@ -108,3 +115,8 @@ def test_a_stop_during_start_up_still_sends_the_token_and_ends_as_a_clean_stop()
     # Codex review: the token was read only after the health check (a stop then got 401), and an MC that exited 0
     # because we asked it to was reported as a start-up failure with the manifest left at `starting`.
     _stop_case(slow_health=True, ready_text="#tok=", expect_text="stopped during start-up")
+
+
+def test_ctrl_c_during_start_up_is_a_clean_stop_not_a_start_up_failure():
+    # MC exits 0 on Ctrl+C (2026-12-20); the launcher used to call that exit "MC startup failed: code 0".
+    _stop_case(slow_health=True, ready_text="#tok=", expect_text="stopped during start-up", ctrl_c=True)
