@@ -9,6 +9,7 @@
 //   sized(s)            the fields that depend on this run's sizing `s` (workers, shards, python, logs); it overrides
 //                       the static ones. `cores` defaults to 1.
 //   ui, www, dist       a browser gate (--ui only); needs the built app/www; needs the built webapp/mc/dist
+//   browser             launches Playwright's Chromium outside --ui (a ui job always does); test-all fetches it
 //   tasks               the task allowance, when the job's measured use differs from budget.mjs's defaults
 //   libs                the scripts/lib files the job's own code imports or reads (not the runner's). A change to one
 //                       selects the job in --changed; mcp/tests/test_test_all_changed.py scans the gates for them.
@@ -97,10 +98,10 @@ const REGISTRY = [
   { name: 'app-null', cwd: 'app', cmd: ['node', 'tools/null-gate.mjs'], mb: 500, secs: 4, inputs: ['app/', ...APP_LOCK] },
   // The root already built shared app/www. The prebuilt form avoids rewriting it under parallel readers, and a
   // private shots dir keeps this focused A38 browser pass isolated from the full app-screens job.
-  { name: 'app-test', cwd: 'app', cmd: ['npm', 'run', 'test:prebuilt'], www: true, mb: 550, secs: 15, tasks: TASK_ALLOWANCES.appTest, libs: [SERVER, BUNDLES],
+  { name: 'app-test', cwd: 'app', cmd: ['npm', 'run', 'test:prebuilt'], www: true, browser: true, mb: 550, secs: 15, tasks: TASK_ALLOWANCES.appTest, libs: [SERVER, BUNDLES],
     inputs: [...APP, 'docs/announcer.md', 'webapp/download/', ...APP_LOCK],
     sized: s => ({ env: { SCREENS_OUT: path.join(s.logs, 'app-test-screens') } }) },
-  { name: 'site', cwd: 'site', www: true, secs: 34, tasks: TASK_ALLOWANCES.site, inputs: [...SITE, ...APP_LOCK, ...WEB_LOCK, ...SITE_LOCK],
+  { name: 'site', cwd: 'site', www: true, browser: true, secs: 34, tasks: TASK_ALLOWANCES.site, inputs: [...SITE, ...APP_LOCK, ...WEB_LOCK, ...SITE_LOCK],
     sized: s => ({ cmd: ['npx', 'playwright', 'test', `--workers=${s.siteW}`], mb: 300 + 300 * s.siteW, cores: s.siteW }) },
   // the long pole, and mostly idle: it waits out page timelines, so it gets more shards than the CPU share
   { name: 'app-screens', cwd: 'app', cmd: ['node', 'tools/screens.mjs'], www: true, ui: true, libs: [SERVER, BUNDLES], inputs: [...APP, ...APP_LOCK],

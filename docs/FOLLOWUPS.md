@@ -1,6 +1,6 @@
 # Followups: open MVP work only
 
-Updated: 2026-12-20. See [`experiment-log/2026-12.md`](experiment-log/2026-12.md) and [`HANDOFF.md`](HANDOFF.md) for the day's changes.
+Updated: 2026-12-21. See [`experiment-log/2026-12.md`](experiment-log/2026-12.md) and [`HANDOFF.md`](HANDOFF.md) for the day's changes.
 
 **What's done:** [`archive/followups-closed.md`](archive/followups-closed.md), one dated line per closed row, newest last.
 **Not for MVP:** [`post-mvp.md`](post-mvp.md), the ideas and roadmap list (ids unchanged, not scheduled for MVP).
@@ -34,7 +34,7 @@ The lander regenerates this block when it lands a batch. Do not edit it by hand.
 **Ids.** One capital letter + number, unique across this file, `post-mvp.md` and the archive. **Claim an id by
 writing its row first, before doing the work:** a stub row and the bumped "next free" below, committed, then the
 investigation. Ids collided four times on 2026-09-18, each time because two sessions read
-"next free" at the same moment. **Next free: B32 · D6 · E8 · F724 · G11 · H10 · K9 · P28 · Q26 · R6 · S61.** The id
+"next free" at the same moment. **Next free: B32 · D6 · E8 · F725 · G11 · H10 · K9 · P28 · Q26 · R6 · S61.** The id
 history (every collision, renumber and range agreement) is in
 [`archive/followups-closed.md`](archive/followups-closed.md) → *Id history*. Old aliases still in use: F15/F16 are
 **F26/F27**, the 2026-09-01 field findings G1–G7 are **F28–F32**, and main's F254 is **F275**. The old bench-sheet
@@ -70,7 +70,7 @@ A keyboard is enough. Highest value first.
 - **F707 🟡 A PHONE IN PLAY THAT REBINDS TO A PLAYER WHO ALREADY HAS FRAMES GETS NO HEAD WRITE.** brx-desk-follow 2026-12-11, Codex in the F704 review (pre-existing, not changed by F704). A phone in LOBBY or LIVE on player A's head says hello holding player B's gun, and B's bundle already exists (B played on another phone). `_bind` pushes nothing (the bundle exists), and the welcome's head is applied by `engine.js _welcome` only from KITTED or for a new game, so the gun keeps A's head while the phone speaks for B. To do: treat a changed player binding on a phone that holds a head as a head write (push the config and the start), or refuse that binding in play; pin it with a test_mc_loadout_after_start case. `desk`.
 - **F708 🟢 CHAOS `tdm-12p-kits` SEED 1044 FAILED `kills_credited_after_resume` ONCE.** brx-chaos-fix 2026-12-08 (one fail in 900 explore runs beside the test suite and two reviewers); brx-desk-follow 2026-12-11 could not reproduce it: 124 reruns of seed 1044 (eight at a time, beside `test:all` and three reviewers) and `explore` of seeds 1000 to 1099 all passed. No trace was kept. The invariant reads `world.ingests` of the CURRENT scorer only, so a fact taken by a scorer that a rebuild replaced is judged without its arrival inputs; a replay re-records the inputs as it saw them, which is one candidate to check if it recurs. To do: when it recurs, keep the trace (`--trace-dir`) and replay it. `desk`.
 
-- **F723 🟢 TEST-ALL'S INSTALL CHECK MISSES A FEW RARE SETUPS.** brx-onboarding 2026-12-20, the open findings of its cross-review. (1) Medium: a worktree whose `node_modules` is a live link to an INCOMPLETE install counts as installed (`cache-plan.mjs missingNodeModules`), so test-all skips `npm ci` and the jobs fail. The fix: unlink any link whose target has no `.package-lock.json`, then install locally (never `npm ci` through a link: it empties the target). (2) Low: the Chromium check reads `chromium.executablePath()`, not the headless shell. (3) Low: an npmrc with `package-lock=false` makes every run repeat `npm ci`. (4) Low: a DEBUG record's continuation lines (a traceback) still show on the console, because MC's banner also has no timestamp. (5) Check the first Cloudflare deploy after the onboarding land: the root no longer names a package manager. `desk`. [log 2026-12-20](experiment-log/2026-12.md).
+- **F724 🟢 LAND'S SCRATCH `npm ci` OMITS `--package-lock=true`.** brx-onboarding 2026-12-21, the open findings of the F723 review (round cap). (1) Medium: `land.mjs prepareDeps` runs `npm ci` without `--package-lock=true`, so with `package-lock=false` in an npmrc and main's install incomplete, the scratch install has `.land-deps` but no `.package-lock.json`, and test-all installs again each batch. Add the flag (and update `test_land`'s expected args). (2) Low: test-all's Chromium check reads the headless shell's INSTALLATION_COMPLETE marker but not its executable. `desk`. [log 2026-12-21](experiment-log/2026-12.md).
 
 - **F676 🟡 DOMINATION'S PRESENTATION LEFTOVERS (FROM F666).** brx-desk-reds 2026-11-16, split from F666 items (2), (3) and (4). (1) The Stick's station screen shows no hill letter: MC sets `config.stations[].letter`, but the station config does not carry it, and `station_render.h` shows only RED HOLDS, CAPTURING and CONTESTED. It needs a contract field, the firmware parse, and a screen layout that Tony picks. (2) Domination mode art for both asset folders (`test_ui_contract.py` `mode_gaps`). (3) A voice line with the hill letter needs clips. Owner: brx1 routes it. `desk`. [log 2026-11-16](experiment-log/2026-11.md).
 

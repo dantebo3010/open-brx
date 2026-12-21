@@ -2,7 +2,6 @@
 // keys; this module decides, per job, what the key is, which jobs hit before the builds, which hits survive the builds,
 // and when a pass is stored. The bypass decisions (a debug switch, a changed install, stale build outputs) stay in
 // test-all.mjs, which turns the cache off.
-import fs from 'node:fs';
 import path from 'node:path';
 import { cacheKey, inputTreeHash, jobContext, keyedEnv, readCache, storePass } from './cache.mjs';
 import { inputsForJob } from './jobs.mjs';
@@ -20,14 +19,11 @@ export const packageFor = j => [...new Set([
   ...(j.cwd === 'webapp/mc' || j.dist ? ['webapp/mc'] : []),
 ])];
 
-/** The npm packages that `jobs` need and that have no complete install (no node_modules/.package-lock.json, which
- *  npm writes last, so an interrupted npm ci counts as missing). A live node_modules link (a worktree) counts as
- *  installed: npm ci empties node_modules, and through a link that would empty the main checkout's. */
+/** The npm packages that `jobs` need and that have no complete install: no node_modules/.package-lock.json (npm writes
+ *  it last), read through a node_modules link (a worktree), so an interrupted npm ci or a dead link counts as missing. */
 export function missingNodeModules(root, jobs) {
   const needed = new Set(jobs.flatMap(packageFor));
-  const linked = nm => { try { return fs.lstatSync(nm).isSymbolicLink() && fs.existsSync(nm); } catch { return false; } };
-  return NPM_DIRS.filter(dir => needed.has(dir) && !linked(path.join(root, dir, 'node_modules'))
-    && npmInstallState(path.join(root, dir)).installed === null);
+  return NPM_DIRS.filter(dir => needed.has(dir) && npmInstallState(path.join(root, dir)).installed === null);
 }
 
 /** The environment a job's key covers: the interpreter, the keyed process variables and the job's own static env. */

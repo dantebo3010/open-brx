@@ -2593,6 +2593,7 @@ def test_me_a_changed_package_lock_is_installed_in_the_scratch_tree_not_linked()
         sentinel = t.dev / "app" / "node_modules" / "main-deps.txt"   # the main checkout's installed deps
         sentinel.parent.mkdir()
         sentinel.write_text("main")
+        (sentinel.parent / ".package-lock.json").write_text("{}")   # npm writes it last: main's install is complete
         sub = t.clone("sub")   # submit from elsewhere: the main checkout (dev) stays on main, as it would for real
         a = t.submit("a", {"a.txt": "a"}, cwd=sub)                                    # same lock: linked
         b = t.submit("b", {"app/package-lock.json": '{"new": 1}'}, cwd=sub)          # new lock: npm ci in the scratch tree
@@ -2603,13 +2604,21 @@ def test_me_a_changed_package_lock_is_installed_in_the_scratch_tree_not_linked()
         assert len(installs) == 1, installs
         assert installs[0]["args"] == ["npm", "ci", "--no-audit", "--no-fund"] and installs[0]["linked"] is False, installs
         assert installs[0]["cwd"].endswith("/app") and str(t.dev) not in installs[0]["cwd"], installs
-        assert sentinel.read_text() == "main" and sorted(p.name for p in sentinel.parent.iterdir()) == ["main-deps.txt"]
+        assert sentinel.read_text() == "main" and sorted(p.name for p in sentinel.parent.iterdir()) == [".package-lock.json", "main-deps.txt"]
         # A candidate that matches main's lock links main's node_modules; removing the worktree must not follow the link.
         _git("pull", "-q", "origin", "main", cwd=t.dev)   # dev's lock now matches main's again
         c = t.submit("c", {"c.txt": "c"}, cwd=sub)
         assert t.land("run").returncode == 0
         _assert_landed(t, c)
         assert len((t.dir / "installs.jsonl").read_text().splitlines()) == 1
+        assert sentinel.read_text() == "main"
+        # Main's install lost its marker (an interrupted npm ci there): the next candidate installs in the scratch tree.
+        (sentinel.parent / ".package-lock.json").unlink()
+        d = t.submit("d", {"d.txt": "d"}, cwd=sub)
+        assert t.land("run").returncode == 0
+        _assert_landed(t, d)
+        installs = (t.dir / "installs.jsonl").read_text().splitlines()
+        assert len(installs) == 2 and '"linked": false' in installs[1].replace('"linked":false', '"linked": false'), installs
         assert sentinel.read_text() == "main"
 
 
