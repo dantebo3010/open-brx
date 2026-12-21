@@ -70,6 +70,13 @@ if [ "$AAB" = 0 ]; then
   elif [ "$rc" -ne 2 ]; then   # 2 = no such tag; anything else = the check itself failed
     echo "warning: could not reach origin to check app-v${VERSION}; make sure this version has not shipped." >&2
   fi
+else
+  # The AAB must carry the code of its published APK: warn when app/ changed since the commit that the
+  # download sidecar records for the APK of this version.
+  apk_git="$(node -p "const b = require('../webapp/download/build.json'); b.version === '${VERSION}' ? b.git : ''" 2>/dev/null || true)"
+  if [ -n "$apk_git" ] && ! git diff --quiet "$apk_git" HEAD -- . 2>/dev/null; then
+    echo "warning: app/ changed since the ${VERSION} APK (${apk_git}). This AAB would differ from it." >&2
+  fi
 fi
 
 # --- the packages the lockfile names (OP4) ---------------------------------------------------------

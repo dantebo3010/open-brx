@@ -99,6 +99,19 @@ if 'android:allowBackup="false"' not in s:
     s, n = re.subn(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', s, count=1)
     if n == 0:
         s = re.sub(r'(<application\b)', r'\1 android:allowBackup="false"', s, count=1)
+# Android 12+ reads dataExtractionRules instead, and allowBackup does not stop a phone-to-phone transfer:
+# exclude every domain from both the cloud backup and the device transfer.
+if 'android:dataExtractionRules' not in s:
+    s = re.sub(r'(<application\b)', r'\1 android:dataExtractionRules="@xml/data_extraction_rules"', s, count=1)
+import os
+xml_dir = os.path.join(os.path.dirname(p), "res", "xml")
+os.makedirs(xml_dir, exist_ok=True)
+DOMAINS = "".join(f'        <exclude domain="{d}" path="." />\n' for d in ("root", "file", "database", "sharedpref", "external",
+                                                                     "device_root", "device_file", "device_database", "device_sharedpref"))
+with open(os.path.join(xml_dir, "data_extraction_rules.xml"), "w", encoding="utf-8") as f:
+    f.write('<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n'
+            f'    <cloud-backup>\n{DOMAINS}    </cloud-backup>\n'
+            f'    <device-transfer>\n{DOMAINS}    </device-transfer>\n</data-extraction-rules>\n')
 
 # 2c) landscape-only, rail-mounted: force it on the main activity.
 if 'android:screenOrientation' not in s:
