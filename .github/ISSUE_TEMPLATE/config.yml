@@ -3,3 +3,6 @@ contact_links:
   - name: Documentation
     url: https://open-brx.iamrossi.workers.dev/docs/
     about: Read the docs before you file a bug. They may already answer your question.
+  - name: Security problem
+    url: https://github.com/tony99nyr/open-brx/security/policy
+    about: Do not open a public issue for a security problem. Read the security policy and report it privately.

@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest a new game mode, weapon, station or other change to Open BRX.
+title: "[idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Check the roadmap first, it may already be planned:
+        [docs/post-launch.md](https://github.com/tony99nyr/open-brx/blob/main/docs/post-launch.md).
+        For a weapon or perk change, read the
+        [arsenal page](https://open-brx.iamrossi.workers.dev/arsenal/) first.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: Say what you want Open BRX to do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Say what this gives players or the host. A story from a real game helps most.
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Say which taggers, headsets, phones or other kit the idea needs, if any.

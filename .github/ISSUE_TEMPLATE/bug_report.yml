@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a problem with Open BRX Mission Control.
+description: Report a problem with Open BRX Mission Control or the BRX Companion phone app.
 title: "[bug] "
 labels: ["bug"]
 body:
@@ -37,6 +37,11 @@ body:
         - `./start.sh --report` (macOS, Linux)
         - `start.cmd --report` (Windows)
         - The console's **Report a problem** button
+  - type: textarea
+    id: phone
+    attributes:
+      label: Phone app
+      description: For a problem with the phone app, give the app version (the HUD shows it), the phone model and its Android or iOS version.
   - type: textarea
     id: environment
     attributes:
