@@ -11,6 +11,10 @@ Open source software that turns stock Battle Company BRX taggers into a hosted g
 counts
 ```
 
+```data
+highlight
+```
+
 ## What is this?
 
 ### A BRX is a laser tag gun. Open BRX is the software that runs the game.

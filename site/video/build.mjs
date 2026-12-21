@@ -243,10 +243,10 @@ async function encode(browser, baseURL, script, cut, tmp, runRel, captures) {
     }
     proc.stdin.end();
     await done;
-    // Use the hook as the poster. Re-encode it to meet the independent poster cap.
+    // The poster is the HUD hit frame: the landing page already shows the hero photo just above the video.
     const poster = path.join(tmp, `${stem}-poster.jpg`);
     for (const quality of [5, 8, 12]) {
-      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', path.join(cutDir, 'hero.jpg'), '-frames:v', '1', '-q:v', String(quality), poster]);
+      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', path.join(cutDir, 'hud-hit.jpg'), '-frames:v', '1', '-q:v', String(quality), poster]);
       if ((await fs.stat(poster)).size < 150_000) break;
     }
     const duration = script.reduce((n, s) => n + s.seconds, 0);
@@ -297,7 +297,7 @@ async function main() {
   if (!panelColour) throw new Error('Missing landing page --panel colour');
   for (const scene of script) {
     if (scene.ui && (scene.seconds < 3 || scene.seconds > 4)) throw new Error(`UI hold outside 3 to 4 seconds: ${scene.id}`);
-    if (!landing[scene.line - 1]?.includes(scene.anchor)) throw new Error(`Claim source moved: ${scene.id}, line ${scene.line}`);
+    if (!landing.some(l => l.includes(scene.anchor))) throw new Error(`Claim source gone from the landing page: ${scene.id} (${scene.anchor})`);
     if (/[\u2014]/.test(scene.caption + (scene.detail || ''))) throw new Error(`Em dash: ${scene.id}`);
     if ((scene.caption + ' ' + (scene.detail || '')).trim().split(/\s+/).length > 8) throw new Error(`Caption too long: ${scene.id}`);
   }

@@ -61,32 +61,32 @@ After a forced stop, check that no build is active before you remove `out/.build
 
 ## Scenes and claims
 
-Each line reference is in `docs/platform/index.md`.
-The build checks a literal source anchor for each caption.
+Each caption restates a claim in `docs/platform/index.md`.
+The build checks that the literal source anchor of each caption is still on that page.
 `N` comes from `modes(repo).length` in `site/lib/facts.mjs`.
 The current source returns 4. The caption does not store that number.
 The raw UIs retain their fixture values. These are not marketing counts.
 
-| Time | Duration | Source | Caption | Line |
+| Time | Duration | Source | Caption | Landing section |
 | --- | --- | --- | --- | --- |
-| 0 to 5 s | 5 s | Hero photo | The BRX, unlocked. | 1 |
-| 5 to 9 s | 4 s | MC readiness cards | Check every tagger before play. | 28 |
-| 9 to 13 s | 4 s | MC mode choices | N game modes. Your rules. | 54; rules at 51 |
-| 13 to 17 s | 4 s | MC roster, team and loadout controls | Set teams and loadouts. | 32 |
-| 17 to 20 s | 3 s | MC push config or arm control | Prepare the phones for play. | 24 |
-| 20 to 23 s | 3 s | HUD `loadout-primary` | Choose your loadout. | 44 |
-| 23 to 26 s | 3 s | HUD `live` | Health. Armour. Ammo. | 38 |
-| 26 to 29 s | 3 s | HUD `live-hit` | See each hit. | 38 |
-| 29 to 32 s | 3 s | HUD `down` | See when you redeploy. | 45 |
-| 32 to 35 s | 3 s | HUD `armed` | Your phone runs your tagger. | 24 |
-| 35 to 38 s | 3 s | Assault rifle photo | Every weapon is its own data. | 61 |
-| 38 to 41 s | 3 s | Shotgun photo | Different weapons. Same tagger. | 61 |
-| 41 to 43 s | 2 s | Charge rifle photo | Different weapons. Same tagger. | 61 |
-| 43 to 46 s | 3 s | Grenade photo | Shoot the hill objective. | 102 |
-| 46 to 49 s | 3 s | Hero photo | Nothing flashed. | 129 |
-| 49 to 52 s | 3 s | Title card | Open source. MIT licensed. | 128 |
-| 52 to 55 s | 3 s | Credit card | Protocol discovery: LaserTagMods; JEDGE / JBOX | 131 |
-| 55 to 58 s | 3 s | Hero photo with end title | Open BRX; Get the app | 3, 5 |
+| 0 to 5 s | 5 s | Hero photo | The BRX, unlocked. | Hero |
+| 5 to 9 s | 4 s | MC readiness cards | Check every tagger before play. | Mission Control |
+| 9 to 13 s | 4 s | MC mode choices | N game modes. Your rules. | Game modes |
+| 13 to 17 s | 4 s | MC roster, team and loadout controls | Set teams and loadouts. | Mission Control |
+| 17 to 20 s | 3 s | MC push config or arm control | Prepare the phones for play. | Mission Control |
+| 20 to 23 s | 3 s | HUD `loadout-primary` | Choose your loadout. | The HUD |
+| 23 to 26 s | 3 s | HUD `live` | Health. Armour. Ammo. | The HUD |
+| 26 to 29 s | 3 s | HUD `live-hit` | See each hit. | The HUD |
+| 29 to 32 s | 3 s | HUD `down` | See when you redeploy. | The HUD |
+| 32 to 35 s | 3 s | HUD `armed` | Your phone runs your tagger. | Mission Control |
+| 35 to 38 s | 3 s | Assault rifle photo | Every weapon is its own data. | Arsenal |
+| 38 to 41 s | 3 s | Shotgun photo | Different weapons. Same tagger. | Arsenal |
+| 41 to 43 s | 2 s | Charge rifle photo | Different weapons. Same tagger. | Arsenal |
+| 43 to 46 s | 3 s | Grenade photo | Shoot the hill objective. | Objectives |
+| 46 to 49 s | 3 s | Hero photo | Nothing flashed. | Open source |
+| 49 to 52 s | 3 s | Title card | Open source. MIT licensed. | Open source |
+| 52 to 55 s | 3 s | Credit card | Protocol discovery: LaserTagMods; JEDGE / JBOX | Open source |
+| 55 to 58 s | 3 s | Hero photo with end title | Open BRX; Get the app | Hero |
 
 The closing three scenes total 9 seconds.
 All UI holds last 3 to 4 seconds. The build checks these limits and the 50 to 65 second total.
@@ -96,7 +96,7 @@ All authored captions have eight words or fewer. They use British English and no
 
 ## UI captures and layout
 
-MC uses the real built UI at `?mock`, with a 1280 by 800 CSS pixel viewport.
+MC uses the real built UI at `?mock`, with a 1280 by 1000 CSS pixel viewport (tall enough for every crop).
 The HUD uses the real stage harness at `?demo&stage=...`, with an 891 by 411 viewport.
 Both use `deviceScaleFactor: 2`. Output pages use scale 1.
 The browser clock and random seed are fixed for the UI captures.
@@ -150,22 +150,18 @@ The arsenal photos show software weapon choices, not extra physical taggers.
 MC address text and QR images have an opaque mask. The HUD check rejects IP address text.
 The video makes no field evidence claim and adds no product branding.
 
-## Round 2 checks
+## Publish to the site
 
-The supplied round 1 contact sheet was reviewed before the edits.
-JavaScript syntax, the inline composer script, duration rules, word limits and source anchors
-are checked without Chromium or ffmpeg. Photo and stage inputs are checked from local files.
-No round 2 render was attempted. The user will render outside the sandbox.
+The landing page plays the landscape cut. The square cut is for social posts and is not on the site.
 
-These checks remain open for both revised cuts:
+1. Render: `node site/video/build.mjs`.
+2. Look at every scene. Make a contact sheet with ffmpeg, or keep the frames with `--keep-frames`.
+3. Copy `highlight-16x9.mp4`, `highlight-16x9.webm` and `highlight-16x9-poster.jpg` from `site/video/out/` to `site/media/`.
+4. Build the site. The `highlight` data component in `site/lib/landing.mjs` embeds the video.
+   The site build hashes the files in `site/media/` as it hashes photos.
+5. For a review of the page, run `node site/video/storyboard.mjs <folder>`.
+   It builds the site into the folder and writes `storyboard.html` beside it: live frames of the landing page, clipped to the video.
 
-- Local server binding, font loading and Chromium capture.
-- Crop bounds, scroll positions, settled opacity and the absence of overlays.
-- HUD stage assertions and the armed screen's visible state.
-- Demo name detection, badge placement and address masks.
-- Text, UI and caption legibility at desktop and phone size, including square layout.
-- Encoding, dimensions, duration, codecs, audio absence, MP4 faststart and full decode.
-- Poster size, video size and render time.
-- Bit-for-bit repeatability across runs or tool versions.
-
-No repository-wide test suite was run. The change does not alter either app.
+The poster is the first frame of the HUD hit scene, because the hero photo already sits just above the video.
+Captions sit above the bottom tenth of the frame, so the native player controls do not cover them.
+The build is run outside the Codex sandbox: the sandbox blocks ffmpeg and Chromium.
