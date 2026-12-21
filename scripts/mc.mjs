@@ -92,7 +92,7 @@ async function waitFor(url, child, timeoutMs = 15000) {
       if (response.ok) {
         await new Promise(resolveWait => setTimeout(resolveWait, 250));
         if (child.exitCode === null && !child.signalCode) return;
-        if (stopping) return stoppedDuringStartup();
+        if (stopping || interrupted) return stoppedDuringStartup();
         fail(`server exited after answering health check; see ${logPath}`);
       }
     } catch (_) { /* still starting */ }
