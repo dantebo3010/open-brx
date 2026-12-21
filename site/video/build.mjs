@@ -63,14 +63,20 @@ async function freeze(page) {
   await page.clock.pauseAt(EPOCH);
 }
 async function settle(page) {
-  await page.evaluate(() => document.fonts.ready);
-  // The clock is paused. Advance real app timers, then let two paints finish.
+  await within(page.evaluate(() => document.fonts.ready), 'capture fonts');
   await page.clock.runFor(100);
-  await page.screenshot({ type: 'jpeg', quality: 20 });
+  // App timers and CSS animations have separate timelines. Finish entrance fades
+  // at their real end state. Keep intentional disabled and stale row opacity.
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
+    }
+  });
+  await page.screenshot({ type: 'jpeg', quality: 20, animations: 'disabled' });
   if (page.captureErrors.length) throw new Error(`UI error: ${page.captureErrors.join('; ')}`);
 }
-async function visibleNames(page) {
-  return page.evaluate(names => {
+async function visibleNames(page, clip = null) {
+  return page.evaluate(({ names, clip }) => {
     const visible = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -79,16 +85,37 @@ async function visibleNames(page) {
       const range = document.createRange();
       range.selectNodeContents(node);
       const box = range.getBoundingClientRect();
-      if (box.width && box.height && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth) visible.push(node.textContent);
+      const area = clip || { x: 0, y: 0, width: innerWidth, height: innerHeight };
+      if (box.width && box.height && box.bottom > area.y && box.top < area.y + area.height && box.right > area.x && box.left < area.x + area.width) visible.push(node.textContent);
     }
     const text = visible.join(' ');
     return names.filter(n => new RegExp(`\\b${n}\\b`).test(text));
-  }, NAMES);
+  }, { names: NAMES, clip });
+}
+
+// Both cuts use these exact DOM crops. There is no second crop in the composer.
+async function regionBox(page, region) {
+  const locator = page.locator(region.selector);
+  await locator.nth(region.nth || 0).scrollIntoViewIfNeeded();
+  return locator.evaluateAll((nodes, region) => {
+    const chosen = region.take ? nodes.slice(0, region.take) : [nodes[region.nth || 0]];
+    if (chosen.length !== (region.take || 1) || chosen.some(n => !n)) throw new Error('Missing crop target');
+    const boxes = chosen.map(n => n.getBoundingClientRect());
+    const pad = region.padding ?? 4;
+    const x = Math.max(0, Math.floor(Math.min(...boxes.map(b => b.left)) - pad));
+    const y = Math.max(0, Math.floor(Math.min(...boxes.map(b => b.top)) - pad));
+    const right = Math.min(innerWidth, Math.ceil(Math.max(...boxes.map(b => b.right)) + pad));
+    const bottom = Math.min(innerHeight, Math.ceil(Math.max(...boxes.map(b => b.bottom)) + pad));
+    if (boxes.some(b => b.width <= 0 || b.height <= 0 || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth)) {
+      throw new Error(`Crop target is not fully on screen: ${region.selector}`);
+    }
+    return { x, y, width: right - x, height: bottom - y };
+  }, region);
 }
 
 async function capture(browser, mcURL, hudURL, dir, script, panelColour) {
   const report = {};
-  const mc = await newPage(browser, 1280, 800);
+  const mc = await newPage(browser, 1280, 1000);
   await freeze(mc);
   await mc.goto(`${mcURL}/?mock`, { waitUntil: 'networkidle' });
   await mc.clock.runFor(1500);
@@ -103,10 +130,23 @@ async function capture(browser, mcURL, hudURL, dir, script, panelColour) {
     const leaves = await addresses.evaluateAll(nodes => nodes.filter(n => ![...n.children].some(c => /(?:\d{1,3}\.){3}\d{1,3}|ws:\/\//.test(c.textContent))).map(n => {
       n.setAttribute('data-video-private', ''); return n.textContent;
     }));
-    const file = path.join(dir, `${id}.jpg`);
-    await mc.screenshot({ path: file, type: 'jpeg', quality: 92,
-      mask: [mc.locator('[data-video-private]'), mc.locator('canvas'), mc.locator('[aria-label*="QR"], img[alt*="QR"]')], maskColor: panelColour });
-    report[id] = { names: await visibleNames(mc), concealedAddressElements: leaves.length };
+    const scene = script.find(s => s.id === id);
+    const opacity = await mc.locator('.screen').first().evaluate(el => getComputedStyle(el).opacity);
+    if (Number(opacity) < 0.99) throw new Error(`MC entry fade is not settled: ${id} (${opacity})`);
+    if (await mc.locator('[role="dialog"]:visible, [role="alertdialog"]:visible').count()) throw new Error(`Unexpected MC dialog: ${id}`);
+    if (id === 'mc-play' && await mc.locator('[aria-label="game mode"] button').count() !== scene.regions.length) {
+      throw new Error('Visible mode count differs from site facts');
+    }
+    const regions = [];
+    for (const [index, region] of scene.regions.entries()) {
+      const clip = await regionBox(mc, region);
+      await settle(mc);
+      const file = `${id}-${index}.jpg`;
+      await mc.screenshot({ path: path.join(dir, file), clip, type: 'jpeg', quality: 95, animations: 'disabled',
+        mask: [mc.locator('[data-video-private]'), mc.locator('canvas'), mc.locator('[aria-label*="QR"], img[alt*="QR"]')], maskColor: panelColour });
+      regions.push({ file, clip, names: await visibleNames(mc, clip) });
+    }
+    report[id] = { names: [...new Set(regions.flatMap(r => r.names))], regions, screenOpacity: opacity, deviceScaleFactor: 2, concealedAddressElements: leaves.length };
     console.log(`captured ${id}`);
   }
   await mc.close();
@@ -114,7 +154,7 @@ async function capture(browser, mcURL, hudURL, dir, script, panelColour) {
     const page = await newPage(browser, 891, 411);
     await freeze(page);
     await page.goto(`${hudURL}/?demo&stage=${scene.stage}`);
-    await page.clock.runFor(scene.stage === 'redeploy' ? 3650 : scene.stage.startsWith('loadout') ? 1800 : 3200);
+    await page.clock.runFor(scene.stage.startsWith('loadout') ? 1800 : 3200);
     await settle(page);
     const state = await page.evaluate(() => {
       const d = window.brxDemo, s = window.brx?.engine.state();
@@ -125,13 +165,13 @@ async function capture(browser, mcURL, hudURL, dir, script, panelColour) {
     if (state.stage !== scene.stage || !state.settled || state.replies || state.failed.length) {
       throw new Error(`HUD stage did not settle: ${JSON.stringify(state)}`);
     }
-    if (scene.stage === 'down' ? state.phase !== 'live' || state.alive !== false : scene.stage.startsWith('loadout') ? state.phase !== 'kitted' : state.phase !== 'live' || state.alive !== true) {
+    if (scene.stage === 'down' ? state.phase !== 'live' || state.alive !== false : scene.stage.startsWith('loadout') ? state.phase !== 'kitted' : scene.stage === 'armed' ? state.phase !== 'armed' : state.phase !== 'live' || state.alive !== true) {
       throw new Error(`Wrong HUD state: ${JSON.stringify(state)}`);
     }
     const text = await page.locator('body').innerText();
     if (/(?:\d{1,3}\.){3}\d{1,3}/.test(text)) throw new Error(`Address in HUD capture: ${scene.id}`);
     report[scene.id] = { ...state, names: await visibleNames(page) };
-    await page.screenshot({ path: path.join(dir, `${scene.id}.jpg`), type: 'jpeg', quality: 92 });
+    await page.screenshot({ path: path.join(dir, `${scene.id}.jpg`), type: 'jpeg', quality: 95, animations: 'disabled' });
     await page.close();
     console.log(`captured ${scene.id}`);
   }
@@ -156,7 +196,7 @@ async function composerRoot(tmp) {
 const within = (promise, what, ms = 60_000) => Promise.race([promise,
   new Promise((_, reject) => setTimeout(() => reject(new Error(`Timed out: ${what}`)), ms).unref())]);
 
-async function encode(browser, baseURL, script, cut, tmp, runRel) {
+async function encode(browser, baseURL, script, cut, tmp, runRel, captures) {
   const square = cut === 'square', width = square ? 720 : 1280, height = 720;
   const stem = `highlight-${square ? '1x1' : '16x9'}`;
   const cutDir = path.join(tmp, cut);
@@ -184,7 +224,9 @@ async function encode(browser, baseURL, script, cut, tmp, runRel) {
   try {
     for (const scene of script) {
       const src = scene.photo ? `/photos/${scene.photo}.jpg` : scene.ui ? `/video/out/tmp/${runRel}/${scene.id}.jpg` : null;
-      await within(page.evaluate(({ scene, src, square }) => window.prepare({ ...scene, src }, square), { scene, src, square }), `prepare ${scene.id}`);
+      const sources = captures[scene.id]?.regions?.map(r => `/video/out/tmp/${runRel}/${r.file}`) || (src ? [src] : []);
+      const demo = !!captures[scene.id]?.names.length;
+      await within(page.evaluate(({ scene, sources, demo, square }) => window.prepare({ ...scene, sources, demo }, square), { scene, sources, demo, square }), `prepare ${scene.id}`);
       let cached;
       const frames = scene.seconds * FPS;
       for (let f = 0; f < frames; f++, index++) {
@@ -247,12 +289,14 @@ async function encode(browser, baseURL, script, cut, tmp, runRel) {
 async function main() {
   const script = scenes(REPO);
   const duration = script.reduce((n, s) => n + s.seconds, 0);
-  if (duration < 45 || duration > 75) throw new Error(`Duration outside the brief: ${duration}s`);
+  if (duration < 50 || duration > 65) throw new Error(`Duration outside the brief: ${duration}s`);
+  if (script.filter(s => ['open', 'credit', 'end'].includes(s.id)).reduce((n, s) => n + s.seconds, 0) > 9) throw new Error('Closing cards exceed 9 seconds');
   const landing = (await fs.readFile(path.join(REPO, 'docs/platform/index.md'), 'utf8')).split('\n');
   const css = await fs.readFile(path.join(SITE, 'assets/site.css'), 'utf8');
   const panelColour = css.match(/:root\.landing\s*\{[^}]*--panel:\s*([^;]+);/)?.[1].trim();
   if (!panelColour) throw new Error('Missing landing page --panel colour');
   for (const scene of script) {
+    if (scene.ui && (scene.seconds < 3 || scene.seconds > 4)) throw new Error(`UI hold outside 3 to 4 seconds: ${scene.id}`);
     if (!landing[scene.line - 1]?.includes(scene.anchor)) throw new Error(`Claim source moved: ${scene.id}, line ${scene.line}`);
     if (/[\u2014]/.test(scene.caption + (scene.detail || ''))) throw new Error(`Em dash: ${scene.id}`);
     if ((scene.caption + ' ' + (scene.detail || '')).trim().split(/\s+/).length > 8) throw new Error(`Caption too long: ${scene.id}`);
@@ -284,7 +328,7 @@ async function main() {
     }
     browser = await chromium.launch();
     // Fresh contexts hold no user data. Block all non-local network requests.
-    const context = await browser.newContext({ serviceWorkers: 'block', locale: 'en-GB', timezoneId: 'UTC', deviceScaleFactor: 1, colorScheme: 'dark' });
+    const context = await browser.newContext({ serviceWorkers: 'block', locale: 'en-GB', timezoneId: 'UTC', deviceScaleFactor: 2, colorScheme: 'dark', reducedMotion: 'reduce' });
     await context.route('**/*', route => allowed.has(new URL(route.request().url()).origin) ? route.continue() : route.abort());
     // Seed random values so mock identifiers and jitter do not depend on the run.
     await context.addInitScript(() => {
@@ -292,8 +336,11 @@ async function main() {
       Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     });
     const captures = await capture(context, urls[0], urls[1], tmp, script, panelColour);
+    // Capture at 2x, compose at 1x. ffmpeg must receive the requested output size.
+    const composer = await browser.newContext({ serviceWorkers: 'block', deviceScaleFactor: 1, colorScheme: 'dark' });
+    await composer.route('**/*', route => allowed.has(new URL(route.request().url()).origin) ? route.continue() : route.abort());
     const results = [];
-    for (const cut of cuts) results.push(await encode(context, urls[2], script, cut, tmp, path.basename(tmp)));
+    for (const cut of cuts) results.push(await encode(composer, urls[2], script, cut, tmp, path.basename(tmp), captures));
     const inputs = ['docs/platform/index.md', 'site/assets/site.css', 'site/lib/facts.mjs', 'site/shots.mjs', 'mcp/brx_mcp/mc/state.py',
       'site/video/build.mjs', 'site/video/scenes.mjs', 'site/video/composer.html',
       ...(await filesUnder(path.join(REPO, 'app/www'))).map(p => path.relative(REPO, p)),
