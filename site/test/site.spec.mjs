@@ -887,6 +887,10 @@ it('12w · with reduced motion the hero video loads nothing until play', async (
   expect(media, 'no video bytes before play').toEqual([]);
   await page.locator('.hero .video-toggle').click();
   await expect.poll(() => page.locator('.hero video').evaluate(v => !v.paused && v.currentTime > 0)).toBe(true);
+  // turning reduced motion on while the video plays stops it
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => page.locator('.hero video').evaluate(v => v.paused)).toBe(true);
 });
 
 it('12j · the live HUD demo on the landing is the real app: pick a weapon, ready up', async ({ page }) => {

@@ -348,7 +348,8 @@
   const video = document.querySelector('.hero .video video');
   const btn = document.querySelector('.hero .video-toggle');
   if (!video || !btn) return;
-  let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let wanted = !reduce.matches && !navigator.connection?.saveData;
   let onScreen = !('IntersectionObserver' in window);
   const sync = () => { if (wanted && onScreen) video.play().catch(() => {}); else video.pause(); };   // refused: the button still says Play
   const label = () => {
@@ -360,7 +361,8 @@
   video.addEventListener('play', label);
   video.addEventListener('pause', label);
   btn.addEventListener('click', () => { wanted = video.paused; onScreen = true; sync(); });
-  if (!onScreen) new IntersectionObserver(es => { onScreen = es.at(-1).isIntersecting; sync(); }, { threshold: 0.1 }).observe(video);
+  reduce.addEventListener?.('change', () => { if (reduce.matches) { wanted = false; sync(); } });
+  if (!onScreen) new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.1 }).observe(video);
   else sync();
 })();
 
