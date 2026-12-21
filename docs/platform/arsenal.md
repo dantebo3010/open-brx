@@ -1,6 +1,6 @@
 # The whole arsenal. Three slots.
 
-Six classes, and one rule underneath all of them: every weapon keeps one damage number, and the health pool you choose sets how many hits it takes to kill.
+Five classes, and one rule underneath all of them: every weapon keeps one damage number, and the health pool you choose sets how many hits it takes to kill.
 
 - [Run a match](/docs/run-a-game)
 - [The platform](/platform)
@@ -16,13 +16,13 @@ That is the whole reason the arsenal can be retuned between matches without anyo
 
 ## Classes
 
-### Six classes, and none of them is a dumping ground
+### Five classes, and none of them is a dumping ground
 
 ```data
 roles
 ```
 
-Assault holds the middle. Close range trades reach for a kill that arrives in three pulls. Sniper pays in cycle time for hits that land from anywhere. Sidearms are built for the second slot, not as a weak primary. Heavy kills outright and has to be found on the field rather than chosen. Support cannot kill at all.
+Assault holds the middle. Close range trades reach for a kill that arrives in three pulls. Sniper pays in cycle time for hits that land from anywhere. Sidearms are built for the second slot, not as a weak primary. Heavy kills outright and has to be found on the field rather than chosen.
 
 ## Arsenal
 
@@ -34,13 +34,12 @@ arsenal
 
 ## Counters
 
-### There are four ways to take someone down
+### There are three ways to take someone down
 
 Every weapon in the list above is one of these, and so is the Armor Piercing perk, and each one beats something and loses to something else. That is the whole design, and it is why the arsenal is not a ladder with a best weapon at the top.
 
 - **Plain damage.** Drains shield, then armour, then health. Against a bare target nothing is faster. Against a big pool it is the slowest thing you can carry.
 - **Armour piercing.** Goes straight to health and ignores the armour entirely. It has to be priced down to pay for that, so against someone wearing nothing it is strictly worse than the rifle you gave up.
-- **Stripping.** Removes every protective layer and cannot kill. Devastating against a heavily armoured target with a teammate behind you, and literally nothing against a bare one.
 - **Damage over time.** The Toxin Rifle poisons on every hit: the target's own phone keeps draining its pools for a few seconds after it breaks contact. It is the answer to walking away.
 
 ## Limits
