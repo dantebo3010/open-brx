@@ -5,7 +5,7 @@ what is done is [`archive/followups-closed.md`](archive/followups-closed.md). Th
 What 1.0.0 ships is [`release-1.0.md`](release-1.0.md); the roadmap after it is [`post-launch.md`](post-launch.md).
 Update only the lane you worked.
 ## State of main (2026-12-06)
-**App 0.4.49 is the last published build** (`app-v0.4.49`, 2026-12-06). Publishing waits for Tony's own go. The next
+**App 0.4.50 is the last published build** (`app-v0.4.50`, 2026-12-07). Publishing waits for Tony's own go. The next
 bench is the Sunday AM sheet at the top of [`bench-plan.md`](bench-plan.md) (2026-11-01), then NEXT, "the bench after 0.4.30": every MVP BENCH row in rig order;
 each step cites the sheet that holds its procedure. Reflash every Stick from main before a Stick step. The iPhone X
 build (B21 iOS half) is Tony's MacBook step, `.claude/skills/iphone-build`. The 2026-10-17 field report
