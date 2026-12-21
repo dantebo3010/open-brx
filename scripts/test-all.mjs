@@ -249,16 +249,20 @@ for (const dir of missingNodeModules(ROOT, selectedJobs)) {
     throw new Error(`npm ci failed in ${dir}; fix it there, then run again`);
   }
 }
-// Many jobs launch Playwright's Chromium (browser gates, app-test's standby screen, site), which npm ci does not fetch.
-// Fetch it with the package's own copy when it is missing (./start.sh installs webapp/mc without it).
-for (const dir of new Set(selectedJobs.map(j => j.cwd).filter(cwd => NPM_DIRS.includes(cwd)))) {
+// The browser jobs (the --ui gates, app-test's standby screen, site) launch Playwright's Chromium, which npm ci does not
+// fetch. Fetch it with the package's own copy when it is missing (./start.sh installs webapp/mc without it).
+for (const dir of new Set(selectedJobs.filter(j => j.ui || j.browser).map(j => j.cwd))) {
   const cwd = path.join(ROOT, dir);
   let chromium;
   try { chromium = createRequire(path.join(cwd, 'package.json'))('playwright').chromium.executablePath(); }
   catch { continue; } // no playwright in this package: the job reports its own error
-  // Headless jobs launch the headless shell, a separate download beside chromium-<rev> (install chromium fetches both).
-  const shell = chromium.replace(/([\\/])chromium-(\d+)[\\/].*$/, '$1chromium_headless_shell-$2');
-  if (fs.existsSync(chromium) && fs.existsSync(shell)) continue;
+  // Headless jobs launch the headless shell, a separate download beside chromium-<rev>; Playwright writes
+  // INSTALLATION_COMPLETE into each browser folder last. `install chromium` fetches both.
+  const parts = chromium.split(/[\\/]/);
+  const at = parts.findLastIndex(part => /^chromium-\d+$/.test(part));
+  const installed = at >= 0 && ['chromium', 'chromium_headless_shell'].every(name => fs.existsSync(path.join(
+    parts.slice(0, at).join(path.sep) || path.sep, `${name}-${parts[at].slice('chromium-'.length)}`, 'INSTALLATION_COMPLETE')));
+  if (installed) continue;
   console.log(`test-all: fetching the Playwright browser for ${dir}`);
   const bin = path.join(cwd, 'node_modules', '.bin', process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
   const got = spawnSync(bin, ['install', 'chromium'], { cwd, stdio: 'inherit', timeout: 600_000, shell: process.platform === 'win32' });

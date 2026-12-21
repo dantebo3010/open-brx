@@ -442,6 +442,9 @@ async function prepareDeps() {
     const cur = lstatOrNull(to);
     const drop = () => { if (cur?.isSymbolicLink()) fs.unlinkSync(to); else if (cur) fs.rmSync(to, { recursive: true, force: true }); };
     if (same) {
+      // A main install with no marker (an interrupted npm ci there) is not linked: test-all installs in the scratch
+      // tree instead, and that install stays until the main checkout's is whole again.
+      if (npmInstallState(path.join(main, d)).installed === null) { if (cur?.isSymbolicLink()) fs.unlinkSync(to); continue; }
       if (cur?.isSymbolicLink() || !fs.existsSync(from)) continue;
       drop();   // a real install from an earlier candidate in this run
       fs.symlinkSync(from, to);
