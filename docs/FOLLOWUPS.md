@@ -12,17 +12,17 @@ This file holds the open MVP work and nothing else, in three groups. A row moves
 The lander regenerates this block when it lands a batch. Do not edit it by hand. Run `node scripts/followups-index.mjs --check` to see the diff without writing.
 
 <!-- index:start -->
-**MVP open: 117.** Desk 18 · bench 92 · decision 7.
+**MVP open: 119.** Desk 19 · bench 93 · decision 7.
 
-**MVP DESK (18),** a keyboard is enough:
+**MVP DESK (19),** a keyboard is enough:
 - 🟠 **F684** · **F659** · **F709** · **F710**
-- 🟡 **F676** · **F679** · **F128** · **F691** · **F701** · **F706** · **F707** · **F322** · **F711**
+- 🟡 **F676** · **F679** · **F128** · **F691** · **F701** · **F706** · **F707** · **F322** · **F711** · **F713**
 - 🟢 **F680** · **F708** · **F723** · **F720** · **F721**
 
-**MVP BENCH (92),** needs a gun, a Stick, phones or a field (the order is the bench plan):
+**MVP BENCH (93),** needs a gun, a Stick, phones or a field (the order is the bench plan):
 - 🔴 **F643** · **F650** · **F464** · **F438** · **F434** · **F440** · **B26** · **F232** · **F264** · **F226** · **F694**
 - 🟠 **F642** · **F658** · **F663** · **F666** · **F644** · **F648** · **F660** · **F391** · **F563** · **F157** · **F525** · **F526** · **F459** · **F453** · **F452** · **F374** · **F383** · **F388** · **F389** · **F417** · **F436** · **F443** · **F444** · **F365** · **S57** · **F460** · **F399** · **B21** · **F269** · **F272** · **F277** · **F293** · **F340** · **F345** · **F311** · **F275** · **F231** · **F580** · **F649** · **F661** · **F668** · **F692** · **F696** · **F699**
-- 🟡 **F678** · **F681** · **F671** · **F640** · **F657** · **F308** · **F515** · **F508** · **H8** · **F353** · **F392** · **F386** · **F442** · **F298** · **F21** · **F395** · **F396** · **F282** · **F270** · **F274** · **F309** · **F296** · **F461** · **F463** · **S10** · **F504** · **F519** · **F521** · **F606** · **F618** · **F637** · **F641** · **F673** · **F693**
+- 🟡 **F678** · **F681** · **F671** · **F640** · **F657** · **F308** · **F515** · **F508** · **H8** · **F353** · **F392** · **F386** · **F442** · **F298** · **F21** · **F395** · **F396** · **F282** · **F270** · **F274** · **F309** · **F296** · **F461** · **F463** · **S10** · **F504** · **F519** · **F521** · **F606** · **F618** · **F637** · **F641** · **F673** · **F693** · **F712**
 - 🟢 **F675** · **F592** · **F686**
 
 **MVP DECISION (7),** awaiting Tony:
