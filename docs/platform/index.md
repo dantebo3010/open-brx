@@ -58,7 +58,7 @@ modes
 
 ### The whole arsenal. Three slots.
 
-Every player carries a primary, a secondary and a perk. The weapons in the game fall into six classes. A weapon that cannot kill can take the secondary slot but never the primary: it makes a fine backup and a poor primary. Two weapons, the rocket launcher and the rail gun, are pickups: you take one from a station during the match. Each weapon is written to the tagger as its own data, not firmware: fire mode, rate of fire, damage, magazine, reload and swap delay. That is why a shotgun, a bolt rifle and a charge rifle feel like different weapons on the same tagger.
+Every player carries a primary, a secondary and a perk. The weapons in the game fall into five classes. Two weapons, the rocket launcher and the rail gun, are pickups: you take one from a station during the match. Each weapon is written to the tagger as its own data, not firmware: fire mode, rate of fire, damage, magazine, reload and swap delay. That is why a shotgun, a sniper rifle and a charge rifle feel like different weapons on the same tagger.
 
 Four perks fill the third slot. Body Armor gives you more armour, but it slows your reload. Armour Piercing sends your primary straight through armour and shields, but it hits for less.
 
