@@ -715,7 +715,7 @@ it('12d · motion reveals as you scroll and never hides content from readers', a
   // an in-page anchor lands its heading BELOW the sticky header, not under it (the heading used to be
   // scrolled to while still translated by its reveal, then slid up 18px under the header)
   for (const a of ['#mission-control', '#the-hud', '#game-modes']) {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });   // not networkidle: the hero video streams, so a busy machine may never go idle
     if (await page.locator('.burger').isVisible()) await page.locator('.burger').click();   // the nav is behind the burger on a phone
     await page.locator(`.topnav a[href="${a}"]`).click();
     await page.waitForTimeout(1200);
