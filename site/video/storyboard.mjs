@@ -47,10 +47,10 @@ const page = `<!doctype html>
   video { display: block; max-width: 100%; border: 1px solid #1f2b38; }
 </style>
 <h1 style="font-size:20px">Landing page: the highlight video</h1>
-<p>Live frames of the built landing page, clipped to the video and outlined. The video is the real render. Press play in V4 and V5.</p>
-${crop('V1', 1440, 'Desktop, 1440 wide: the hero, the counts, then the video below them, poster showing, controls on hover.')}
-${crop('V2', 1024, 'Laptop, 1024 wide: the same place on the page.')}
-${crop('V3', 390, 'Phone, 390 wide: the video spans the column under the counts.')}
+<p>Live frames of the built landing page, clipped to the video and outlined. The video is the real render. V4 and V5 show the cuts alone: press play.</p>
+${crop('V1', 1440, 'Desktop, 1440 wide: the video is the hero. It starts by itself, muted, and loops. The pause button sits in its lower right corner.')}
+${crop('V2', 1024, 'Laptop, 1024 wide: the same hero.')}
+${crop('V3', 390, 'Phone, 390 wide: the video spans the column under the buttons.')}
 <section class="frame" data-frame="V4"><h2>V4</h2><p>The landscape cut itself, 1280 by 720, 58 s, silent, captions burned in. Press play.</p>
 <video controls muted playsinline width="960" height="540" poster="${media['highlight-16x9-poster.jpg']}"><source src="${media['highlight-16x9.mp4']}" type="video/mp4"></video></section>
 ${fs.existsSync(square) ? `<section class="frame" data-frame="V5"><h2>V5</h2><p>The square cut, 720 by 720, for social posts. It is not on the site.</p>
