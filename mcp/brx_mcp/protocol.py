@@ -415,7 +415,7 @@ def parse_volts(frame: str) -> dict[str, Any]:
     """`$VOLTS,<pack_mV>,<cell_mV>,<n3>,<n4>,*` battery telemetry.
 
     e.g. `$VOLTS,7662,3921,55,70,*` → 7.662 V pack, 3.921 V cell; the last two
-    tokens read as charge %/levels (exact meaning TBC). Returns {} if not VOLTS.
+    tokens are not decoded (see the comment below). Returns {} if not VOLTS.
     """
     t = tokenize(frame)
     if not t or t[0] != "VOLTS":
