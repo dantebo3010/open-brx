@@ -445,8 +445,10 @@ def test_live_process_group_keeps_dead_owner_lease(tmp_path):
 
 @_temporary_path
 def test_corrupt_counter_uses_highest_ticket_and_lost_ticket_returns(tmp_path):
-    directory = tmp_path / "pool"
-    first = _child(directory, "first", 900, cores=4, hold_ms=350)
+    # The first job holds until the test releases it, not for a fixed 350 ms: on a slow CI runner (main f44d01913,
+    # 2026-12-21) it released before the second job wrote its ticket back, and the wait for that ticket failed.
+    directory, release = tmp_path / "pool", tmp_path / "first.release"
+    first = _child(directory, "first", 900, cores=4, release_file=release)
     second = None
     try:
         _wait_entries(directory, ".lease")
@@ -456,6 +458,7 @@ def test_corrupt_counter_uses_highest_ticket_and_lost_ticket_returns(tmp_path):
         for ticket in directory.glob("*.ticket"):
             ticket.unlink()
         _wait_entries(directory, ".ticket")
+        release.touch()
         a, b = _finish(first), _finish(second)
         assert b["ticket"] > a["ticket"]
         assert b["acquired"] >= a["released"]
