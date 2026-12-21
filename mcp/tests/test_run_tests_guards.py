@@ -9,6 +9,7 @@ Run: cd mcp && python3 run_tests.py run_tests_guards
 from __future__ import annotations
 
 import json
+import os
 import ast
 import pathlib
 import re
@@ -16,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from unittest import mock
 
 from _node import run_node_json
 
@@ -225,3 +227,19 @@ def test_ci_browser_gate_is_blocking_exactly_when_f512_is_closed():
     open_row = "- **F512 " in followups
     assert ("continue-on-error: true" in job) == open_row, (
         "mc-play is blocking exactly when F512 is closed: reopen F512 if you add continue-on-error back")
+
+
+def test_a_slow_file_gets_its_longer_cap_unless_the_env_sets_one():
+    """test_balance_review chunk 16 was killed at 300 s on a busy CI runner (2026-12-21). Break it once (drop the
+    test_balance_review key) and watch it fail."""
+    import run_tests
+    files = {p.stem for p in (MCP / "tests").glob("test_*.py")}
+    assert set(run_tests.SLOW_FILE_TIMEOUT_S) <= files, run_tests.SLOW_FILE_TIMEOUT_S
+    with mock.patch.dict(os.environ, {}, clear=False):
+        os.environ.pop("RUN_TESTS_TIMEOUT_S", None)
+        assert run_tests.file_timeout_s("test_balance_review") == 600.0
+        assert run_tests.file_timeout_s("test_launcher") == run_tests.FILE_TIMEOUT_S
+    probe = "import run_tests; print(run_tests.file_timeout_s('test_balance_review'))"
+    out = subprocess.run([sys.executable, "-c", probe], cwd=MCP, capture_output=True, text=True, timeout=60,
+                         env={**os.environ, "RUN_TESTS_TIMEOUT_S": "42"})
+    assert out.stdout.strip() == "42.0", (out.stdout, out.stderr)
