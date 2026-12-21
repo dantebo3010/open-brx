@@ -113,7 +113,7 @@ class Scenario:
     trust: bool = False
     # A scripted late retired fact can roll past RECAP after the end checks ran there.
     roll_after_end: bool = False
-    # Seeds that run in CI (`pnpm run test:all`). Keep them few: each is one full match.
+    # Seeds that run in CI (`npm run test:all`). Keep them few: each is one full match.
     ci_seeds: tuple[int, ...] = ()
     # Why a scenario has no CI seeds: a 20-node field or a long real-time run is for `explore`, not the CI job.
     explore_only: str = ""

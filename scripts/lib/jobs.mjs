@@ -28,7 +28,7 @@ import { blockAllocator } from './ports.mjs';
 // mcp/brx_mcp/mc/golden_bundle.json; webapp/mc/test/medalicons-gen.test.ts reads app/src/hud/medalicons.js and
 // fake-invariants.test.ts imports mcp/brx_mcp/mc/fake_invariants.json; every job that starts MC runs mcp/ and
 // reads webapp/download/build.json. The mcp jobs and site stay broad.
-const COMMON = ['scripts/test-all.mjs', 'scripts/lib/', 'package.json', 'pnpm-lock.yaml'];
+const COMMON = ['scripts/test-all.mjs', 'scripts/lib/', 'package.json'];
 const APP = ['app/', 'mcp/'];
 const MC = ['webapp/mc/', 'mcp/'];
 const SITE = ['site/', 'app/', 'mcp/', 'webapp/', 'docs/'];

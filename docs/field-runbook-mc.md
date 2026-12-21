@@ -18,7 +18,7 @@ Assume something will misbehave and make sure it leaves a trace. Two sides, two 
 **MC — use the launcher so the launch has one evidence directory.** From the repository root run:
 
 ```
-pnpm mc
+npm run mc
 ```
 
 (First time on this Mac, or after a clone? Run `./start.sh` instead: it sets up the environment, then
@@ -134,7 +134,7 @@ already sets the cleartext + Wi-Fi permissions and forces landscape):
 ## 3. Start MC (match day)
 
 ```bash
-pnpm mc                                # real node server; binds every interface by default (--host to narrow)
+npm run mc                                # real node server; binds every interface by default (--host to narrow)
 ```
 
 The launcher runs `python -m brx_mcp.mc`. It prints the URL and node socket, with a new operator token each launch.
@@ -262,7 +262,7 @@ starts the next game (keep or clear the roster).
 | **IDENTITY REVERTED — RE-STAMP $NAME** | the gun's stored name reverted (opened in Callsign) | re-enroll the gun's name; **never open the Callsign app on an enrolled gun** |
 | **GUN DID NOT ANSWER CONFIG — HEADSET OFF?** | empty `gun_echo` after the push | connect/replace the headset, power-cycle, re-push |
 | (amber) BATTERY / SCREEN OFF | non-blocking notices | fine to start; charge / wake / ignore |
-| **MC will not start** (exit 1: `pnpm mc` found a busy port; exit 2: Python refused a busy port or the home lock) | another MC uses this home, or something holds port 8765 or 8766 | the line names the port or the other MC: if it is an old MC, stop it with Ctrl+C in its terminal (it saves the session first); otherwise close the program that holds the port |
+| **MC will not start** (exit 1: `npm run mc` found a busy port; exit 2: Python refused a busy port or the home lock) | another MC uses this home, or something holds port 8765 or 8766 | the line names the port or the other MC: if it is an old MC, stop it with Ctrl+C in its terminal (it saves the session first); otherwise close the program that holds the port |
 | **1 FACT FROM <player> COULD NOT BE READ AND IS LOST: UPDATE THE APP** | MC could not read a fact after retries (F513) | update that player's app after the match |
 
 Other field issues:
@@ -295,7 +295,7 @@ feed is `GET /ui-ws` (WebSocket): a `snapshot` on every state change, plus `feed
 ## 8. Pre-game 60-second check
 
 1. Router up; Mac + phones on the game SSID; **DND on** each phone (never ask a player to change mobile data or Wi-Fi options).
-2. `pnpm mc` running; UI open; QR visible.
+2. `npm run mc` running; UI open; QR visible.
 3. Every rostered gun's row **green** (or amber-only) — **no reds**.
 4. Config set with a **time limit**; no `config_errors`.
 5. All players **ready**; **lobby push** done; every gun **echoed** (no headset-off reds).
