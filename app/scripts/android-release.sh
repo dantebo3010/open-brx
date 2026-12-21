@@ -71,13 +71,12 @@ if [ "$AAB" = 0 ]; then
     echo "warning: could not reach origin to check app-v${VERSION}; make sure this version has not shipped." >&2
   fi
 else
-  # The AAB must carry the code of its published APK: warn when the APK of this version (the download
-  # sidecar records its source commit) was built from another commit than HEAD.
+  # The AAB must carry the code of its published APK: warn when app/ changed since the commit that the
+  # download sidecar records for the APK of this version.
   apk_git="$(node -p "const b = require('../webapp/download/build.json'); b.version === '${VERSION}' ? b.git : ''" 2>/dev/null || true)"
-  case "$(git rev-parse HEAD)" in
-    "${apk_git:-none}"*) ;;
-    *) [ -z "$apk_git" ] || echo "warning: the ${VERSION} APK was built from ${apk_git}, not HEAD. This AAB would differ from it." >&2 ;;
-  esac
+  if [ -n "$apk_git" ] && ! git diff --quiet "$apk_git" HEAD -- . 2>/dev/null; then
+    echo "warning: app/ changed since the ${VERSION} APK (${apk_git}). This AAB would differ from it." >&2
+  fi
 fi
 
 # --- the packages the lockfile names (OP4) ---------------------------------------------------------
