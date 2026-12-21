@@ -20,7 +20,7 @@ The guide is `docs/chaos-testing.md`: read it first. This skill is the loop.
 
 ## Commands (from `mcp/`, with `../.venv/bin/python`)
 
-    python3 run_tests.py chaos                                  # the CI set (also: pnpm run test:all -- chaos)
+    python3 run_tests.py chaos                                  # the CI set (also: npm run test:all -- chaos)
     ../.venv/bin/python -m brx_mcp.chaos list
     ../.venv/bin/python -m brx_mcp.chaos run --scenario tdm-mixed --seed 7 [--steps 60] [--nodes 16] [--shrink]
     ../.venv/bin/python -m brx_mcp.chaos explore --scenario koth-mixed --seeds 300 --start 1000
@@ -47,7 +47,7 @@ so 300 seeds is about 10 minutes. Bound it: never loop explore without a seed co
 6. **Never weaken an invariant** to go green. A real design limit goes in the scenario's
    `skip_invariants` with its reason, and in `docs/chaos-testing.md` "Known limits".
 7. **Prove the net.** Break the behaviour on purpose (monkeypatch in a scratch script) and check the
-   invariant catches it. Then `pnpm run test:all`.
+   invariant catches it. Then `npm run test:all`.
 
 ## Adding things
 

@@ -8,12 +8,32 @@ public doors built from one static-site generator: the platform landing/docs (`d
 <https://open-brx.iamrossi.workers.dev/>, and **The Ultimate BRX Manual**, the public reference for the tagger
 and headset, built from `docs/manual/` and served at <https://open-brx.iamrossi.workers.dev/manual/>.
 
-Today the per-player phone app (the BRX Combat HUD) and the Mission Control console run whole matches on
+Today the per-player phone app (the BRX Companion) and the Mission Control console run whole matches on
 real taggers. On 2026-10-17 four players played four matches: Free For All, Team Deathmatch and two King of
 the Hill games, with two phones as respawn stations. Each match ran for 10 to 14 minutes. [`docs/field-2026-10-17.md`](docs/field-2026-10-17.md) lists the issues the day found. The phone-node path
 is what lifts the laptop's BLE-range limit.
 
-**Start here: [`docs/README.md`](docs/README.md)**, the documentation index. It points to
+## Getting started
+
+You need Node.js 22.12 or later and Python 3.11 or later. npm comes with Node.js; pnpm is not needed.
+
+- **Players:** install the app from <https://open-brx.iamrossi.workers.dev/download/> (Android; iOS builds from
+  source), pair it with your tagger at home, and scan the QR code your host shows at the field.
+- **Hosts:** clone this repository, then run one command from its root:
+
+  ```bash
+  ./start.sh      # macOS, Linux
+  start.cmd       # Windows: double-click it, or run it from a terminal
+  ```
+
+  The script sets up what is missing, starts Mission Control and opens it in your browser. The second run starts
+  in a few seconds. `./start.sh --demo` runs a whole match with 8 pretend players and no taggers.
+  `./start.sh --report` makes a scrubbed bug report. [Install](docs/platform/install.md) explains each step, the
+  options and the path without git; [Running a match](docs/platform/run.md) covers match day.
+- **Contributors:** run `./start.sh --setup-only` once. Then `npm run mc` starts Mission Control and
+  `npm run test:all` runs every test suite. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the rest.
+
+**The documentation index is [`docs/README.md`](docs/README.md).** It points to
 [`docs/architecture-topology.md`](docs/architecture-topology.md) (how it is wired and what is proven),
 the manual, the spec of record (`docs/spec/`), the ADRs and the open-work list.
 
@@ -40,34 +60,11 @@ the manual, the spec of record (`docs/spec/`), the ADRs and the open-work list.
 | `docs/` | **[`docs/README.md`](docs/README.md)** index: the platform pages (`docs/platform/`), the manual (`docs/manual/`, canonical BRX facts), the spec of record (`docs/spec/`), ADRs, followups, reference notes, the lab notebook |
 | `protocol/` | The serial command reference (`brx-protocol.md`), the IR word (`brx-ir-protocol.md`), the Callsign APK teardown (`callsign-extract/`: command/field maps, `$WEAP` token map) and the decoded captures |
 | `mcp/` | **brx-mcp**, the MCP server + CLI that drives taggers over BLE, and **`mcp/brx_mcp/mc/`**, the Mission Control server (game modes, scoring, the frame compiler; `API.md` is the server⇄UI contract) |
-| `app/` | **BRX Combat HUD**, the native per-player phone app (Capacitor: one codebase → Android + iOS, native BLE). See [`app/README.md`](app/README.md) |
+| `app/` | **BRX Companion**, the native per-player phone app (Capacitor: one codebase → Android + iOS, native BLE). See [`app/README.md`](app/README.md) |
 | `webapp/` | The site generator's output lands here, git-ignored (built from `docs/platform/` + `docs/manual/` by `site/`). `webapp/mc/` (the Mission Control console, Vite/React) and `webapp/download/build.json` (the Android build sidecar, which points at the GitHub Release) are hand-kept and tracked |
 | `scripts/` | Repo scripts: start, the test runner, the land lane. [`scripts/README.md`](scripts/README.md) is the index |
 | `site/` | The static-site generator (two doors, one source: `docs/site/FORMAT.md`) and its Playwright verification suite |
 | `hardware/` | `esp32-ir-bridge/` and `m5sticks3/` (built ESP32 rigs), `player-sim/` (a fake player phone for station bench tests), the Companion and Station specs, print-file notes |
-
-## Quickstart: run Mission Control
-
-Clone the repository, then run one command from its root:
-
-```bash
-./start.sh      # macOS, Linux
-start.cmd       # Windows: double-click it, or run it from a terminal
-```
-
-The script installs what is missing, builds the Mission Control console, starts Mission Control and
-opens it in your browser. The second run starts straight away. While Mission Control runs, it keeps the laptop
-awake on macOS, Windows, WSL and Linux, and prints a `keep-awake:` line that says how. Keep the laptop plugged in and
-the lid open. [Install](docs/platform/install.md)
-describes each step, and what to do without git.
-
-No taggers on hand? `./start.sh --demo` runs a full demo match with 8 simulated players, no hardware
-needed. Hit a bug? `./start.sh --report` makes a scrubbed bug report and opens a prefilled GitHub
-issue. Run `./start.sh --help` for the rest of the options.
-
-Developers: after `./start.sh` has set the machine up, `pnpm mc` (or `node scripts/mc.mjs`) starts
-Mission Control directly, without the update and install steps. `mcp/brx_mcp/mc/README.md` covers every flag and the
-manual setup path.
 
 ## brx-mcp CLI quickstart
 
@@ -111,17 +108,20 @@ in [`mcp/README.md`](mcp/README.md) → *Platform notes* (and, for the WSL/Windo
 
 ## Roadmap
 
-M1 Identify ✅ → M2 Control ✅ → M3 Protocol depth (`$WEAP` map, the 2,477-file sound bank, per-player id over
-BLE, the IR word) ✅ → M4 Pilot game (per-player node + Mission Control + live scoreboard): **built and tested in
-software** (`cd mcp && python3 run_tests.py`, incl. the full-stack e2e suite in `test_mc_e2e.py`) and **run on hardware**
-(per-mode evidence: `docs/release-1.0.md`) → M5 Arena (objectives, items) → M6 Companion + scale. Spec of record:
-**`docs/spec/`**; decisions: `docs/adr/`; open MVP work: `docs/FOLLOWUPS.md`; the roadmap: `docs/post-mvp.md`.
+The phone app is at 0.4.x. Version 1.0.0 ships when the open MVP rows in [`docs/FOLLOWUPS.md`](docs/FOLLOWUPS.md)
+reach zero. [`docs/release-1.0.md`](docs/release-1.0.md) says what 1.0.0 contains and how sure we are that each part
+works. [`docs/post-launch.md`](docs/post-launch.md) is the roadmap after 1.0.0, grouped by theme. The backlog of
+record is [`docs/post-mvp.md`](docs/post-mvp.md).
 
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) (how to build, test, and propose a change) and
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+Report a security problem privately, as [`SECURITY.md`](SECURITY.md) says, not in a public issue.
 
 ## License
 
-MIT, see `LICENSE`.
+MIT, see `LICENSE`. The fonts are under the SIL Open Font License: see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Battle Company, BRX and Tactix are names of Battle Company
+products. Open BRX uses them only to say which hardware it works with, and it is not endorsed by Battle Company.
+Questions and help: [`SUPPORT.md`](SUPPORT.md). Release history: [`CHANGELOG.md`](CHANGELOG.md).

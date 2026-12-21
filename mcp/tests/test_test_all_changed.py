@@ -232,7 +232,7 @@ def test_a_root_file_that_is_not_markdown_selects_all_of_mcp():
 
 
 def test_root_build_manifests_select_everything():
-    for path in ["package.json", "pnpm-lock.yaml"]:
+    for path in ["package.json"]:
         r = _select([path])
         assert r["filters"] is None, r
         assert any("full-suite trigger" in reason for reason in r["reasons"]), r

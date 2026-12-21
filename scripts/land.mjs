@@ -38,7 +38,7 @@ import { reapByEnvSync } from './lib/reap.mjs';
 import { isDocsOnly, isShotsOnly, selectJobs } from './lib/changed.mjs';
 import { inputsForJob } from './lib/jobs.mjs';
 import { remoteKey } from './lib/remotekey.mjs';
-import { npmInstallState } from './lib/launcher.mjs';
+import { NPM_DIRS, npmInstallState } from './lib/launcher.mjs';
 import { USAGE, checkFlags, parseLandArgs } from './lib/land-cli.mjs';
 import { FLAKE_BUDGET, createFlakeLedger } from './lib/land-flakes.mjs';
 import { createLanderLock } from './lib/land-lock.mjs';
@@ -424,8 +424,6 @@ async function branchTouchesJob(base, tip, job) {
 }
 
 // ---- the candidate -----------------------------------------------------------------------------------------------
-// The npm-locked packages (CLAUDE.md: npm, never pnpm, inside these). The repo root has no dependencies.
-const NPM_DIRS = ['app', 'site', 'webapp/mc'];
 const readOrNull = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
 const lstatOrNull = f => { try { return fs.lstatSync(f); } catch { return null; } };
 /** Give each npm package in the candidate its dependencies. When its package.json and package-lock.json match the

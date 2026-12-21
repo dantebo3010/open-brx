@@ -3,8 +3,8 @@
 | Script | What |
 |---|---|
 | `start.mjs` (via `./start.sh`, `start.cmd` and `start.ps1`) | A newcomer's one-command setup and start |
-| `mc.mjs` (`pnpm mc`) | Start Mission Control from an environment that is already set up. It stops MC gracefully on Ctrl+C, SIGTERM or SIGHUP, and passes MC's start-up exit code through (2 means a home lock or busy port). It redacts `mc.log` by line (rules: `mcp/brx_mcp/mc/redact_patterns.json`, shared with `report.py`), prints the size of `~/.brx-mcp/sessions`, and removes launch folders that are both outside the newest 30 and older than 30 days, logging each (`BRX_MC_KEEP_SESSIONS`, `BRX_MC_KEEP_DAYS`; `--keep-all` skips the prune). Never touches this launch, a folder younger than 10 minutes, a session whose manifest says running with a live process (protected for at most 7 days after the manifest was written), a symlinked root, or anything outside the root |
-| `test-all.mjs` (`pnpm run test:all`) | Every test suite at once, inside a memory budget (`CONTRIBUTING.md` → *Running things*) |
+| `mc.mjs` (`npm run mc`) | Start Mission Control from an environment that is already set up. It stops MC gracefully on Ctrl+C, SIGTERM or SIGHUP, and passes MC's start-up exit code through (2 means a home lock or busy port). It redacts `mc.log` by line (rules: `mcp/brx_mcp/mc/redact_patterns.json`, shared with `report.py`), prints the size of `~/.brx-mcp/sessions`, and removes launch folders that are both outside the newest 30 and older than 30 days, logging each (`BRX_MC_KEEP_SESSIONS`, `BRX_MC_KEEP_DAYS`; `--keep-all` skips the prune). Never touches this launch, a folder younger than 10 minutes, a session whose manifest says running with a live process (protected for at most 7 days after the manifest was written), a symlinked root, or anything outside the root |
+| `test-all.mjs` (`npm run test:all`) | Every test suite at once, inside a memory budget (`CONTRIBUTING.md` → *Running things*) |
 | `land.mjs` | The land lane: the queue that puts branches onto `main` (below) |
 | `followups-index.mjs` | Generate the index block in `docs/FOLLOWUPS.md`. The lander regenerates it, so locally run it with `--check` only and do not commit a regenerated block. The lander resolves a conflict confined to the block or the `Updated:` date (F624), but nothing else in the file. |
 | `regen.mjs` + `generated.json` | The one list of generated files and their generators. `node scripts/regen.mjs --check` exits 1 and names each stale output; `--write [name...]` rewrites them. Exit 2 means a generator failed. |
@@ -200,7 +200,7 @@ lander cannot land the fix because every gate is red:
 
 ```sh
 git fetch origin && git merge origin/main   # on the branch that holds the fix
-pnpm run test:all                           # gate it yourself
+npm run test:all                           # gate it yourself
 git push origin HEAD:main                   # never with --force
 ```
 

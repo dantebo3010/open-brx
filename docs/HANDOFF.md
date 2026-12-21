@@ -69,6 +69,9 @@ F705, F704 and p26 (land status offline) fixed: log 12-11; F706, F707, F708 open
 ## Lane: brx-weapons-gate
 Untested weapons disabled (13 on, 13 off; the Breacher newly off), compile refuses a hidden weapon: log 12-20; bench F712, F713 open
 
+## Lane: brx-onboarding
+Newcomer path (npm only, quieter start, Getting started): log 12-20; F723 open; Mac double-click untested
+
 ## Start here
 
 1. **Next sitting:** the NEXT sheet in [`bench-plan.md`](bench-plan.md); record evidence and promote or close each row

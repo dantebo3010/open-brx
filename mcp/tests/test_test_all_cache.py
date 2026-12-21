@@ -176,10 +176,11 @@ def test_environment_allowlist_and_git_index_flags(git_repo):
     assert "core.splitIndex=false" in source and "core.fsmonitor=false" in source
 
 
-def test_pnpm_environment_does_not_bypass_but_node_options_does():
+def test_npm_and_pnpm_run_environments_do_not_bypass_but_node_options_does():
+    # COLOR and EDITOR are what `npm run` (npm 11) adds beyond npm_*: without them `npm run test:all -- --cache` never hit.
     expr = (f"import({json.dumps(CACHE_MOD.as_uri())}).then(m => console.log(JSON.stringify(["
-            "m.cacheBypassReason({INIT_CWD:'/repo',PNPM_SCRIPT_SRC_DIR:'/repo',npm_lifecycle_event:'test',"
-            "npm_package_name:'brx',npm_config_registry:'https://registry.npmjs.org'}),"
+            "m.cacheBypassReason({INIT_CWD:'/repo',PNPM_SCRIPT_SRC_DIR:'/repo',npm_lifecycle_event:'test',COLOR:'1',EDITOR:'vi',"
+            "NODE:'/usr/bin/node',npm_package_name:'brx',npm_config_registry:'https://registry.npmjs.org'}),"
             "m.cacheBypassReason({NODE_OPTIONS:'--require=hook'}),"
             "m.cacheBypassReason({npm_config_node_options:'--require=hook'}),"
             "m.cacheBypassReason({npm_config_script_shell:'/bin/bash'})])))")

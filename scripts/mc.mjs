@@ -9,7 +9,7 @@ import net from 'node:net';
 import crypto from 'node:crypto';
 import { DAYS_DEFAULT, KEEP_DEFAULT, formatBytes, pruneEvidence } from './lib/evidence.mjs';
 import { lineRedactor } from './lib/redact.mjs';
-import { isWindows, npm, numericFlag, root, uiStale, venvPython, which } from './lib/launcher.mjs';
+import { consoleFilter, isWindows, npm, numericFlag, root, uiStale, venvPython, which } from './lib/launcher.mjs';
 
 // `--keep-all` is ours (no pruning of old sessions): it must not reach Mission Control, whose parser would refuse it.
 const keepAll = process.argv.slice(2).includes('--keep-all');
@@ -49,6 +49,7 @@ let child = null;
 
 /** MC exited 0 during start-up because the launcher asked it to (a stop before it answered its health check). */
 function stoppedDuringStartup() {
+  for (const screen of screens) screen.flush();
   for (const redactor of redactors) redactor.end();   // the tail of mc.log for this stop
   log.end();
   try {
@@ -138,13 +139,18 @@ let output = '';
 // Keep only the start-up output: it holds the URL. After that, a long -v match would grow it without limit.
 // The log gets whole lines, redacted (scripts/lib/redact.mjs): a token split across two chunks is whole again by then.
 // One redactor per stream, so stdout and stderr lines never join. The console still gets each chunk at once.
+// The console drops MC's DEBUG lines unless the host passed -v or --verbose; mc.log keeps them all.
+const showDebug = mcArgs.includes('-v') || mcArgs.includes('--verbose');
+const screens = [];
 const redactors = [child.stdout, child.stderr].map(stream => {
   const redactor = lineRedactor(text => log.write(text));
+  const screen = consoleFilter(text => process.stdout.write(text), showDebug);
+  screens.push(screen);
   stream.on('data', chunk => {
     const text = chunk.toString();
     if (output.length < 1_000_000) output += text;
     if (!token) token = (output.match(/Mission Control\s+http:\/\/\S*#tok=([^\s#]+)\s/) || [])[1] || '';   // a stop during start-up needs it too
-    redactor.push(text); process.stdout.write(text);
+    redactor.push(text); screen.push(text);
   });
   return redactor;
 });
@@ -202,6 +208,7 @@ await new Promise(resolveExit => child.once('exit', (code, signal) => {
 }));
 // `exit` can come before the last pipe data: wait for both pipes to close, then write each trailing partial line.
 await Promise.all([child.stdout, child.stderr].map(stream => stream.readableEnded || stream.destroyed ? null : new Promise(done => { stream.once('close', done); stream.once('end', done); })));
+for (const screen of screens) screen.flush();
 for (const redactor of redactors) redactor.end();
 log.end();
 process.exitCode = manifest.status === 'stopped' ? 0 : 1;

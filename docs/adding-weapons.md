@@ -84,8 +84,8 @@ Write the failing test first. At minimum, cover:
 - generated catalogue and contract files;
 - an old-app match-gate test when the weapon needs new phone behaviour.
 
-Run focused suites while iterating, then `pnpm run test:all`. If phone or Mission Control UI changed, also
-run `pnpm run test:all -- --ui`.
+Run focused suites while iterating, then `npm run test:all`. If phone or Mission Control UI changed, also
+run `npm run test:all -- --ui`.
 
 ## 5. Field proof before calling it shipped
 

@@ -9,7 +9,7 @@ built web UI (`webapp/mc/dist`) on the same port.
 **A newcomer on any of the three platforms:** run `./start.sh` (macOS, Linux) or `start.cmd` (Windows)
 from the repo root. It sets up Python, the `.venv` and the console, then starts Mission Control and
 opens it in the browser; `./start.sh --demo` runs the no-hardware demo below with no manual steps at
-all. See the root [`README.md`](../../../README.md) → *Quickstart: run Mission Control*.
+all. See the root [`README.md`](../../../README.md) → *Getting started*.
 
 The rest of this section is the manual path, for a dev box that already has the environment set up.
 
@@ -49,7 +49,7 @@ curl -s http://127.0.0.1:8765/api/state | python3 -c 'import sys,json;s=json.loa
 **A busy HTTP port stops MC before the banner (F108).** MC binds :8765 first, so if another MC already
 owns it you get `Mission Control could not bind …:8765 (Address already in use)` on stderr and exit code
 2, never a success line. The node socket (:8766) is checked the same way: a busy one also exits 2 before
-the banner, naming `--ws-port`. `pnpm mc` (`scripts/mc.mjs`) checks both ports before it starts Python and exits 1
+the banner, naming `--ws-port`. `npm run mc` (`scripts/mc.mjs`) checks both ports before it starts Python and exits 1
 with a line that starts `HTTP port 8765 is already in use`. To find a leftover:
 
 ```bash
@@ -84,7 +84,7 @@ proxies to :8765 unless `MC_PROXY_PORT` names another port (`webapp/mc/vite.conf
 | `--no-tunnel` | F595: without it, a real run starts the tunnel by itself at the kit push (a phone bound) and on a bound phone's first `cellular` status in KIT..LIVE, never waiting on it (`lan.public.auto` says why). This flag turns those triggers off; the `POST /api/tunnel` switch still works. `--demo`, `--ephemeral` and `--fake-net` never fire them, and an operator OFF holds until Mission Control restarts or a new session starts (NEXT MATCH keeps it). |
 | `--public-url wss://…` | A28: a public node URL **you** already run (named Cloudflare tunnel, Tailscale Funnel, port forward). `provider: "manual"` — MC hands it out and never starts or stops it, so `POST /api/tunnel` answers 409. |
 | `--advertise IP` | T3-A: put this address in the QR/mDNS instead of the one MC auto-detects, without moving where it binds. Fixes the WSL2-NAT case: MC auto-detects the WSL2 NAT address, a phone cannot reach it, and the UI shows `lan.warning` (`API.md`) until you pass the real Windows LAN address here (from `ipconfig`). |
-| `--bench-volume [N]` | bench run only: every `$VOL` MC compiles (match heads at any venue, try-outs, the kit-link `$VOL`) plays at N, default 65, 0-100. Without it, heads use the game's own `volume` when set, else the venue volume (80 indoors, 90 outdoors), and every pre-START `$VOL` (try-outs, the kit-link `$VOL`) uses that same value. The banner says `BENCH VOLUME N: not for a real game (…)`, the state carries `bench_volume`, and the console header shows a BENCH VOL tag. `scripts/mc.mjs` forwards it from the repo root (`pnpm mc --bench-volume`). A restart forgets the flag: pass it again. |
+| `--bench-volume [N]` | bench run only: every `$VOL` MC compiles (match heads at any venue, try-outs, the kit-link `$VOL`) plays at N, default 65, 0-100. Without it, heads use the game's own `volume` when set, else the venue volume (80 indoors, 90 outdoors), and every pre-START `$VOL` (try-outs, the kit-link `$VOL`) uses that same value. The banner says `BENCH VOLUME N: not for a real game (…)`, the state carries `bench_volume`, and the console header shows a BENCH VOL tag. `scripts/mc.mjs` forwards it from the repo root (`node scripts/mc.mjs --bench-volume`). A restart forgets the flag: pass it again. |
 | `-v` / `--verbose` | debug logging. The banner is stdout, the log lines are **stderr**; capture both (`… > mc.log 2>&1`, `docs/mac-dev-runbook.md` §2). |
 
 `python -m brx_mcp.mc --help` is the full, current flag list (ports, bind address, token, session file, evidence
@@ -101,7 +101,7 @@ python -m brx_mcp.mc.mock_node ws://<ip>:8766/ws --gun GUN-A --tail 3D4F   # pho
 
 `/` serves `webapp/mc/dist` when it exists. **`dist` is git-ignored and never rebuilt for you**: a
 fresh clone or worktree gets a plain-text "UI not built" page from `/`, and a clone with an old `dist` serves an
-old UI without complaint. `./start.sh` installs the console's packages and builds it. `pnpm mc` rebuilds a missing or
+old UI without complaint. `./start.sh` installs the console's packages and builds it. `npm run mc` rebuilds a missing or
 stale `dist` when those packages are installed, and otherwise exits 1 and names the start script. `python -m brx_mcp.mc`
 builds nothing. Two ways to be current by hand:
 

@@ -16,7 +16,7 @@ Protocol discovery credit: **LaserTagMods** (JEDGE / JBOX).
 
 Running Mission Control instead of the bare tagger CLI? The repo root's `./start.sh` (macOS, Linux) or
 `start.cmd` (Windows) sets up Python, the `.venv` and the console in one step: see the root
-[`README.md`](../README.md) → *Quickstart: run Mission Control*.
+[`README.md`](../README.md) → *Getting started*.
 
 For the tagger CLI below, install by hand on the machine with the BLE radio:
 
