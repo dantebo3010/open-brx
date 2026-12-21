@@ -426,6 +426,8 @@ def parse_volts(frame: str) -> dict[str, Any]:
         "cell_mv": cell_mv,
         "pack_v": round(pack_mv / 1000, 3) if pack_mv is not None else None,
         "cell_v": round(cell_mv / 1000, 3) if cell_mv is not None else None,
+        # Tokens 3 and 4 are NOT decoded (protocol/brx-protocol.md, the $VOLTS row). The names are kept
+        # because captures and diagnostics key on them; never show either as a battery percent (F720).
         "charge_pct": _to_int(t[3] if len(t) > 3 else None),
         "level_pct": _to_int(t[4] if len(t) > 4 else None),
     }
