@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB" class="landing">
+<meta charset="utf-8">
+<title>Open BRX highlight composer</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  /* The site's build copies public/fonts to /fonts. This source server does not. */
+  @font-face { font-family: 'Oswald'; font-style: normal; font-weight: 200 700; src: url('/public/fonts/oswald-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 600; src: url('/public/fonts/chakra-petch-600-latin.woff2') format('woff2'); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  #visual { position: absolute; inset: 0; overflow: hidden; }
+  #visual img { width: 100%; height: 100%; object-fit: cover; }
+  #shade { position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg) 0%, transparent 48%); }
+  #caption { position: absolute; left: 5%; right: 5%; bottom: 7%; margin: 0;
+    font: 600 64px/1.12 var(--display); color: var(--ink); }
+  #detail { display: block; margin-top: 22px; color: var(--accent); white-space: pre-line;
+    font: 600 34px/1.4 var(--ui); }
+  #rule { width: 60px; height: 5px; margin-bottom: 22px; background: var(--accent); }
+  .ui #visual { inset: 8% 5% 23%; display: flex; align-items: center; justify-content: center; }
+  .ui #visual img { object-fit: contain; border: 2px solid var(--line-strong); border-radius: 14px; background: var(--panel); }
+  .ui #shade { display: none; }
+  .ui #caption { bottom: 5%; font-size: 58px; }
+  .ui #rule { display: none; }
+  .weapon #visual { inset: 3% 13% 23%; }
+  .weapon #visual img { object-fit: contain; }
+  .card #caption { bottom: auto; top: 32%; font-size: 76px; }
+  .square #caption { font-size: 52px; bottom: 8%; }
+  .square.ui #visual { inset: 12% 3% 31%; }
+  .square.ui #caption { font-size: 50px; }
+  .square.weapon #visual { inset: 9% 4% 28%; }
+  .square.card #caption { top: 30%; font-size: 64px; }
+  #demo { display: none; position: absolute; top: 3%; left: 5%; color: var(--muted); font: 600 18px var(--ui); }
+  .demo #demo { display: block; }
+  .square #demo { font-size: 20px; }
+</style>
+<div id="visual"><img alt=""></div><div id="shade"></div>
+<div id="demo">DEMO PLAYERS</div>
+<div id="caption"><div id="rule"></div><span id="words"></span><span id="detail"></span></div>
+<script>
+  const visual = document.querySelector('#visual img');
+  window.prepare = async (scene, square) => {
+    document.body.className = [square ? 'square' : '', scene.ui ? 'ui' : '', scene.ui || scene.photo === 'hero' ? 'demo' : '',
+      scene.photo?.startsWith('weapon-') ? 'weapon' : '', scene.src ? '' : 'card'].join(' ');
+    document.querySelector('#words').textContent = scene.caption;
+    document.querySelector('#detail').textContent = scene.detail || '';
+    visual.style.display = scene.src ? 'block' : 'none';
+    visual.style.objectPosition = scene.photo === 'grenade' ? '68% 70%' : scene.photo === 'hero' ? '30% center' : 'center';
+    if (scene.src) { visual.src = scene.src; await visual.decode(); }
+    await document.fonts.ready;
+    for (const font of ['600 64px Oswald', '600 34px "Chakra Petch"']) {
+      if (!(await document.fonts.load(font)).length) throw new Error(`Missing site font: ${font}`);
+    }
+    for (const id of ['caption', 'detail']) {
+      const box = document.getElementById(id).getBoundingClientRect();
+      if (box.bottom > innerHeight || box.right > innerWidth) throw new Error(`Text overflow: ${id}`);
+    }
+  };
+  // Explicit time controls motion. No wall clock or CSS animation enters a frame.
+  window.frame = (progress, motion) => {
+    visual.style.transform = `scale(${motion ? 1 + progress * 0.025 : 1})`;
+  };
+</script>
+</html>
