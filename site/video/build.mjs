@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { serveStatic, closeServer } from '../shots.mjs';
 import { scenes } from './scenes.mjs';
+import { HIGHLIGHT_FILES } from '../lib/highlight.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.dirname(HERE), REPO = path.dirname(SITE);
@@ -361,7 +362,7 @@ async function main() {
     // The site reads the screen-reader text from this file, so the text always matches the published video.
     // It is written last and holds the hash of each landscape file: after a part publish, the site build refuses the set.
     if (cuts.includes('landscape')) await fs.writeFile(path.join(OUT, 'highlight-16x9.json'), JSON.stringify({
-      files: Object.fromEntries(await Promise.all(['highlight-16x9.mp4', 'highlight-16x9.webm', 'highlight-16x9-poster.jpg'].map(async f => [f, await hash(path.join(OUT, f))]))),
+      files: Object.fromEntries(await Promise.all(HIGHLIGHT_FILES.map(async f => [f, await hash(path.join(OUT, f))]))),
       captions: script.map(s => [s.caption, s.detail].filter(Boolean).join(' ')),
     }, null, 2) + '\n');
     console.log(JSON.stringify(manifest.files, null, 2));
