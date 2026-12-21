@@ -838,6 +838,32 @@ it('12i · every marketing landing answers "what is this" for a newcomer and lin
   }
 });
 
+it('12v · the highlight video on the landing loads nothing until play, and every file it names is served', async ({ page, request }) => {
+  const errors = watchErrors(page);
+  const media = [];
+  page.on('request', r => { if (/\/media\/.*\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('figure.video').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  expect(media, 'no video bytes before play').toEqual([]);
+  const video = page.locator('figure.video video');
+  await expect(video).toHaveCount(1);
+  // a silent video with burned-in captions: muted, inline on a phone, and nothing fetched before play
+  expect(await video.evaluate(v => [v.muted, v.playsInline, v.preload, v.autoplay])).toEqual([true, true, 'none', false]);
+  // screen readers get the same captions as text
+  const text = await page.locator('#highlight-text').textContent();
+  expect(text).toContain('The BRX, unlocked.');
+  expect(text).not.toMatch(/\u2014/);
+  const urls = [await video.getAttribute('poster'), ...await video.locator('source').evaluateAll(s => s.map(x => x.getAttribute('src')))];
+  expect(urls.length).toBe(3);
+  for (const u of urls) {
+    const r = await request.get(u);
+    expect(r.ok(), u).toBe(true);
+    expect(r.headers()['content-type'], u).toMatch(/^(video\/mp4|video\/webm|image\/jpeg)/);
+  }
+  expect(errors).toEqual([]);
+});
+
 it('12j · the live HUD demo on the landing is the real app: pick a weapon, ready up', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/', { waitUntil: 'networkidle' });

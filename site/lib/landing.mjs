@@ -114,6 +114,15 @@ ${w.pickupOnly ? '<span class="badge">Pickup only</span>' : ''}
   manual(ctx) {
     return `<ul class="doors" data-reveal>${ctx.facts.manual.map(p => `<li><a class="door" href="${p.slug}/"><span class="t">${esc(p.nav)}</span><span class="s">${esc(p.blurb)}</span></a></li>`).join('')}</ul>`;
   },
+  // the highlight video: silent, captions burned in, so the same captions go to screen readers as text.
+  // preload="none" keeps the page light until the reader presses play.
+  highlight(ctx) {
+    const said = [...new Set(ctx.videoCaptions)].map(esc).join(' ');
+    return `<figure class="shot wide video" data-reveal><video controls playsinline muted preload="none" width="1280" height="720" poster="${esc(ctx.asset('/media/highlight-16x9-poster.jpg'))}" aria-label="Open BRX highlight video, about a minute, no sound" aria-describedby="highlight-text">
+<source src="${esc(ctx.asset('/media/highlight-16x9.mp4'))}" type="video/mp4">
+<source src="${esc(ctx.asset('/media/highlight-16x9.webm'))}" type="video/webm">
+</video><figcaption id="highlight-text" class="sr-only">${said}</figcaption></figure>`;
+  },
   // the real phone HUD, live, in the phone frame: loads on tap so the page stays light
   huddemo(ctx) {
     const poster = ctx.asset('/shots/hud-kitted.jpg');

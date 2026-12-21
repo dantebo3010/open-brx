@@ -78,7 +78,7 @@ Four pages are landings, not doc pages: `docs/platform/index.md` (`/`), `docs/pl
 - A list of links renders as buttons.
 - A fenced code block with no language renders as a terminal panel.
 - A ` ```data ` fence with one keyword renders a generated component. On landings: `counts`, `modes`,
-  `roles`, `arsenal`, `manual`, `release`, `huddemo` (the real phone HUD from `app/www`, `?demo&kit`, in the phone frame, loaded on tap). On a doc page: `download` (the Android card off `webapp/download/build.json`),
+  `roles`, `arsenal`, `manual`, `release`, `highlight` (the highlight video from `site/media/`, rendered by `site/video/build.mjs`), `huddemo` (the real phone HUD from `app/www`, `?demo&kit`, in the phone frame, loaded on tap). On a doc page: `download` (the Android card off `webapp/download/build.json`),
   plus the two tables below. Every component reads repo source (`site/lib/facts.mjs`), never prose.
 - A wide shot followed directly by a caption list is the pinned layout on a desktop: the shot holds
   while the captions scroll past it.

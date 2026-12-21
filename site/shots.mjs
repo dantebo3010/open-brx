@@ -56,8 +56,16 @@ function contentTypeFor(filePath) {
 // empty directory was committed once before the cause was caught).
 export function serveStatic(root, port, label) {
   const server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-    const candidate = path.join(root, urlPath === '/' ? 'index.html' : urlPath);
+    let urlPath;
+    try { urlPath = decodeURIComponent((req.url || '/').split('?')[0]); } catch { urlPath = null; }
+    const candidate = urlPath && path.join(root, urlPath === '/' ? 'index.html' : urlPath);
+    const rel = candidate && path.relative(root, candidate);
+    // A bad escape or an encoded ../ must not stop the server or read outside the served folder.
+    if (!candidate || rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) {
+      res.statusCode = 404;
+      res.end('not found');
+      return;
+    }
     fs.readFile(candidate, (err, data) => {
       if (err) {
         fs.readFile(path.join(root, 'index.html'), (err2, data2) => {

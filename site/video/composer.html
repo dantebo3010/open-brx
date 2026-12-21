@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB" class="landing">
+<meta charset="utf-8">
+<title>Open BRX highlight composer</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  /* The build serves public/fonts at /fonts, as the deployed site does. */
+  @font-face { font-family: 'Oswald'; font-style: normal; font-weight: 200 700; src: url('/fonts/oswald-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 600; src: url('/fonts/chakra-petch-600-latin.woff2') format('woff2'); }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  #visual { position: absolute; inset: 0; overflow: hidden; }
+  #visual img { width: 100%; height: 100%; object-fit: cover; min-width: 0; min-height: 0; }
+  #shade { position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg) 0%, transparent 48%); }
+  #caption { position: absolute; left: 5%; right: 5%; bottom: 12%; margin: 0; /* clear of the native player controls */
+    font: 600 64px/1.12 var(--display); color: var(--ink); }
+  #detail { display: block; margin-top: 22px; color: var(--accent); white-space: pre-line;
+    font: 600 34px/1.4 var(--ui); }
+  #rule { width: 60px; height: 5px; margin-bottom: 22px; background: var(--accent); }
+  .ui #visual { inset: 9% 5% 24%; display: grid; grid-template-rows: minmax(0, 1fr); gap: 20px; }
+  .ui #visual img { object-fit: contain; }
+  .view-cards #visual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .view-modes #visual { inset: 18% 10% 31%; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 32px; }
+  .view-kit #visual { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); }
+  .view-kit #visual img:nth-child(3) { grid-column: 2; grid-row: 1 / 3; }
+  .view-lobby #visual { inset: 19% 18% 32%; }
+  .ui #shade { display: none; }
+  .ui #caption { bottom: 10%; font-size: 58px; }
+  .ui #rule { display: none; }
+  .weapon #visual { inset: 3% 13% 23%; }
+  .weapon #visual img { object-fit: contain; }
+  .title-card #caption { bottom: auto; top: 32%; font-size: 70px; }
+  .ending #caption { font-size: 104px; }
+  .ending #detail { display: table; padding: 10px 24px; border: 2px solid var(--accent); background: var(--panel); }
+  .square #caption { font-size: 52px; bottom: 8%; }
+  .square.ui #visual { inset: 10% 4% 28%; gap: 12px; }
+  .square.ui #caption { font-size: 46px; bottom: 6%; }
+  .square.view-modes #visual { inset: 15% 5% 32%; grid-template-columns: 1fr; gap: 16px; }
+  .square.view-lobby #visual { inset: 22% 6% 35%; }
+  .square.weapon #visual { inset: 9% 4% 28%; }
+  .square.title-card #caption { top: 28%; font-size: 56px; }
+  .square.ending #caption { font-size: 88px; }
+  #demo { display: none; position: absolute; top: 20px; right: 5%; color: var(--muted); font: 600 18px var(--ui); }
+  .demo #demo { display: block; }
+  .square #demo { font-size: 20px; }
+</style>
+<div id="visual"></div><div id="shade"></div>
+<div id="demo">DEMO PLAYERS</div>
+<div id="caption"><div id="rule"></div><span id="words"></span><span id="detail"></span></div>
+<script>
+  const visual = document.querySelector('#visual');
+  window.prepare = async (scene, square) => {
+    // Replace every class and image. A prior scene must leave no badge or transform.
+    document.body.className = [square ? 'square' : '', scene.ui ? 'ui' : '', scene.demo ? 'demo' : '',
+      scene.layout ? `view-${scene.layout}` : '', scene.ending ? 'ending' : '', scene.photo?.startsWith('weapon-') ? 'weapon' : '', scene.sources.length ? '' : 'title-card'].join(' ');
+    visual.replaceChildren();
+    document.querySelector('#words').textContent = scene.caption;
+    document.querySelector('#detail').textContent = scene.detail || '';
+    for (const src of scene.sources) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.style.objectPosition = scene.photo === 'grenade' ? '68% 70%' : scene.photo === 'hero' ? '30% center' : 'center';
+      img.src = src;
+      visual.append(img);
+      await img.decode();
+    }
+    await document.fonts.ready;
+    for (const font of ['600 64px Oswald', '600 34px "Chakra Petch"']) {
+      if (!(await document.fonts.load(font)).length) throw new Error(`Missing site font: ${font}`);
+    }
+    for (const id of ['caption', 'detail']) {
+      const box = document.getElementById(id).getBoundingClientRect();
+      if (box.bottom > innerHeight || box.right > innerWidth) throw new Error(`Text overflow: ${id}`);
+    }
+    if (scene.ui) {
+      const box = visual.getBoundingClientRect();
+      const caption = document.getElementById('caption').getBoundingClientRect();
+      const demo = document.getElementById('demo').getBoundingClientRect();
+      if (box.bottom > caption.top - 12 || (scene.demo && demo.bottom > box.top - 12)) throw new Error('UI, caption or demo label overlap');
+    }
+  };
+  // Explicit time controls motion. No wall clock or CSS animation enters a frame.
+  window.frame = (progress, motion) => {
+    for (const img of visual.children) img.style.transform = `scale(${motion ? 1 + progress * 0.025 : 1})`;
+  };
+</script>
+</html>
