@@ -176,7 +176,7 @@ FEATURED: tuple[dict, ...] = (
     {"weapons": ["toxin_rifle", "shotgun"], "perk": "fast_hands"},
     {"weapons": ["sniper_rifle"], "perk": "body_armor"},
     {"weapons": ["assault_rifle"], "easy_reload": True},
-    {"weapons": ["shotgun", "stripper"], "perk": "extended_mags"},
+    {"weapons": ["shotgun", "burst_rifle"], "perk": "extended_mags"},   # F712: was the Breacher, now hidden
 )
 
 

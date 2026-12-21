@@ -28,7 +28,9 @@ def test_f577_the_haze_leaves_the_visible_catalogue_and_what_a_preset_may_name()
 def test_f577_the_support_type_token_no_longer_expands_to_the_haze():
     out = pieces._expand_type_tokens(["support"])
     assert isinstance(out, list) and "smoke_gun" not in out, out
-    assert "stripper" in out, f"CONTROL: the token still expands to the visible support weapon: {out}"
+    # F712 (2026-12-20): the Breacher, the last visible support weapon, is hidden too, so the token is empty
+    assert out == [], out
+    assert pieces._expand_type_tokens(["close"]), "CONTROL: a type token with visible weapons still expands"
 
 
 def test_f577_a_stale_piece_naming_the_haze_calls_it_by_its_name():

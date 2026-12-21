@@ -52,10 +52,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 126,
     "bars": {
-      "power": 60,
-      "rof": 47,
-      "ammo": 47,
-      "ttk": 49
+      "power": 54,
+      "rof": 49,
+      "ammo": 49,
+      "ttk": 52
     }
   },
   {
@@ -108,10 +108,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 416,
     "bars": {
-      "power": 40,
+      "power": 31,
       "rof": 93,
-      "ammo": 80,
-      "ttk": 85
+      "ammo": 78,
+      "ttk": 84
     }
   },
   {
@@ -162,10 +162,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 420,
     "bars": {
-      "power": 50,
+      "power": 43,
       "rof": 100,
-      "ammo": 87,
-      "ttk": 42
+      "ammo": 85,
+      "ttk": 44
     }
   },
   {
@@ -224,10 +224,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 200,
     "bars": {
-      "power": 80,
+      "power": 77,
       "rof": 27,
-      "ammo": 60,
-      "ttk": 93
+      "ammo": 56,
+      "ttk": 92
     }
   },
   {
@@ -279,9 +279,9 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 103,
     "bars": {
-      "power": 60,
-      "rof": 40,
-      "ammo": 40,
+      "power": 54,
+      "rof": 42,
+      "ammo": 42,
       "ttk": 20
     }
   },
@@ -333,10 +333,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 900,
     "bars": {
-      "power": 40,
-      "rof": 67,
+      "power": 31,
+      "rof": 71,
       "ammo": 100,
-      "ttk": 64
+      "ttk": 68
     }
   },
   {
@@ -389,7 +389,7 @@ export const DEMO_WEAPONS = [
       "power": 100,
       "rof": 27,
       "ammo": 20,
-      "ttk": 85
+      "ttk": 84
     }
   },
   {
@@ -446,7 +446,7 @@ export const DEMO_WEAPONS = [
     "ammo_total": 4,
     "bars": {
       "power": 100,
-      "rof": 33,
+      "rof": 35,
       "ammo": 20,
       "ttk": null
     }
@@ -504,9 +504,9 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 54,
     "bars": {
-      "power": 70,
-      "rof": 53,
-      "ammo": 33,
+      "power": 66,
+      "rof": 56,
+      "ammo": 35,
       "ttk": 100
     }
   },
@@ -559,65 +559,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 49,
     "bars": {
-      "power": 90,
+      "power": 89,
       "rof": 20,
       "ammo": 27,
-      "ttk": 27
-    }
-  },
-  {
-    "weapon_id": "stripper",
-    "name": "Breacher",
-    "cls": "5",
-    "weapon_class": "ballistic",
-    "desc": "It cannot kill. It takes every layer of armour and shield off whoever you hit, and leaves the finishing to someone else.",
-    "clip": 40,
-    "mags": 3,
-    "reserve": 120,
-    "reload_s": 2.0,
-    "reload_ms": 2000,
-    "dmg": 0,
-    "rpm": 60,
-    "rng": 75,
-    "dmg_per_hit": 9,
-    "dual_emitter": false,
-    "reload_type": "magazine",
-    "pool": 115,
-    "verified": false,
-    "tags": [
-      "support"
-    ],
-    "role": "support",
-    "types": [
-      "support",
-      "close"
-    ],
-    "htk": 13,
-    "ttk_ms": 1320,
-    "rounds_per_charge": 1,
-    "lethal": false,
-    "recoil": {
-      "ceiling": 100,
-      "floor": 100,
-      "per_shot": 0,
-      "recover_ms": 0
-    },
-    "hir": [
-      9
-    ],
-    "cells": [
-      {
-        "proto": 5,
-        "subtype": 0,
-        "mag": 9
-      }
-    ],
-    "ammo_total": 160,
-    "bars": {
-      "power": 20,
-      "rof": 80,
-      "ammo": 53,
-      "ttk": 78
+      "ttk": 28
     }
   },
   {
@@ -668,10 +613,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 459,
     "bars": {
-      "power": 30,
-      "rof": 73,
+      "power": 20,
+      "rof": 78,
       "ammo": 93,
-      "ttk": 56
+      "ttk": 60
     }
   },
   {
@@ -721,10 +666,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 390,
     "bars": {
-      "power": 30,
-      "rof": 87,
-      "ammo": 73,
-      "ttk": 71
+      "power": 20,
+      "rof": 85,
+      "ammo": 71,
+      "ttk": 76
     }
   },
   {
@@ -776,10 +721,10 @@ export const DEMO_WEAPONS = [
     ],
     "ammo_total": 252,
     "bars": {
-      "power": 50,
-      "rof": 60,
-      "ammo": 67,
-      "ttk": 35
+      "power": 43,
+      "rof": 64,
+      "ammo": 64,
+      "ttk": 36
     }
   }
 ];
@@ -908,7 +853,6 @@ export const DEMO_PERKS = [
       "deagle",
       "rocket_launcher",
       "rail_gun",
-      "stripper",
       "toxin_rifle"
     ],
     "blocked_secondary": [],

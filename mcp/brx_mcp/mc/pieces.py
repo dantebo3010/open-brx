@@ -238,18 +238,25 @@ def _siblings(kind: str, ids: list[str]) -> list[str]:
 
 @functools.lru_cache(maxsize=64)
 def _siblings_cached(kind: str, ids: tuple[str, ...]) -> tuple[str, ...]:
-    """The visible weapons that share each id's FIRST type (a hidden SMG -> the other CLOSE weapons; a hidden
-    glock -> the sidearms, not every CLOSE weapon too). A primary never gains a support weapon: the primary pool
-    drops those, so the remap would read valid and still leave the push an empty pool."""
+    """The visible weapons that share each id's FIRST type that still has one (a hidden SMG -> the other CLOSE
+    weapons; a hidden glock -> the sidearms, not every CLOSE weapon too). F712: every SUPPORT weapon is hidden,
+    so a hidden Breacher falls through to its next type, CLOSE. A primary never gains a support weapon: the
+    primary pool drops those, so the remap would read valid and still leave the push an empty pool."""
     if kind == "perks":
         return ()
     rows = {w["weapon_id"]: w for w in WeaponCatalog()._rows}
-    tokens = list(dict.fromkeys(t for i in ids for t in [next((t for t in (rows.get(i, {}).get("types") or [])
-                                                                 if t in _WEAPON_TYPE_IDS), None)] if t))
-    out = _expand_type_tokens(tokens, kind)
-    sib = [i for i in out if isinstance(i, str)] if isinstance(out, list) else []
-    if kind == "primary":
-        sib = [i for i in sib if "support" not in (rows.get(i, {}).get("types") or [])]
+    sib: list[str] = []
+    for i in ids:
+        for t in (rows.get(i, {}).get("types") or []):
+            if t not in _WEAPON_TYPE_IDS:
+                continue
+            out = _expand_type_tokens([t], kind)
+            found = [w for w in out if isinstance(w, str)] if isinstance(out, list) else []
+            if kind == "primary":
+                found = [w for w in found if "support" not in (rows.get(w, {}).get("types") or [])]
+            if found:
+                sib += [w for w in found if w not in sib]
+                break
     return tuple(sib)
 
 

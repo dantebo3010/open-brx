@@ -109,10 +109,11 @@ _OPEN_PRIMARY = _OPEN - len(_SUPPORT)
 
 
 def test_presets_and_pools():
-    # F577 (Tony 2026-10-18): the Haze is hidden, so the stripper is the one support weapon left
-    # F638 (Tony 2026-11-01): the SMG is hidden until its headset-backlog fix lands
-    assert _OPEN == 12, f"the visible, pickable arsenal moved ({len(W)} weapons in the catalog)"
-    assert _SUPPORT == {"stripper"}, _SUPPORT
+    # F577 (Tony 2026-10-18): the Haze is hidden. F638 (Tony 2026-11-01): the SMG is hidden until its
+    # headset-backlog fix lands. F712 (Tony 2026-12-20): the Breacher is hidden until a gun test, so no
+    # support weapon is left
+    assert _OPEN == 11, f"the visible, pickable arsenal moved ({len(W)} weapons in the catalog)"
+    assert _SUPPORT == set(), _SUPPORT
     assert "energy_launcher" not in P.pool(P.preset_rules("open"), W, PK)["primary"], "a zero-damage weapon is never offered"
     lp = P.pool(P.preset_rules("open"), W, PK)
     assert "rocket_launcher" not in lp["primary"] and "rail_gun" not in lp["primary"], "heavies are pickup_only, never a starting pick"
@@ -485,7 +486,8 @@ def test_armour_piercing_zeroes_the_headset_word_so_a_pull_is_worth_its_price():
 
     The rule: under Armour Piercing a trigger pull is worth exactly `ap_dmg`, so the second word is
     zeroed. Without the perk the weapon keeps its declared headset damage."""
-    both = [w for w in ROWS if w.get("ap_dmg") and (w.get("wire") or {}).get("headset_dmg")]
+    # F712: a hidden row cannot compile into a game, so only the enabled rows
+    both = [w for w in ROWS if not w.get("hidden") and w.get("ap_dmg") and (w.get("wire") or {}).get("headset_dmg")]
     assert both, ("no weapon declares BOTH ap_dmg and wire.headset_dmg -- if that is now true by "
                   "design, delete this guard; while it is false the guard cannot fail")
     for w in both:
@@ -540,7 +542,7 @@ def test_armor_piercing_is_refused_on_a_charge_weapon_and_its_sir_row_is_bench_g
     # a cycle. Damage alone could not do it: it is an integer, and on an 8-damage weapon 3 is free while
     # 2 is useless. What is still refused is a weapon with no window to aim at, which a one-shot weapon
     # has by definition, plus everything the cell check above already refuses.
-    for wid in ("assault_rifle", "energy_rifle", "smg", "shotgun", "suppressor"):
+    for wid in ("assault_rifle", "energy_rifle", "shotgun", "suppressor"):   # F712: the SMG is hidden, so not here
         C.compile(_cfg(), _player({"weapons": [{"weapon_id": wid}], "perk": "armor_piercing"}), TEAMS)   # must not raise
     for wid in ("rocket_launcher",):
         try:
@@ -1182,7 +1184,7 @@ def test_swap_delay_token_and_fast_hands():
     """tok15 is the weapon-swap delay (bench 2026-09-04). Stock 850 on both slots; fast_hands halves it on
     EVERY slot because a swap takes the tok15 of the slot it moves to (bench 2026-11-08); the bundle reports the
     longest swap, the larger of the two."""
-    b = C.compile(_cfg(), _player({"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "smg"}]}), TEAMS)
+    b = C.compile(_cfg(), _player({"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "shotgun"}]}), TEAMS)
     f0 = [x for x in b["head"] if x.startswith("$WEAP,0")][0]; f1 = [x for x in b["head"] if x.startswith("$WEAP,1")][0]
     assert _tok(f0, 15) == "850" and _tok(f1, 15) == "850" and b["swap_ms"] == 850
     b = C.compile(_cfg(), _player({"weapons": [{"weapon_id": "assault_rifle"}], "perk": "fast_hands"}), TEAMS)
