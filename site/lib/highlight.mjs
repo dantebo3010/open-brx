@@ -12,7 +12,10 @@ export function highlight(dir) {
   const problems = [];
   const fix = 'copy all four files from site/video/out (site/video/README.md)';
   let record;
-  try { record = JSON.parse(fs.readFileSync(path.join(dir, 'highlight-16x9.json'), 'utf8')); } catch (e) {
+  try {
+    record = JSON.parse(fs.readFileSync(path.join(dir, 'highlight-16x9.json'), 'utf8'));
+    if (!record || typeof record !== 'object') throw new Error('not an object');
+  } catch (e) {
     return { captions: [], problems: [`site/media/highlight-16x9.json: ${e.message}: ${fix}`] };
   }
   for (const f of HIGHLIGHT_FILES) {

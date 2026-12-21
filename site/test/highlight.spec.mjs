@@ -43,6 +43,8 @@ test('captions must be a list of non-empty strings', () => {
 
 test('a missing or broken record is a problem, not a crash', () => {
   const d = render(); dirs.push(d);
-  fs.writeFileSync(path.join(d, 'highlight-16x9.json'), '{');
-  expect(highlight(d).problems).toEqual([expect.stringContaining('site/media/highlight-16x9.json:')]);
+  for (const text of ['{', 'null', '3']) {
+    fs.writeFileSync(path.join(d, 'highlight-16x9.json'), text);
+    expect(highlight(d).problems).toEqual([expect.stringContaining('site/media/highlight-16x9.json:')]);
+  }
 });
