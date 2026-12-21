@@ -59,6 +59,11 @@ token positions, the app's 2166-id sound list, game modes, grenade); the 2477 so
   worktree has no `node_modules` in `app/`, `site/` or `webapp/mc/`:** `test:all` runs `npm ci` (and fetches
   Playwright's Chromium) in each one its jobs need, or symlink them from the main checkout first.
   See CONTRIBUTING.md → *Running things*.
+- WSL Python dev venv: `.venv/` (`.venv/bin/python`; has websockets/starlette/uvicorn/zeroconf/pytest/pyright;
+  system python3 has no pip, so `./start.sh --get-pip` if recreating it without python3-venv). `cd mcp && python3
+  run_tests.py` must stay green under system python (tests needing extras skip cleanly).
+- **A newcomer's one-command setup+start is `./start.sh` / `start.cmd`** (`scripts/start.mjs`); it makes the same
+  `.venv`, but not the test extras (pytest, httpx, pyright): install those by hand.
 - **Bug reports:** `./start.sh --report [launch-id]` (or the console's ☰ → Report a problem, `POST /api/report`)
   runs `python -m brx_mcp.mc.report`: a scrubbed `open-brx-report-<id>.zip` for a PUBLIC GitHub issue
   (`.github/ISSUE_TEMPLATE/bug_report.yml`). To read one: unzip, then `python -m brx_mcp.mc.diag session.sqlite`.

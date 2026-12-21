@@ -192,10 +192,13 @@ async function installPython(found) {
 // is one apt line. Only when the host asks (--get-pip) does this make the venv without pip and run PyPA's installer
 // script, downloaded at that moment: a launcher must not run fetched code that nobody asked for.
 const GET_PIP_URL = process.env.OPEN_BRX_GET_PIP_URL || 'https://bootstrap.pypa.io/get-pip.py';
+// The override is a test hook: plain http only to this machine, so it cannot point the launcher at a fetch in clear.
+const getPipUrlOk = url => /^(https:\/\/|http:\/\/127\.0\.0\.1[:/])/.test(url);
 async function makeVenv(found) {
   const venvRun = venvArgs => run(found.cmd, [...found.pre, '-m', 'venv', ...venvArgs, '.venv'], opt('--get-pip') ? { stdio: 'ignore' } : {});
   if (venvRun([]).status === 0 && existsSync(venvPython())) return true;
   if (!opt('--get-pip')) return false;
+  if (!getPipUrlOk(GET_PIP_URL)) { note(`--get-pip refuses ${GET_PIP_URL}: it must be an https address`); return false; }
   rmSync(join(root, '.venv'), { recursive: true, force: true });
   if (venvRun(['--without-pip']).status !== 0 || !existsSync(venvPython())) return false;
   note(`--get-pip: running pip's installer from ${GET_PIP_URL}`);
@@ -203,6 +206,7 @@ async function makeVenv(found) {
   try {
     const response = await fetch(GET_PIP_URL, { signal: AbortSignal.timeout(60000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!getPipUrlOk(response.url)) throw new Error(`it redirected to ${response.url}, which is not https`);
     writeFileSync(getPip, Buffer.from(await response.arrayBuffer()));
   } catch (error) {
     note(`could not download pip: ${error.message}`);
@@ -214,6 +218,9 @@ async function makeVenv(found) {
 }
 async function python() {
   step('Python and the Mission Control package');
+  return pythonEnv();
+}
+async function pythonEnv(remade = false) {
   const venv = venvPython();
   let venvVersion = existsSync(venv) ? pythonVersion(venv) : null;
   if (existsSync(join(root, '.venv')) && !venvVersion?.ok) {
@@ -236,7 +243,7 @@ async function python() {
       stop('could not create the Python environment (.venv).',
         ...(process.platform === 'linux'
           ? ['On Debian or Ubuntu: sudo apt install python3-venv',
-            `No sudo? Run the start script with --get-pip: it downloads pip's installer from ${GET_PIP_URL} and runs it.`]
+            ...(opt('--get-pip') ? [] : [`No sudo? Run the start script with --get-pip: it downloads pip's installer from ${GET_PIP_URL} and runs it.`])]
           : ['Reinstall Python from https://www.python.org/downloads/']));
     }
     ok('created .venv');
@@ -250,10 +257,20 @@ async function python() {
   const venvImports = () => spawnSync(venv, ['-c', 'import brx_mcp.mc, bleak, websockets, starlette, uvicorn, zeroconf'], { cwd: join(root, 'mcp'), stdio: 'ignore' }).status === 0;
   const imports = current && venvImports();
   if (imports) return ok('Mission Control package is installed');
+  if (!(current ? imports : venvImports()) && spawnSync(venv, ['-m', 'pip', '--version'], { stdio: 'ignore' }).status !== 0) {
+    // A venv that neither imports Mission Control nor has pip (an interrupted --get-pip run) never repairs itself:
+    // make a new one, once. One that imports keeps the offline path below, with or without pip.
+    if (remade) stop('the new .venv has no pip.', 'On Debian or Ubuntu: sudo apt install python3-venv');
+    if (!(await ask('.venv has no pip. Delete it and make a new one?', interactive))) {
+      stop('.venv has no pip.', 'Delete the .venv folder, or run the start script without --yes and answer yes.');
+    }
+    rmSync(join(root, '.venv'), { recursive: true, force: true });
+    return pythonEnv(true);
+  }
   console.log('  ..  installing the Mission Control package (the first time takes a minute)');
   // Captured, not shown: a good install prints pages of build-tool warnings that mean nothing to a host.
   const pip = run(venv, ['-m', 'pip', 'install', '--disable-pip-version-check', '--quiet', '-c', './mcp/constraints.txt', '-e', './mcp[mc]'],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
   if (pip.status !== 0) {
     process.stdout.write(pip.stdout ?? '');
     process.stderr.write(pip.stderr ?? '');

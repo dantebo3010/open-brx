@@ -34,6 +34,7 @@
 //   - mcp/run_tests.py gives every test file its own process and its own BRX_MCP_HOME.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,13 +50,13 @@ import { parseArgs, planChanged } from './lib/test-all-cli.mjs';
 import { createGateRecord } from './lib/gate-record.mjs';
 import { allCachedLines, failureLines, summaryLine, tableLines } from './lib/report.mjs';
 import { cacheBypassReason, canExitAllCached, headOf, outputsFresh, pruneCache, toolFingerprint } from './lib/cache.mjs';
-import { createCachePlanner } from './lib/cache-plan.mjs';
+import { createCachePlanner, missingNodeModules } from './lib/cache-plan.mjs';
 import { resolveJobs, selectFiltered } from './lib/jobs.mjs';
 import { createJobRunner } from './lib/job-runner.mjs';
 import { pruneRunLogs } from './lib/prune.mjs';
 import { stripDebugEnv } from './lib/jobenv.mjs';
 import { findPython, noSkipFor } from './lib/python.mjs';
-import { missingNodeModules, npm } from './lib/launcher.mjs';
+import { NPM_DIRS, npm } from './lib/launcher.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = parseArgs(process.argv.slice(2));   // lib/test-all-cli.mjs
@@ -235,18 +236,28 @@ JOBS = selectFiltered(ALL_JOBS, UI, filters);
 const selectedJobs = JOBS;
 gateRecord.selected = selectedJobs.map(j => j.name);
 // A fresh clone or worktree has no node_modules: install the locked packages the selected jobs need, so a newcomer's
-// first run does not fail with npx's "This is not the tsc command you are looking for". A link (a worktree) counts.
+// first run does not fail with npx's "This is not the tsc command you are looking for". A live link (a worktree) counts.
 for (const dir of missingNodeModules(ROOT, selectedJobs)) {
-  console.log(`test-all: ${dir}/node_modules is missing; running npm ci there`);
-  if (npm(['ci', '--no-audit', '--no-fund', '--loglevel=error'], path.join(ROOT, dir)).status !== 0) {
+  console.log(`test-all: ${dir}/node_modules is missing or incomplete; running npm ci there`);
+  const cwd = path.join(ROOT, dir);
+  const modules = path.join(cwd, 'node_modules');
+  if (fs.lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(modules); // a dead link
+  if (npm(['ci', '--no-audit', '--no-fund', '--loglevel=error'], cwd).status !== 0) {
     throw new Error(`npm ci failed in ${dir}; fix it there, then run again`);
   }
-  // The browser gates need Playwright's Chromium, which npm ci does not fetch. Fetch it once, with the package's own copy.
-  const playwright = path.join(ROOT, dir, 'node_modules', '.bin', process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
-  if (fs.existsSync(playwright)) {
-    console.log(`test-all: fetching the Playwright browser for ${dir}`);
-    spawnSync(playwright, ['install', 'chromium'], { cwd: path.join(ROOT, dir), stdio: 'inherit', shell: process.platform === 'win32' });
-  }
+}
+// Many jobs launch Playwright's Chromium (browser gates, app-test's standby screen, site), which npm ci does not fetch.
+// Fetch it with the package's own copy when it is missing (./start.sh installs webapp/mc without it).
+for (const dir of new Set(selectedJobs.map(j => j.cwd).filter(cwd => NPM_DIRS.includes(cwd)))) {
+  const cwd = path.join(ROOT, dir);
+  let chromium;
+  try { chromium = createRequire(path.join(cwd, 'package.json'))('playwright').chromium.executablePath(); }
+  catch { continue; } // no playwright in this package: the job reports its own error
+  if (fs.existsSync(chromium)) continue;
+  console.log(`test-all: fetching the Playwright browser for ${dir}`);
+  const bin = path.join(cwd, 'node_modules', '.bin', process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
+  const got = spawnSync(bin, ['install', 'chromium'], { cwd, stdio: 'inherit', timeout: 600_000, shell: process.platform === 'win32' });
+  if (got.status !== 0) throw new Error(`could not fetch Chromium for ${dir}; check the connection, then run: cd ${dir} && npx playwright install chromium`);
 }
 // A queued run may have waited through a dependency install. Refresh the fingerprint under the checkout lock.
 if (CACHE) {

@@ -2,7 +2,7 @@
 // Everything here must work on macOS, Windows and Linux, and must not need any npm package.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, readFileSync, statSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { bundleStale } from './bundles.mjs';
 
@@ -88,19 +88,6 @@ export function installStamp(repoRoot = root) {
 // The npm-locked packages. Use npm inside them, never pnpm. The repo root has no dependencies and no lockfile.
 export const NPM_DIRS = ['app', 'site', 'webapp/mc'];
 
-/** The npm packages that `jobs` (resolved test-all jobs) need and that have no node_modules at all, not even a link.
- *  A job needs the package it runs in; a job that reads app/www needs app, and one that reads webapp/mc/dist needs webapp/mc. */
-export function missingNodeModules(repoRoot, jobs) {
-  const needed = new Set();
-  for (const job of jobs) {
-    if (NPM_DIRS.includes(job.cwd)) needed.add(job.cwd);
-    if (job.www) needed.add('app');
-    if (job.dist) needed.add('webapp/mc');
-  }
-  const linked = dir => { try { lstatSync(join(repoRoot, dir, 'node_modules')); return true; } catch { return false; } };
-  return NPM_DIRS.filter(dir => needed.has(dir) && !linked(dir));
-}
-
 /** Fingerprints the declared npm inputs and the installed npm lock marker for one package directory. */
 export function npmInstallState(dir) {
   const hash = createHash('sha256');
@@ -174,22 +161,36 @@ export function macPreflight(print, { interfaces, run, pythonPath }) {
 
 // ---- console output of a launched Mission Control ----------------------------------------------
 // mc.mjs runs MC with -v so mc.log (the bug-report evidence) keeps DEBUG lines. A host does not need them on screen.
-const DEBUG_LINE = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} DEBUG /;
-/** A writer that drops MC's DEBUG log lines unless `showDebug`. A partial line waits for its end, at most `idleMs`. */
-export function consoleFilter(write, showDebug, idleMs = 200) {
+const DEBUG_HEAD = '0000-00-00 00:00:00.000 DEBUG '; // '0' stands for any digit
+const RECORD = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} (\S+)/;
+/** True while the start of a line is too short to tell whether it opens a DEBUG record. */
+const undecided = head => head.length < DEBUG_HEAD.length
+  && [...head].every((c, i) => (DEBUG_HEAD[i] === '0' ? c >= '0' && c <= '9' : c === DEBUG_HEAD[i]));
+/** A writer that drops MC's DEBUG log lines unless `showDebug`. The start of a line waits only while it could still
+ *  open a DEBUG line, however its chunks arrive. Lines with no timestamp always show: MC prints its banner (the
+ *  console URL) that way, and hiding it after a DEBUG record would cost more than a stray traceback line. */
+export function consoleFilter(write, showDebug) {
   if (showDebug) return { push: write, flush() {} };
-  let pending = '';
-  let timer = null;
-  const emit = text => { if (text && !DEBUG_LINE.test(text)) write(text); };
-  const flush = () => { if (timer) clearTimeout(timer); timer = null; emit(pending); pending = ''; };
+  let show = null;      // the decision for the current line, or null at the start of a line
+  let pending = '';     // the start of a line that cannot be decided yet
+  const decide = () => {
+    show = RECORD.exec(pending)?.[1] !== 'DEBUG';
+    if (show && pending) write(pending);
+    pending = '';
+  };
   return {
     push(chunk) {
-      const lines = (pending + chunk).split(/(?<=\n)/);
-      pending = lines[lines.length - 1].endsWith('\n') ? '' : lines.pop();
-      for (const line of lines) emit(line);
-      if (timer) clearTimeout(timer);
-      timer = pending ? setTimeout(flush, idleMs) : null;
+      for (const piece of chunk.split(/(?<=\n)/)) {
+        if (show === null) {
+          pending += piece;
+          if (!pending.endsWith('\n') && undecided(pending)) continue;
+          decide();
+        } else if (show) {
+          write(piece);
+        }
+        if (piece.endsWith('\n')) show = null;
+      }
     },
-    flush,
+    flush() { if (pending) decide(); show = null; },
   };
 }

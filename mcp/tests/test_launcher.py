@@ -209,7 +209,7 @@ def test_the_update_prompt_warns_before_the_question_when_the_app_version_change
     assert "Update now? [y/N] no (default)" in out
 
 
-def _offline_run(imports_ok: bool) -> subprocess.CompletedProcess:
+def _offline_run(imports_ok: bool, has_pip: bool = True) -> subprocess.CompletedProcess:
     """Run start.mjs --no-update in a throwaway folder whose fake venv python reports 3.12, imports fine or
     not, and fails every pip call (offline). Only node is on PATH, so the run ends at the console step
     ("npm is missing") and never installs anything."""
@@ -223,7 +223,8 @@ def _offline_run(imports_ok: bool) -> subprocess.CompletedProcess:
         (base / "mcp" / "constraints.txt").write_text("bleak<3\n", encoding="utf-8")
         py = base / ".venv" / "bin" / "python"
         py.parent.mkdir(parents=True)
-        py.write_text("#!/bin/sh\ncase \"$*\" in\n  *'import sys'*) echo '3 12';;\n  *'-m pip'*) exit 1;;\n"
+        py.write_text("#!/bin/sh\ncase \"$*\" in\n  *'import sys'*) echo '3 12';;\n"
+                      f"  *'-m pip --version'*) exit {0 if has_pip else 1};;\n  *'-m pip'*) exit 1;;\n"
                       f"  *) exit {0 if imports_ok else 1};;\nesac\n", encoding="utf-8")
         py.chmod(0o755)
         bin_dir = base / "bin"
@@ -244,6 +245,8 @@ def test_an_offline_reinstall_failure_still_starts_with_the_installed_packages()
     assert "run start.sh online before the next match" in out
     assert "Setup stopped: pip" not in out
     assert "[3/5]" in out, "the launch must go on to the next step"
+    res = _offline_run(imports_ok=True, has_pip=False)   # a venv with no pip (uv venv) that imports still starts
+    assert "could not update Python packages" in res.stdout + res.stderr and "has no pip" not in res.stdout + res.stderr
 
 
 def test_an_offline_failure_with_a_broken_venv_stays_fatal():
@@ -252,6 +255,15 @@ def test_an_offline_failure_with_a_broken_venv_stays_fatal():
     out = res.stdout + res.stderr
     assert "Setup stopped: pip could not install" in out, out
     assert "[3/5]" not in out
+
+
+def test_a_venv_without_pip_is_not_reused():
+    """An interrupted --get-pip run leaves a .venv with no pip; reusing it would fail every later start."""
+    needs(NODE and os.name != "nt", "node on a POSIX shell")
+    res = _offline_run(imports_ok=False, has_pip=False)
+    out = res.stdout + res.stderr
+    assert ".venv has no pip. Delete it and make a new one?" in out, out
+    assert "Setup stopped: .venv has no pip." in out, out
 
 
 def _venv_ready() -> bool:
@@ -471,7 +483,7 @@ def _no_ensurepip_run(*flags: str) -> tuple[str, str | None]:
         bin_dir = base / "bin"
         bin_dir.mkdir()
         venv_py = bin_dir / "venv-python"
-        venv_py.write_text("#!/bin/sh\ncase \"$*\" in\n  *get-pip.py*) cat \"$1\" >> \"$(dirname \"$0\")/../ran-get-pip\";;\n"
+        venv_py.write_text("#!/bin/sh\ncase \"$*\" in\n  *'-m pip --version'*) exit 0;;\n  *get-pip.py*) cat \"$1\" >> \"$(dirname \"$0\")/../ran-get-pip\";;\n"
                            "  *'import sys'*) echo '3 12';;\n  *) exit 1;;\nesac\n", encoding="utf-8")
         venv_py.chmod(0o755)
         fake = bin_dir / "python3"
@@ -513,13 +525,15 @@ def test_get_pip_makes_the_venv_without_ensurepip_and_names_the_url():
 
 
 def test_the_console_drops_debug_lines_and_keeps_the_rest():
-    """mc.mjs runs MC with -v so mc.log keeps DEBUG lines; the host's console shows them only with -v."""
+    """mc.mjs runs MC with -v so mc.log keeps DEBUG lines; the host's console shows them only with -v, also when a
+    DEBUG line arrives in pieces."""
     from _node import run_node_json
 
     expr = ("import('./scripts/lib/launcher.mjs').then(({consoleFilter}) => { const runs = [false, true].map(show => {"
             " let out = ''; const f = consoleFilter(t => { out += t; }, show);"
             " f.push('2026-12-20 17:07:07.115 DEBUG brx.mc.netinfo: probe failed\\n2026-12-20 17:07:07.113 INFO brx');"
-            " f.push('.mc: compiler\\nMission Control  http://h:8765/#tok=t \\nTraceback'); f.flush(); return out; });"
+            " f.push('.mc: compiler\\n2026-12-20 17:07:08'); f.push('.001 DEB'); f.push('UG brx.mc: split\\n');"
+            " f.push('Mission Control  http://h:8765/#tok=t \\nTraceback'); f.flush(); return out; });"
             " console.log(JSON.stringify(runs)); })")
     quiet, loud = run_node_json(expr, cwd=REPO)
     assert quiet == "2026-12-20 17:07:07.113 INFO brx.mc: compiler\nMission Control  http://h:8765/#tok=t \nTraceback", quiet
@@ -534,8 +548,10 @@ def test_test_all_installs_only_the_missing_npm_packages_its_jobs_need():
         root = Path(tmp)
         for d in ("app", "site", "webapp/mc"):
             (root / d).mkdir(parents=True)
-        (root / "webapp" / "mc" / "node_modules").symlink_to(root)   # a worktree's link counts as installed
-        expr = ("import('./scripts/lib/launcher.mjs').then(m => console.log(JSON.stringify(["
+        (root / "webapp" / "mc" / "node_modules").symlink_to(root)   # a worktree's live link counts as installed
+        (root / "site" / "node_modules").mkdir()                       # an interrupted npm ci: no .package-lock.json
+        (root / "app" / "node_modules").symlink_to(root / "gone")      # a dead link
+        expr = ("import('./scripts/lib/cache-plan.mjs').then(m => console.log(JSON.stringify(["
                 f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'mcp'}}]),"
                 f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'site', www: true}}]),"
                 f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'app', dist: true}}, {{cwd: 'webapp/mc'}}])])))")

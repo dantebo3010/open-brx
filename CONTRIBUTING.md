@@ -31,6 +31,8 @@ it can't be hit, it needs to be justified explicitly in the PR, not just tested.
 the Python `.venv`, and builds the Mission Control console. It stops after setup instead of starting
 Mission Control. See `README.md` → *Getting started* for the full one-command path, and
 the per-piece sections below for what each test suite needs beyond that.
+The start script does not install the Python test tools: run `.venv/bin/pip install pytest httpx pyright` once
+(`.venv\Scripts\pip` on Windows). Without pyright, `test:all -- --changed` fails its type gate for a change under `mcp/`.
 
 **npm is the package manager.** You need Node.js 22.12 or later and its npm; pnpm and corepack are not needed. The
 repo root has no dependencies. `app/`, `site/` and `webapp/mc/` each have their own `package-lock.json`: install
