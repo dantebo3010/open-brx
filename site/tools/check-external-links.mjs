@@ -22,7 +22,7 @@ export function collectUrls({ docs = DOCS, web = WEB } = {}) {   // web: null = 
   const urls = new Set();
   for (const dir of ['manual', 'platform'].map(d => path.join(docs, d))) {
     for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md')) {
-      for (const u of fs.readFileSync(path.join(dir, f), 'utf8').match(/https?:\/\/[^\s)"'<]+/g) || []) urls.add(u);
+      for (const u of fs.readFileSync(path.join(dir, f), 'utf8').match(/https?:\/\/[^\s)"'<`]+/g) || []) urls.add(u);
     }
   }
   for (const f of web ? fs.readdirSync(web).filter(f => f.endsWith('.html')) : []) {

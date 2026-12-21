@@ -60,6 +60,16 @@ RESULT_MARK = "@@run_tests-result@@ "
 # One file (or chunk) that runs longer than this is killed and counted as a failure. A hung test once held a whole
 # parallel run for 10 minutes (the node suite, 2026-09-16); the slowest file here takes ~10 s. RUN_TESTS_TIMEOUT_S overrides.
 FILE_TIMEOUT_S = float(os.environ.get("RUN_TESTS_TIMEOUT_S", "300"))
+# A few files have one chunk that is CPU-bound and slow on a busy CI runner: test_balance_review chunk 16 took 163 to
+# 297 s in CI (58 s here), and one run killed it at 300 s (2026-12-21, main 49a1a590a). These files get a longer cap.
+# RUN_TESTS_TIMEOUT_S still overrides every file.
+SLOW_FILE_TIMEOUT_S = {"test_balance_review": 600.0}
+
+
+def file_timeout_s(stem: str) -> float:
+    if "RUN_TESTS_TIMEOUT_S" in os.environ:
+        return FILE_TIMEOUT_S
+    return SLOW_FILE_TIMEOUT_S.get(stem, FILE_TIMEOUT_S)
 
 # Files whose tests are split across several child processes, `every n-th test function` each. The wall
 # clock of a parallel run is the slowest process, and these files are several seconds of REAL waiting
@@ -173,12 +183,12 @@ def spawn(stem: str, chunk: tuple[int, int] | None = None) -> tuple[dict, str, f
                             start_new_session=True)
     LIVE.add(proc)
     try:
-        stdout, _ = proc.communicate(timeout=FILE_TIMEOUT_S)
+        stdout, _ = proc.communicate(timeout=file_timeout_s(stem))
     except subprocess.TimeoutExpired:
         with contextlib.suppress(ProcessLookupError):
             os.killpg(proc.pid, signal.SIGKILL)
         stdout, _ = proc.communicate()
-        stdout += f"\nFAIL {label}: killed after {FILE_TIMEOUT_S:.0f}s (RUN_TESTS_TIMEOUT_S)"
+        stdout += f"\nFAIL {label}: killed after {file_timeout_s(stem):.0f}s (RUN_TESTS_TIMEOUT_S)"
     finally:
         LIVE.discard(proc)
     took = time.monotonic() - t0
