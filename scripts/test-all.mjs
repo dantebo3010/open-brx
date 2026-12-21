@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// test-all.mjs: `pnpm run test:all` runs every test suite in the repo AT THE SAME TIME, and prints one table.
+// test-all.mjs: `npm run test:all` runs every test suite in the repo AT THE SAME TIME, and prints one table.
 //
-//   pnpm run test:all                 # the unit gates: mcp, webapp/mc (tsc + vitest), app (tsc + node --test), site
-//   pnpm run test:all -- --ui         # also the browser gates: app screens, moments, logsync and e2e, and the webapp/mc e2e scripts
+//   npm run test:all                 # the unit gates: mcp, webapp/mc (tsc + vitest), app (tsc + node --test), site
+//   npm run test:all -- --ui         # also the browser gates: app screens, moments, logsync and e2e, and the webapp/mc e2e scripts
 //
 // A new browser gate MUST be added to the job registry, scripts/lib/jobs.mjs (mcp/tests/test_suite_registry.py fails
 // until it is, or until it is listed there as not a gate). Measure its peak memory and its time, and put them in `mb` and `secs`.
-//   pnpm run test:all -- mcp app      # only the jobs whose name contains one of these words
-//   pnpm run test:all -- --list       # print the job names and stop
-//   pnpm run test:all -- --cache      # reuse matching passing jobs; off by default
-//   pnpm run test:all -- --no-cache   # force a fresh run
-//   pnpm run test:all -- --changed [base] --list   # dry run: which jobs would --changed pick, and why
+//   npm run test:all -- mcp app      # only the jobs whose name contains one of these words
+//   npm run test:all -- --list       # print the job names and stop
+//   npm run test:all -- --cache      # reuse matching passing jobs; off by default
+//   npm run test:all -- --no-cache   # force a fresh run
+//   npm run test:all -- --changed [base] --list   # dry run: which jobs would --changed pick, and why
 //     (the base, if given, is the token RIGHT AFTER --changed, e.g. `--changed abc123`, not `abc123 --changed`;
 //     see scripts/lib/changed.mjs's defaultBase() for what "no base" means)
-//   pnpm run test:all -- --changed [base] mcp site   # job names typed after --changed ADD to its pick (a union,
+//   npm run test:all -- --changed [base] mcp site   # job names typed after --changed ADD to its pick (a union,
 //     never a replacement): --changed's own selection, PLUS mcp and site by hand. If --changed's own fail-safe
 //     already picked "everything", the named jobs add nothing (everything already includes them) -- they never
 //     narrow a --changed run back down to just the names you typed. The final line before the jobs start lists
@@ -34,6 +34,7 @@
 //   - mcp/run_tests.py gives every test file its own process and its own BRX_MCP_HOME.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,12 +50,13 @@ import { parseArgs, planChanged } from './lib/test-all-cli.mjs';
 import { createGateRecord } from './lib/gate-record.mjs';
 import { allCachedLines, failureLines, summaryLine, tableLines } from './lib/report.mjs';
 import { cacheBypassReason, canExitAllCached, headOf, outputsFresh, pruneCache, toolFingerprint } from './lib/cache.mjs';
-import { createCachePlanner } from './lib/cache-plan.mjs';
+import { createCachePlanner, missingNodeModules } from './lib/cache-plan.mjs';
 import { resolveJobs, selectFiltered } from './lib/jobs.mjs';
 import { createJobRunner } from './lib/job-runner.mjs';
 import { pruneRunLogs } from './lib/prune.mjs';
 import { stripDebugEnv } from './lib/jobenv.mjs';
 import { findPython, noSkipFor } from './lib/python.mjs';
+import { NPM_DIRS, npm } from './lib/launcher.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = parseArgs(process.argv.slice(2));   // lib/test-all-cli.mjs
@@ -233,6 +235,30 @@ try {
 JOBS = selectFiltered(ALL_JOBS, UI, filters);
 const selectedJobs = JOBS;
 gateRecord.selected = selectedJobs.map(j => j.name);
+// A fresh clone or worktree has no node_modules: install the locked packages the selected jobs need, so a newcomer's
+// first run does not fail with npx's "This is not the tsc command you are looking for". A live link (a worktree) counts.
+for (const dir of missingNodeModules(ROOT, selectedJobs)) {
+  console.log(`test-all: ${dir}/node_modules is missing or incomplete; running npm ci there`);
+  const cwd = path.join(ROOT, dir);
+  const modules = path.join(cwd, 'node_modules');
+  if (fs.lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(modules); // a dead link
+  if (npm(['ci', '--no-audit', '--no-fund', '--loglevel=error'], cwd).status !== 0) {
+    throw new Error(`npm ci failed in ${dir}; fix it there, then run again`);
+  }
+}
+// Many jobs launch Playwright's Chromium (browser gates, app-test's standby screen, site), which npm ci does not fetch.
+// Fetch it with the package's own copy when it is missing (./start.sh installs webapp/mc without it).
+for (const dir of new Set(selectedJobs.map(j => j.cwd).filter(cwd => NPM_DIRS.includes(cwd)))) {
+  const cwd = path.join(ROOT, dir);
+  let chromium;
+  try { chromium = createRequire(path.join(cwd, 'package.json'))('playwright').chromium.executablePath(); }
+  catch { continue; } // no playwright in this package: the job reports its own error
+  if (fs.existsSync(chromium)) continue;
+  console.log(`test-all: fetching the Playwright browser for ${dir}`);
+  const bin = path.join(cwd, 'node_modules', '.bin', process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
+  const got = spawnSync(bin, ['install', 'chromium'], { cwd, stdio: 'inherit', timeout: 600_000, shell: process.platform === 'win32' });
+  if (got.status !== 0) throw new Error(`could not fetch Chromium for ${dir}; check the connection, then run: cd ${dir} && npx playwright install chromium`);
+}
 // A queued run may have waited through a dependency install. Refresh the fingerprint under the checkout lock.
 if (CACHE) {
   try { fingerprint = toolFingerprint(ROOT, PY); }

@@ -135,7 +135,7 @@ Write the failing test first. At minimum, cover:
   passes. `tests/test_chaos_fuzz.py` runs every scenario's CI seeds. The possession actions in
   `chaos/actions.py` only run for `koth` and `domination`, so extend them for a new objective mode.
 
-Run the focused suites while you iterate, then `pnpm run test:all -- --ui`, because the console changes.
+Run the focused suites while you iterate, then `npm run test:all -- --ui`, because the console changes.
 
 ## 10. Update the docs
 

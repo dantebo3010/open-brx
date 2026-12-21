@@ -141,7 +141,7 @@ it('4a · the arsenal publishes CAPTURED wire values, never the rebalanced UI ba
   }
 
   // every published number equals its token in that weapon's own frame
-  const TOK = { dmg: 5, cycle_ms: 14, mag: 16, reserve: 40, reload_ms: 18, heat: 24, sound: 27 };   // reserve is t40, the player's spare rounds (F207); t17 is twice it
+  const TOK = { dmg: 5, cycle_ms: 14, mag: 16, reserve: 17, reload_ms: 18, heat: 24, sound: 27 };   // reserve is t17, the rounds the player carries; t40 is half of it (what a bare $WEAP leaves until $SPAWN)
   const drift = [];
   for (const r of rows) {
     const f = src.find(w => w.weapon_id === r.id).capture.frame.split(',');
@@ -162,7 +162,7 @@ it('4a · the arsenal publishes CAPTURED wire values, never the rebalanced UI ba
   }
   // three the old published table pinned
   const by = n => rows.find(r => r.name === n);
-  expect(by('Assault Rifle')).toMatchObject({ dmg: 9, cycle_ms: 100, mag: 32, sound: 'R01' });
+  expect(by('Assault Rifle')).toMatchObject({ dmg: 9, cycle_ms: 100, mag: 32, reserve: 384, sound: 'R01' });
   // no weapon may publish the raw unlimited flag as a round count
   expect(rows.filter(r => r.reserve === 32768).map(r => r.name), 'raw 32768 published').toEqual([]);
   expect(by('Charge Rifle')).toMatchObject({ sound: 'E03', cycle_ms: 1250, heat: 14 });

@@ -85,6 +85,9 @@ export function installStamp(repoRoot = root) {
   return hash.digest('hex').slice(0, 16);
 }
 
+// The npm-locked packages. Use npm inside them, never pnpm. The repo root has no dependencies and no lockfile.
+export const NPM_DIRS = ['app', 'site', 'webapp/mc'];
+
 /** Fingerprints the declared npm inputs and the installed npm lock marker for one package directory. */
 export function npmInstallState(dir) {
   const hash = createHash('sha256');
@@ -154,4 +157,40 @@ export function macPreflight(print, { interfaces, run, pythonPath }) {
   } catch (error) {
     print(`(network check skipped: ${error.message})`);
   }
+}
+
+// ---- console output of a launched Mission Control ----------------------------------------------
+// mc.mjs runs MC with -v so mc.log (the bug-report evidence) keeps DEBUG lines. A host does not need them on screen.
+const DEBUG_HEAD = '0000-00-00 00:00:00.000 DEBUG '; // '0' stands for any digit
+const RECORD = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} (\S+)/;
+/** True while the start of a line is too short to tell whether it opens a DEBUG record. */
+const undecided = head => head.length < DEBUG_HEAD.length
+  && [...head].every((c, i) => (DEBUG_HEAD[i] === '0' ? c >= '0' && c <= '9' : c === DEBUG_HEAD[i]));
+/** A writer that drops MC's DEBUG log lines unless `showDebug`. The start of a line waits only while it could still
+ *  open a DEBUG line, however its chunks arrive. Lines with no timestamp always show: MC prints its banner (the
+ *  console URL) that way, and hiding it after a DEBUG record would cost more than a stray traceback line. */
+export function consoleFilter(write, showDebug) {
+  if (showDebug) return { push: write, flush() {} };
+  let show = null;      // the decision for the current line, or null at the start of a line
+  let pending = '';     // the start of a line that cannot be decided yet
+  const decide = () => {
+    show = RECORD.exec(pending)?.[1] !== 'DEBUG';
+    if (show && pending) write(pending);
+    pending = '';
+  };
+  return {
+    push(chunk) {
+      for (const piece of chunk.split(/(?<=\n)/)) {
+        if (show === null) {
+          pending += piece;
+          if (!pending.endsWith('\n') && undecided(pending)) continue;
+          decide();
+        } else if (show) {
+          write(piece);
+        }
+        if (piece.endsWith('\n')) show = null;
+      }
+    },
+    flush() { if (pending) decide(); show = null; },
+  };
 }

@@ -1,5 +1,5 @@
 # Gameplay
-Last verified: 2026-11-22
+Last verified: 2026-12-20
 
 This page covers every weapon the BRX can fire, how health and damage work, every native game mode and its settings, the classes and perks the Callsign app models, and the Smart Grenade's objective modes.
 
@@ -14,7 +14,7 @@ The BRX runs games three ways. You can play from the gun's own menu, with no pho
 - 4 native hardware teams (team id is 2 bits in every shot)
 - 5 Smart Grenade objective modes, set by a button and a colour
 
-- The arsenal: all 19 Callsign weapons (20 captured frames) with damage, cycle, clip, reserve, heat, reload and fire mode.
+- The arsenal: all 19 Callsign weapons (20 captured frames) with damage, cycle, clip, reserve, heat, reload and fire sound, plus a fire-mode table.
 - Health, armour and damage: what a hit takes off, what armour does, and why nothing heals on its own.
 - How a kill actually works: the 25-bit word of light, the sensors that catch it, the green flash that confirms it.
 - Native modes and settings: every gun-menu and Callsign mode, with the exact setting values.
@@ -38,7 +38,7 @@ The BRX runs games three ways. You can play from the gun's own menu, with no pho
 > Two caveats apply to hits to kill and to Reserve.
 >
 > - Hits to kill assumes damage does not depend on which sensor is struck. The Head shots row further down answers why it does: `$GSET` t7 scales a headset hit, and Callsign ships t7 at 50. One Callsign capture showed 18 damage per hit on the headset (sensor 0). The same capture showed 9 damage per hit on the gun body (sensor 4), on the same victim in the same life.
-> - Reserve is the frame's `t17` token: the rounds a Callsign gun gives you. The frame also holds `t40`, which is always exactly half `t17`. A bare weapon push leaves the gun holding `t40`, and its ammo readout mirrors that for about a fifth of a second; the spawn that follows raises it to `t17`, and that is the count you play with. Measured on the real Assault Rifle frame on 2026-09-18: 96 after the weapon push, 192 after the spawn.
+> - Reserve is the frame's `t17` token: the rounds a Callsign gun gives you. The frame also holds `t40`, which is always exactly half `t17`. A bare weapon push leaves the gun holding `t40`, and its ammo readout mirrors that for about a fifth of a second; the spawn that follows raises it to `t17`, and that is the count you play with. Measured on MC's compiled Assault Rifle frame (t17 192, t40 96) on 2026-09-18: 96 after the weapon push, 192 after the spawn.
 
 The table below lists every weapon the Callsign app can hand you, with the numbers it actually sends. The search box does a plain text match across all nine columns, so type part of a weapon name, a role or a sound name to narrow the list.
 
@@ -48,81 +48,81 @@ weapons
 
 19 weapons come out of 20 captured frames. The 20th frame is the app's unnamed default secondary (`T01`, 45 dmg, 6-round clip, 4 mags, 0.4 s shell reload). That is the Shotgun itself, slotted as your sidearm before you pick one.
 
-> **Range is not what the app's bar shows.** The app draws a different range bar for each weapon, but the range field in the frames it sends reads the same value (75) on all 18 guns. Melee reads 20. A separate "extra headset range" value shows up on three weapons: 30 on the Shotgun and the Rocket Launcher, 40 on the Plasma Sniper. A garden test on 2026-09-17 found that this range field does nothing outdoors. The other range token, which Callsign sets to the same value (100) on every gun, is the one that matters outdoors, and it does not behave like a distance. In the same garden test a value of 5 landed no shots even muzzle to dome, there was a sharp change between 13 and 26, and every value from about 31 to 100 behaved alike at every distance we could pace.
+> **Range is not what the app's bar shows.** The app draws a different range bar for each weapon, but the range field in the frames it sends reads the same value (75) on all 18 guns. Melee reads 20. A separate "extra headset range" value shows up on three weapons: 30 on the Shotgun and the Rocket Launcher, 40 on the Plasma Sniper. A garden test on 2026-09-17 found that this range field does nothing outdoors. The other range token, which Callsign sets to the same value (100) on every gun, is the one that matters outdoors, and it does not behave like a distance. In the same garden test a value of 5 landed no shots even muzzle to dome, there was a sharp change between 13 and 26, and above that the hit rate climbed to a shelf that starts somewhere between 32 and 50.
 
 > **Stock Callsign hits soft and fast.** The standard-damage automatics deal 8 to 15 per hit every 75 to 120 ms. They need 8 to 15 hits, which is about a second of landed fire. The Rocket Launcher, Rail Gun, Laser Cannon and Ion Sniper deal 115: that drops a full-health player in one shot. The two snipers deal 80 every 225 to 300 ms and kill in two hits, in 0.23 to 0.30 s.
 
 ### Assault Rifle
 
-Assault, full auto, 9 dmg, 100 ms, 32/192, reload 1.4 s. This is the baseline gun. It takes 13 hits to kill, and 1.2 s if every shot lands. (The gun-menu M-4 is printed at 24 damage in Battle Company's manual. The app's Assault Rifle sends 9.)
+Assault, full auto, 9 dmg, 100 ms, 32/384, reload 1.4 s. This is the baseline gun. It takes 13 hits to kill, and 1.2 s if every shot lands. (The gun-menu M-4 is printed at 24 damage in Battle Company's manual. The app's Assault Rifle sends 9.)
 
 ### Burst Rifle
 
-Assault, 3 rounds per trigger pull, 75 ms inside the burst, 275 ms between bursts, 9 dmg, 36/108, reload 1.7 s. One of only two weapons with native burst timing.
+Assault, 3 rounds per trigger pull, 75 ms inside the burst, 275 ms between bursts, 9 dmg, 36/216, reload 1.7 s. One of only two weapons with native burst timing.
 
 ### Force Rifle
 
-Assault, 3-round burst (100 ms / 250 ms between), 9 dmg, 36/72, 1.7 s. You reload it with a "pull back, let go" motion on the handle.
+Assault, 3-round burst (100 ms / 250 ms between), 9 dmg, 36/144, 1.7 s. You reload it with a "pull back, let go" motion on the handle.
 
 ### Bolt Rifle
 
-Assault, single shot, 13 dmg, 225 ms, 18/90, 2.0 s. The rifle with the biggest damage number.
+Assault, single shot, 13 dmg, 225 ms, 18/180, 2.0 s. The rifle with the biggest damage number.
 
 ### SMG
 
-CQB, full auto, 8 dmg, 90 ms, 72/144, 2.5 s, heat 5/shot. 8 damage is the lowest in the arsenal, so the SMG is the slowest automatic to empty a health pool: 15 hits and 1.26 s, against the Stinger's 8 hits in 0.84 s, the Suppressor's 15 in 1.05 s, the Energy Rifle's 13 in 1.08 s and the Assault Rifle's 13 in 1.2 s. What you buy for that is staying power. 72 rounds is the biggest magazine of any automatic bar the Energy Rifle, nearly five kills without reloading, and the price is the longest reload in the game at 2.5 s (tied with the Charge Rifle). Its heat token reads 5, but the overheat gate is not set, so it never overheats.
+CQB, full auto, 8 dmg, 90 ms, 72/288, 2.5 s, heat 5/shot. 8 damage is the lowest in the arsenal, so the SMG is the slowest automatic to empty a health pool: 15 hits and 1.26 s, against the Stinger's 8 hits in 0.84 s, the Suppressor's 15 in 1.05 s, the Energy Rifle's 13 in 1.08 s and the Assault Rifle's 13 in 1.2 s. What you buy for that is staying power. 72 rounds is the biggest magazine of any automatic bar the Energy Rifle, nearly five kills without reloading, and the price is the longest reload in the game at 2.5 s (tied with the Charge Rifle). Its heat token reads 5, but the overheat gate is not set, so it never overheats.
 
 ### Shotgun
 
-CQB, single shot, 45 dmg, 900 ms, 6/12, shell-by-shell reload at 0.4 s per shell. Three hits to kill. It is the only weapon with the "Shells" reload type.
+CQB, single shot, 45 dmg, 900 ms, 6/24, shell-by-shell reload at 0.4 s per shell. Three hits to kill. It is the only weapon with the "Shells" reload type.
 
 ### Stinger
 
-CQB, full auto, 15 dmg, 120 ms, 18/36, 1.7 s. The hardest-hitting automatic: 8 hits, and 0.84 s to kill.
+CQB, full auto, 15 dmg, 120 ms, 18/72, 1.7 s. The hardest-hitting automatic: 8 hits, and 0.84 s to kill.
 
 ### Sniper Rifle
 
-Marksman, bolt-action single shot, 80 dmg, 300 ms, 4/12, 1.7 s. Two hits to kill.
+Marksman, bolt-action single shot, 80 dmg, 300 ms, 4/24, 1.7 s. Two hits to kill.
 
 ### Plasma Sniper
 
-Marksman, single shot, 80 dmg, 225 ms, 10/40, 2.0 s, heat 30/shot. The fastest multi-hit time-to-kill in the arsenal at 0.23 s: the 115-damage weapons kill outright in one shot. Its heat token reads 30, the highest number in the arsenal, but the token that switches overheat on is empty in its captured frame, so as Callsign sends it there is no heat lockout. What limits you is the 10-round magazine and the 2 s reload.
+Marksman, single shot, 80 dmg, 225 ms, 10/80, 2.0 s, heat 30/shot. The fastest multi-hit time-to-kill in the arsenal at 0.23 s: the 115-damage weapons kill outright in one shot. Its heat token reads 30, the highest number in the arsenal, but the token that switches overheat on is empty in its captured frame, so as Callsign sends it there is no heat lockout. What limits you is the 10-round magazine and the 2 s reload.
 
 ### AMR
 
-Support, single shot only, 18 dmg, 360 ms, 14/28, 1.4 s. A slow, deliberate pace.
+Support, single shot only, 18 dmg, 360 ms, 14/56, 1.4 s. A slow, deliberate pace.
 
 ### Suppressor
 
-Support, full auto, 8 dmg, 75 ms, 48/144, 2.0 s. Quiet (not silent) and no muzzle flash. It is the only weapon with the stealth fields set.
+Support, full auto, 8 dmg, 75 ms, 48/288, 2.0 s. Quiet (not silent) and no muzzle flash. It is the only weapon with the stealth fields set.
 
 ### Energy Rifle
 
-Support, full auto, 9 dmg, 90 ms, 300-round clip, 300 reserve, 2.4 s, heat 6/shot. 300 rounds is the biggest magazine in the arsenal by a wide margin, and 13 hits kill, so that is roughly 23 kills before you reload. Its heat token reads 6, but like the SMG and the Plasma Sniper it ships without the token that switches overheat on, so in Callsign nothing stops the burst except the magazine. Open BRX switches it on: the gun then locks out at about 30 rounds of full auto, and it does not cool by itself, so you work the reload lever to vent the heat.
+Support, full auto, 9 dmg, 90 ms, 300-round clip, 600 reserve, 2.4 s, heat 6/shot. 300 rounds is the biggest magazine in the arsenal by a wide margin, and 13 hits kill, so that is roughly 23 kills before you reload. Its heat token reads 6, but like the SMG and the Plasma Sniper it ships without the token that switches overheat on, so in Callsign nothing stops the burst except the magazine. Open BRX switches it on: the gun then locks out after about 75 rounds of full auto, and it does not cool by itself, so you work the reload lever to vent the heat.
 
 ### Charge Rifle
 
-Support, hold to charge and fire when you let go, 100 dmg, 1.25 s charge, 100/100, 2.5 s, heat 14/shot. Two charges kill. Open BRX's own charge rifle is a different weapon: one full charge costs ten rounds of the cell, a tap fires for less, and the kill is one charge plus four taps. It is the one weapon with both a charge-up sound and a release sound, and the one weapon whose overheat gate is actually set, so its heat gauge is the only stock gauge that climbs and locks out.
+Support, hold to charge and fire when you let go, 100 dmg, 1.25 s charge, 100/200, 2.5 s, heat 14/shot. Two charges kill. Open BRX's own charge rifle is a different weapon: one full charge costs ten rounds of the cell, a tap fires for less, and the kill is one charge plus four taps. It is the one weapon with both a charge-up sound and a release sound, and the one weapon whose overheat gate is actually set, so its heat gauge is the only stock gauge that climbs and locks out.
 
 ### Rocket Launcher
 
-Power, single shot, 115 dmg (explosive damage type), 1.0 s, 2/4, 1.2 s. A one-shot kill.
+Power, single shot, 115 dmg (explosive damage type), 1.0 s, 2/8, 1.2 s. A one-shot kill.
 
 ### Rail Gun
 
-Power, charges and fires itself after about 1.2 s (a tap also fires), 115 dmg (armour-piercing type), 1/3, 2.4 s. A one-shot kill. It has no release sound, because it fires itself.
+Power, charges and fires itself after about 1.2 s (a tap also fires), 115 dmg (armour-piercing type), 1/6, 2.4 s. A one-shot kill. It has no release sound, because it fires itself.
 
 ### Laser Cannon
 
-Power, you must hold it to charge, and a tap does nothing. 115 dmg, 1.5 s charge, 4/4, 2.0 s. A one-shot kill.
+Power, you must hold it to charge, and a tap does nothing. 115 dmg, 1.5 s charge, 4/8, 2.0 s. A one-shot kill.
 
 ### Energy Launcher
 
-Power, full auto on the wire, but with a 1-round clip every shot is followed by a reload. 115 magnitude, 360 ms, 1/3, 1.4 s. Three spare rounds.
+Power, full auto on the wire, but with a 1-round clip every shot is followed by a reload. 115 magnitude, 360 ms, 1/6, 1.4 s. Six spare rounds.
 
 ### Ion Sniper
 
-Power, single shot, alien-sounding, 115 dmg, 1.0 s, 2/6, 2.0 s. A one-shot kill, with the most reserve in the power tier.
+Power, single shot, alien-sounding, 115 dmg, 1.0 s, 2/12, 2.0 s. A one-shot kill, with the most reserve in the power tier.
 
 ### Melee
 
@@ -140,7 +140,7 @@ The firmware has seven fire-mode behaviours, all confirmed on the trigger. Every
 | Charge, fire on release | charge while you hold, fire when you let go | Charge Rifle |
 | Melee | a swing the gyro picks up | Melee |
 
-> **The app's own weapon categories** (a UI grouping, not a wire field): Rifle, SMG, Sniper, Shotgun, Heavy, Energy, Support, Power, Exotic, Launcher, Stun, plus Ability and Melee. Nothing the gun receives says which category a weapon is in, so this manual uses a role grouping instead (Assault, CQB, Marksman, Support, Power, Melee).
+> **The app's own weapon categories** (a UI grouping, not a wire field): Rifle, SMG, Sniper, Shotgun, Heavy, Energy, Support, Power, Exotic, Launcher, Stun, plus Ability and Melee. Nothing the gun receives says which category a weapon is in, so this manual uses a role grouping instead. The table's Role column uses Open BRX's grouping (Assault, CQB, Marksman, Power, Melee). The per-weapon notes also name a Support group (AMR, Suppressor, Energy Rifle and Charge Rifle), which the Role column files under Assault and Marksman.
 
 > **No stock weapon has an alt-fire.** The secondary-fire fields are empty on all 20 captured frames. The orange ALT button cycles perks and abilities in the modes that have them. Every weapon is also just data: a host can send its own weapon into any of the gun's 6 slots, with its own damage, rate, clip, reload, burst, overheat and sounds. That is exactly what Open BRX does.
 
@@ -177,7 +177,7 @@ Every player is a pool of points: 45 health and 70 armour by default, which is 1
 | Can a medic heal me? | Yes. The Supremacy Medic's medi-gel pulse is a heal shot, and the community confirms it heals by shooting teammates. A host can also grant health directly. |
 | Do heals overfill? | No. A heal adds to your pool and stops at the maximum. |
 | Head shots? | The headset has four sensor domes, one of them at the back, and the gun body has a sensor of its own. Every shot carries a crit flag, but no stock weapon sets it. The headset multiplier is a per-game setting, `$GSET` t7, and it applies to two effect-table functions on the headset sensor only, not to a crit flag. Callsign captures carry t7=50, which scales those two functions up on the headset, by x1.25 and by x2. **Open BRX ships t7=0, so every hit lands the same wherever it strikes**: four of the five sensors are on the headset and BRX players aim there. |
-| Can friendly fire hurt me? | Only if the game turns it on. With friendly fire off the gun itself blocks same-team damage, and blocks enemy "heals" the same way (subject to the caveat under *How a kill actually works*). Free-for-all is one team with friendly fire on. |
+| Can friendly fire hurt me? | Only if the game turns it on. With friendly fire off the gun itself blocks same-team damage, and blocks enemy "heals" the same way. Free-for-all is one team with friendly fire on. |
 
 > **Heals and boosts "add", they never "set".** When a phone or host gives health to a live gun, the amount is added to your current pool and stops at the maximum. Nobody can set you to a lower number this way, and a grant to a full-health player does nothing. That is why Halo-style regenerating shields, health-on-kill and medic roles all work the same way: a host watches your pool and tops it up.
 
@@ -200,17 +200,17 @@ A BRX "bullet" is a burst of infrared light 25 bits long, sent on a 38 kHz carri
 
 1. **Fire.** The trigger pull sends the IR word: a 2 ms start pulse, then 25 bits (a long pulse is 1, a short one is 0). Damage type (4 bits), player id (6 bits, 0-63), team (2 bits, 4 teams), damage (8 bits, up to 255), crit flag, effect subtype, 2 check bits.
 2. **Catch.** Your target has five receivers: four domes on the headset, one of them at the back, and a sensor on the gun body. Whichever one catches the word reports it, and the wire tells front from back from gun. Across the field that tells you where the shot came from. At point-blank range the IR floods every sensor, and the first one to see it wins.
-3. **Resolve.** The target's gun checks the team bits first. Same team with friendly fire off means the shot is dropped (one 2026-09-07 bench run registered team hits the other way round and is still unexplained; treat the rule as documented, not proven). Then it looks up the damage type in its effect table and applies the damage: armour first, then health.
+3. **Resolve.** The target's gun checks the team bits first. Same team with friendly fire off means the shot is dropped (confirmed on the bench 2026-10-16; one earlier run, on 2026-09-07, disagreed and is unexplained). Then it looks up the damage type in its effect table and applies the damage: armour first, then health.
 4. **Feedback.** The target's headset flashes green once on a hit, and blinks green steadily while they are out, and plays the pain or death sound. The gun reports the hit and the new health to any connected phone. Melee, explosive and other damage types each get their own hit sound.
-5. **Confirm.** On a kill the shooter's sight flashes green and the announcer says "kill". In a phoneless gun-menu game the guns do this on their own, with no phone involved. In an app-hosted game the phone scores the kill and drives the same flash and voice line.
+5. **Confirm.** On a kill the shooter's sight flashes green and the announcer plays a kill-confirm line. In a phoneless gun-menu game the guns do this on their own, with no phone involved. In an app-hosted game the phone scores the kill and drives the same flash and voice line.
 
-> **Why misses still make noise.** Every weapon carries a live accuracy model. It has a ceiling and a floor, and you start each life at the ceiling. Keep firing and your accuracy drifts down toward the floor, a bit more with every shot. Reload and you are back at the ceiling. A natural recovery races the drop, so firing slower keeps your accuracy higher: on the harshest setting we tested, single shots about 2 seconds apart held steady one step below the ceiling, while holding the trigger ran it all the way to the floor. How fast it recovers has not been measured. A miss under this model still reaches the enemy: their headset lights and they hear a zip, but the hit carries 0 damage. If someone's headset keeps flashing and they are not dying, you are missing. Fire in bursts, and reload to reset your accuracy outright.
+> **Why misses still make noise.** Every weapon frame carries a live accuracy model, with a ceiling and a floor. The gun-menu presets set them apart. Every Callsign weapon sets both to 100, so a Callsign gun never drifts. Where the two differ, you start each life at the ceiling. Keep firing and your accuracy drifts down toward the floor, a bit more with every shot. Reload and you are back at the ceiling. A natural recovery races the drop, so firing slower keeps your accuracy higher: on the harshest setting we tested, single shots about 2 seconds apart held steady one step below the ceiling, while holding the trigger ran it all the way to the floor. How fast it recovers has not been measured. A miss under this model still reaches the enemy: their headset lights and they hear a zip, but the hit carries 0 damage. If someone's headset keeps flashing and they are not dying, you are missing. Fire in bursts, and reload to reset your accuracy outright.
 
 | Event | Victim | Shooter |
 |---|---|---|
 | Hit (non-lethal) | one green headset flash, hit tone (HP / armour / shield / crit each have their own), gun LEDs | nothing (a plain hit is never confirmed back to the shooter) |
-| Kill | headset sustained green blink (the out state), death alarm, gun stops firing | green sight flash + "kill" callout; in gun-menu games also "double kill" and other streak lines |
-| Same team, FF off | nothing (the gun drops the shot, by the documented rule one bench result contradicts) | nothing |
+| Kill | headset sustained green blink (the out state), death alarm, gun stops firing | green sight flash + kill-confirm line; in gun-menu games also "double kill" and other streak lines |
+| Same team, FF off | nothing (the gun drops the shot) | nothing |
 | Miss (accuracy roll) | headset lights + zip, 0 damage | (none) |
 
 > **Every shot names its shooter.** The 6-bit player id in the word is why a host can credit the exact killer, run free-for-all scoring, and build health-on-kill. All of it comes from what the target's gun reports. Stock BRX uses it too: that is how the kill-confirm and streak callouts find the right gun. The full bit layout, the timings and the effect-table mechanism are in the developer reference.
@@ -233,7 +233,7 @@ The mode LED colour shows what you picked. Modes marked with a star are Callsign
 
 (*) = Callsign-Live unlock on the gun.
 
-> **More than four teams.** The hardware supports four native teams, with on-gun friendly-fire protection (subject to the caveat under *How a kill actually works*) and a per-team LED colour. For more squads, run everyone as one team with friendly fire on. Hand out armbands, and let Mission Control keep the real teams and scores. There is no on-gun friendly-fire protection in that mode.
+> **More than four teams.** The hardware supports four native teams, with on-gun friendly-fire protection and a per-team LED colour. For more squads, run everyone as one team with friendly fire on. Hand out armbands, and let Mission Control keep the real teams and scores. There is no on-gun friendly-fire protection in that mode.
 
 **Starting a gun-menu game:**
 

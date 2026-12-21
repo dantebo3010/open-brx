@@ -1,12 +1,24 @@
 # Install
-Last verified: 2026-11-22
+Last verified: 2026-12-20
+
+## Getting started
+
+- **Players** need only the app. Install it from [Download](/download/), pair it with your tagger at home, and
+  scan the QR code your host shows at the field.
+- **Hosts** run Mission Control on a laptop. Clone the repository and run the start script (see *Quick start*
+  below). `./start.sh --demo` runs a whole match with pretend players, so you can try it with no taggers. Then
+  read [Running a match](/docs/run-a-game/).
+- **Contributors** run `./start.sh --setup-only` once, then `npm run mc` to start Mission Control and
+  `npm run test:all` to run every test. The repository's `CONTRIBUTING.md` has the rest.
+
+You need Node.js 22.12 or later and Python 3.11 or later. npm comes with Node.js; you do not need pnpm.
 
 ## What you need
 
 - A laptop for Mission Control (Windows, macOS or Linux). It does not need Bluetooth: it talks to
   phones over Wi-Fi.
-- A laptop with a Bluetooth radio (Windows, macOS or Linux), for `brx-mcp` and for arming taggers at
-  the bench. This can be the same laptop as Mission Control.
+- A laptop with a Bluetooth radio, for `brx-mcp` and for arming taggers at the bench: Windows or macOS;
+  Linux through BlueZ is untested. This can be the same laptop as Mission Control.
 - Git, to clone the repository. No git? See *Without git* below.
 - One Android phone per player, for the Companion app. iOS builds from source.
 
@@ -46,8 +58,12 @@ to install it (Homebrew on a Mac, winget on Windows). Then it prints five number
 
 Run the script again for every match. It skips every step it already did.
 
+While Mission Control runs, it keeps the laptop awake on macOS, Windows, WSL and Linux, and prints a
+`keep-awake:` line that says how. Keep the laptop plugged in and the lid open.
+
 On Debian or Ubuntu, install `python3-venv` first: `sudo apt install python3-venv`. Step 2 needs it
-to create the `.venv` folder.
+to create the `.venv` folder. Without sudo, run `./start.sh --get-pip`: it makes the folder without
+`python3-venv`, then downloads pip's installer from `https://bootstrap.pypa.io/get-pip.py` and runs it.
 
 ### Without git
 
@@ -75,6 +91,7 @@ The script cannot update a download: to get a newer version, download it again. 
 - `--yes` accepts the default answer to every question, for an unattended run. It never deletes a
   broken `.venv` folder: it stops and asks you to delete it.
 - `--cloudflared` asks about `cloudflared` again, even if you said no before.
+- `--get-pip` makes the `.venv` folder on Debian or Ubuntu without `python3-venv` (see above).
 - `--report` makes a bug report for your newest session and opens a prefilled GitHub issue. See
   [Running a match](/docs/run-a-game/) → *Reporting a problem*.
 - `--help` prints all the options.
@@ -121,6 +138,9 @@ hard-reload the browser tab.
 .venv/bin/python -m brx_mcp.mc
 ```
 
+Mission Control keeps its identity in `~/.brx-mcp/mc-install-secret`. Keep that file on the laptop you host
+from. A new one makes every phone scan the QR code again.
+
 The server prints its URL and an operator token on launch; open the link it prints, including the
 `#tok=` part. A restart mints a new token. Mission Control binds its ports before it prints the URL.
 If a port is busy, it exits with one line that names the port. A second Mission Control started on other
@@ -136,8 +156,9 @@ For a no-hardware demo:
 `--demo` seeds a roster of players and taggers; `--fake-net` simulates the phone nodes in memory, so
 the demo needs no phones and no taggers.
 
-`pnpm mc` (or `node scripts/mc.mjs` without pnpm) starts Mission Control once the setup above is done. It skips the update, install and
-`cloudflared` steps, but it still rebuilds an old console and checks that the ports are free.
+`npm run mc` (or `node scripts/mc.mjs`) starts Mission Control once the setup above is done. It skips the update, install and
+`cloudflared` steps, but it still rebuilds an old console and checks that the ports are free. It shows Mission Control's
+debug lines only when you pass `-v` (`npm run mc -- -v`); the session log keeps them either way.
 
 ### First contact with a tagger
 

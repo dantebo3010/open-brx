@@ -49,7 +49,10 @@ for (const n of ['GH_TOKEN', 'GIT_EDITOR', 'HOSTTYPE', 'JAVA_HOME', 'LSCOLORS', 
   'NoDefaultCurrentDirectoryInExePath',
   // What `pnpm run` / `pnpm exec` add for every script (captured from a real run on 2026-10-04): NODE is the node
   // binary's path (its version is already in the tool fingerprint); the rest describe the invocation.
-  'NODE', 'INIT_CWD', 'PNPM_SCRIPT_SRC_DIR', 'PNPM_PACKAGE_NAME', 'pnpm_config_verify_deps_before_run']) BENIGN_ENV.add(n);
+  'NODE', 'INIT_CWD', 'PNPM_SCRIPT_SRC_DIR', 'PNPM_PACKAGE_NAME', 'pnpm_config_verify_deps_before_run',
+  // What `npm run` (npm 11) adds besides its npm_* names (captured 2026-12-20): COLOR is npm's own colour switch and
+  // EDITOR the editor npm would open. Without these, every `npm run test:all -- --cache` bypassed the cache.
+  'COLOR', 'EDITOR']) BENIGN_ENV.add(n);
 const BENIGN_PREFIXES = ['WSL_', 'XDG_', 'SSH_', 'npm_'];
 // Locale and time zone CAN change a result (sorting, number and date formats), but every shell sets LANG, so a
 // bypass would switch the cache off for everyone. They go into the key by value instead (keyedEnv below).

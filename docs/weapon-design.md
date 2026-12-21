@@ -503,8 +503,8 @@ stock slot's **55 of 57**, at 3 m, 10 m, 20 m, 40 m and about 200 ft. **`t41` is
 The same session found the token that does move hits at **`t2` (APK name `gunRangeOutdoor`)**:
 `t2 = 5` landed **0 hits from 38 shots** at any distance, including muzzle on the dome; `t2 = 100`
 (the value every captured gun ships) reaches about 200 ft. Between them the ladder showed a floor,
-a real transition roughly **13 to 26**, and a flat shelf from about **31 to 100** where every value
-behaved alike at any distance the garden could pace out.
+a real transition roughly **13 to 26**, and a shelf that starts somewhere between **32 and 50**
+(F231: direct sun, streaky misses; no run has compared 50 and 100 under the same conditions).
 
 ⚠️ **`t2` is a CARRIER FREQUENCY, not a power (V4_31 disassembly, 2026-09-18).** The measurements
 above all stand. What they prove does not. A low `t2` does not shorten the beam: it detunes the word
@@ -539,7 +539,7 @@ sits at `t42` (extra-headset range), present on the Rocket, Shotgun and Plasma S
 | Melee | 60 | — | **Tony, 2026-10-17: 90 → 60** (the field's melee reached 15-20 ft). The melee word comes from the headset; 60 is about 32.4 kHz on the headset slope, still inside the pass-band by the bench model, so the felt change may be small: `bench-field-1017.md` P3.1 measures it. Indoor and an unknown venue keep the captured `t2` 90 and `t41` 20 |
 | Rail Gun | 100 | close | **Tony's F231 decision, 2026-09-25: "railgun 100."** Moved onto the flat shelf, matching the Sniper Rifle; `range_band` stays `close` (declared catalogue copy, never wired) pending a re-pick, but the wire carrier is now full reach |
 
-Every value from 40 up sits on or near the flat shelf the garden test found (roughly 31 to 100): they
+Every value from 40 up sits on or near the shelf the garden test found (it starts between 32 and 50): they
 are expected to behave alike until the shelf itself is mapped, so the ranking above the shelf is a
 design intent, not yet a measured difference. **Only the SMG and Rocket Launcher values are real
 guesses**, both moved by Tony's 2026-09-25 F231 decision to just above the 13-26 transition band

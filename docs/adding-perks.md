@@ -122,8 +122,8 @@ Write the failing test first. At minimum, cover:
 - the generated files (`test_ui_catalog_generated.py`, and `test_contract_generated.py` if `types.py` changed);
 - a node-local effect in the phone suites, and in the stage, because the stage must predict `engine.js`.
 
-Run the focused suites while you iterate, then `pnpm run test:all`. If a UI changed, also run
-`pnpm run test:all -- --ui`.
+Run the focused suites while you iterate, then `npm run test:all`. If a UI changed, also run
+`npm run test:all -- --ui`.
 
 ## 8. Field proof and docs
 

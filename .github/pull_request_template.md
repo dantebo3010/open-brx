@@ -4,7 +4,7 @@
 
 ## How I tested it
 
-<!-- `pnpm run test:all` result (add `-- --ui` for a change to app/src, webapp/mc/src or a browser test).
+<!-- `npm run test:all` result (add `-- --ui` for a change to app/src, webapp/mc/src or a browser test).
      Hardware work: which taggers, firmware version and what you saw. -->
 
 ## Checklist
