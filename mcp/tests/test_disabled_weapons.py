@@ -81,6 +81,7 @@ def test_validate_warns_on_a_hidden_weapon():
     p["loadout"] = {"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "stripper"}]}
     out = s.compiler.validate(s._compile_config(), list(s.players.values()))
     assert any("BREACHER IS DISABLED" in w for w in out["warnings"]), out["warnings"]
+    assert not any("stripper" in e.lower() or "BREACHER" in e for e in out["errors"]), out["errors"]
     p["loadout"] = {"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "shotgun"}]}
     out = s.compiler.validate(s._compile_config(), list(s.players.values()))
     assert not any("IS DISABLED" in w for w in out["warnings"]), out["warnings"]

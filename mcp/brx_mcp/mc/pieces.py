@@ -276,25 +276,29 @@ def _drop_retired(kind: PieceKind, rule: Any, allowed: frozenset[str]) -> Any:
     # F713: with no visible sibling, a HIDDEN weapon falls back to the player's pick from the offered pool, as a
     # perk does (the Haze: every SUPPORT weapon is hidden). A pickup-only weapon still refuses: `_check_slot` and
     # the push name it, because a host asked for a weapon this slot can never hold (F594).
-    open_up = kind == "perks" or all(_is_hidden(i) for i in retired)
+    def opens(ids: list[str]) -> bool:
+        return kind == "perks" or all(i in _hidden_ids() for i in ids)
     if rule["only_ids"] and not only and kind != "perks":
         only = _siblings(kind, list(rule["only_ids"]))
-        if not only and not open_up:
+        if not only and not opens([i for i in retired if i in rule["only_ids"]]):
             return rule                    # nothing to remap to: `_check_slot` refuses, the piece reads `invalid`
     out["only_ids"] = only
     if rule["fixed_id"] in retired:
         sib = _siblings(kind, [rule["fixed_id"]])
         if sib:
             out["fixed_id"] = sib[0]
-        elif open_up:
+        elif not opens([rule["fixed_id"]]):
+            return rule
+        elif rule.get("choice") == "fixed":
             out["choice"], out["fixed_id"] = "player", None
         else:
-            return rule
+            out["fixed_id"] = None         # an off or host slot keeps its choice; only the stale id goes
     return out
 
 
-def _is_hidden(weapon_id: str) -> bool:
-    return bool((WeaponCatalog().row(weapon_id) or {}).get("hidden"))
+@functools.lru_cache(maxsize=1)
+def _hidden_ids() -> frozenset[str]:
+    return frozenset(w["weapon_id"] for w in WeaponCatalog()._rows if w.get("hidden"))
 
 
 def drop_retired_policy(pol: Any) -> Any:

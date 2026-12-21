@@ -259,6 +259,28 @@ def test_f713_a_hidden_weapon_with_no_visible_sibling_becomes_a_player_pick():
     assert cannon["value"]["only_ids"] == [], cannon["value"]
 
 
+def test_f713_an_off_slot_with_a_stale_hidden_id_stays_off():
+    """F713 review: a slot switched to off can keep its old `fixed_id`. The fallback clears the stale hidden
+    id and keeps the choice: it must never reopen an off secondary as a player pick."""
+    from brx_mcp.mc import pieces
+    rule = {"choice": "off", "kinds": ["weapon"], "exclude_tags": [], "exclude_ids": [], "only_ids": [],
+            "fixed_id": "smoke_gun"}
+    weapons, _ = pieces._pickable_ids()
+    out = pieces._drop_retired("secondary", rule, weapons)
+    assert (out["choice"], out["fixed_id"]) == ("off", None), out
+
+
+def test_f713_a_hidden_fixed_pick_falls_back_even_when_the_list_drops_a_pickup_only_weapon():
+    """F713 review: a pickup-only id dropped from the only-list must not keep a hidden fixed pick stuck."""
+    from brx_mcp.mc import pieces
+    pickup = next(w["weapon_id"] for w in WeaponCatalog()._rows if w.get("pickup_only") and not w.get("hidden"))
+    rule = {"choice": "fixed", "kinds": ["weapon"], "exclude_tags": [], "exclude_ids": [],
+            "only_ids": ["shotgun", pickup], "fixed_id": "smoke_gun"}
+    weapons, _ = pieces._pickable_ids()
+    out = pieces._drop_retired("secondary", rule, weapons)
+    assert (out["choice"], out["fixed_id"], out["only_ids"]) == ("player", None, ["shotgun"]), out
+
+
 def test_old_shape_type_rule_expands_to_plain_ids_on_load():
     """F411 follow-up (Tony, bench 2026-09-28): the BUILD TYPE chip used to be a RULE that could leave a
     bare type token (`rifle` and so on) sitting in `only_ids` in place of ids. Loading a piece in that
