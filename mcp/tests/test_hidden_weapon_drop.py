@@ -111,6 +111,9 @@ def test_the_remap_keeps_to_the_first_type_and_never_widens():
             v = check_value("primary", {"choice": "fixed", "fixed_id": wid})
         except PieceError:
             continue
+        if v["fixed_id"] is None:   # F713: no visible sibling, so the slot became a player pick
+            assert v["choice"] == "player", (wid, v)
+            continue
         assert "support" not in _visible_types(v["fixed_id"]), (wid, v)
 
 

@@ -70,8 +70,10 @@ def test_the_emp_cell_is_reserved_from_the_class_sound_allocator():
 
 
 def test_a_sir_table_over_the_community_ceiling_warns_with_its_row_count():
-    """brx3 Medium 1: the worst case today is an EMP holder, a Breacher and a Toxin Rifle: 15 live rows, one over
-    `hitaudio.MAX_SIR_ROWS` (14, a community figure nobody has measured, F39). CONTROL: without the EMP it is 14."""
+    """brx3 Medium 1: the worst case is an EMP holder, a Breacher and a Toxin Rifle: 15 live rows, one over
+    `hitaudio.MAX_SIR_ROWS` (14, a community figure nobody has measured, F39). CONTROL: without the EMP it is 14.
+    The Breacher is hidden since F712, so this is the worst case again only when it is enabled; validate() still
+    counts its rows (a hidden weapon is a warning there, the push refuses it)."""
     over = [_player(7, perk="emp", weapons=("assault_rifle", "stripper")), _player(8, "yellow", weapons=("toxin_rifle", "usp"))]
     w = C.validate(_cfg(), over)["warnings"]
     hits = [x for x in w if "$SIR" in x and "15 rows" in x]

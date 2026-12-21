@@ -3517,6 +3517,11 @@ class Compiler:
             for w in lo.get("weapons", []):
                 if w["weapon_id"] not in self.catalog._by_id:
                     ctx.errors.append(f"unknown weapon_id {w['weapon_id']!r}")
+                elif (row := self.catalog.row(w["weapon_id"]) or {}).get("hidden"):
+                    # F712: a WARNING, not an error. Every live path remaps a hidden id before here, and the
+                    # push refuses one (`_refuse_hidden_weapons`); a resumed match must still validate.
+                    ctx.warnings.append(f"{str(row.get('name') or w['weapon_id']).upper()} IS DISABLED "
+                                        "(NOT YET TESTED ON A GUN): THE PUSH WILL REFUSE IT")
             perk = lo.get("perk")
             if perk and not self.perks.has(perk):
                 ctx.errors.append(f"unknown perk_id {perk!r}")

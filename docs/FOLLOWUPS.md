@@ -82,7 +82,6 @@ A keyboard is enough. Highest value first.
 
 - **F691 🟡 THE BALANCE MODEL'S BURST CYCLE IS ABOUT 10 % SHORT OF THE GUN'S.** brx-desk-emu 2026-11-24, from F308 part (4) on the frozen emulator. `compile.cycle_ms()` gives a 3-round burst weapon (2 × t14 + t23) / 3 per round, a burst every 690 ms on the Burst Rifle. The stock gun fires the next burst at 3 × t14 + t23 at the earliest, every 765 ms (rounds at 0, 75 and 150 ms, then t14 + t23 after the last). The bench's hand pulls (540 to 615 ms from the last round) fit the emulator. Change the formula to (3 × t14 + t23) / 3, then rerun `balance_review.py` for the Burst Rifle and record any verdict that moves (`balance-review` skill). Owner brx2. `build`.
 
-- **F713 🟡 A SAVED POLICY FIXED TO THE HAZE STILL REFUSES THE PUSH.** brx-weapons-gate 2026-12-20 (cross-review of F712). A retired weapon remaps to the visible weapons of its type, and the Haze (`smoke_gun`, hidden since F577) has only SUPPORT, which is now empty. So a stored config, piece or favourite that fixes a slot to it keeps the hidden id, and the push is refused with "FIXED TO 'smoke_gun', WHICH IS NOT A WEAPON IN THIS GAME". The 2026-09-28 rule says remap silently. Fix: in `pieces._drop_retired`, a weapon slot with no sibling falls back to a player pick from the offered pool, as a perk does; `test_mc_pieces` pins today's `invalid` piece and changes with it. Also ask Tony: a Breacher-only secondary now remaps to lethal CLOSE weapons; he may prefer the slot off. `desk`.
 
 ## MVP BENCH
 
