@@ -13,8 +13,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.dirname(HERE), REPO = path.dirname(SITE);
 const OUT = path.join(HERE, 'out');
 const FPS = 30, EPOCH = new Date('2026-01-01T12:00:00Z');
-const FFMPEG = process.env.FFMPEG || '/home/tony/.local/bin/ffmpeg';
-const FFPROBE = process.env.FFPROBE || path.join(path.dirname(FFMPEG), 'ffprobe');
+const FFMPEG = process.env.FFMPEG || 'ffmpeg';
+const FFPROBE = process.env.FFPROBE || (path.dirname(FFMPEG) === '.' ? 'ffprobe' : path.join(path.dirname(FFMPEG), 'ffprobe'));
 const NAMES = ['REAPER', 'VIPER', 'NOMAD', 'GHOST', 'HAVOC', 'SABLE', 'ONYX', 'DRIFT'];
 const args = process.argv.slice(2);
 for (const arg of args) if (!['--only=landscape', '--only=square', '--keep-frames', '--help'].includes(arg)) {
@@ -314,7 +314,16 @@ async function main() {
   let browser, tmp;
   const servers = [];
   const allowed = new Set();
+  const blockRemote = ctx => ctx.route('**/*', route => allowed.has(new URL(route.request().url()).origin) ? route.continue() : route.abort());
+  const inputs = async () => ['docs/platform/index.md', 'site/assets/site.css', 'site/lib/facts.mjs', 'site/shots.mjs', 'mcp/brx_mcp/mc/state.py',
+    'site/video/build.mjs', 'site/video/scenes.mjs', 'site/video/composer.html',
+    ...(await filesUnder(path.join(REPO, 'app/www'))).map(p => path.relative(REPO, p)),
+    ...(await filesUnder(path.join(REPO, 'webapp/mc/dist'))).map(p => path.relative(REPO, p)),
+    ...(await filesUnder(path.join(SITE, 'public/fonts'))).map(p => path.relative(REPO, p)),
+    ...new Set(script.filter(s => s.photo).map(s => `site/photos/${s.photo}.jpg`))];
+  const fingerprint = async () => Object.fromEntries(await Promise.all((await inputs()).map(async p => [p, await hash(path.join(REPO, p))])));
   try {
+    const fingerprints = await fingerprint();
     tmp = await fs.mkdtemp(path.join(OUT, 'tmp', 'render-'));
     const urls = [];
     for (const [root, env, label] of [
@@ -329,7 +338,7 @@ async function main() {
     browser = await chromium.launch();
     // Fresh contexts hold no user data. Block all non-local network requests.
     const context = await browser.newContext({ serviceWorkers: 'block', locale: 'en-GB', timezoneId: 'UTC', deviceScaleFactor: 2, colorScheme: 'dark', reducedMotion: 'reduce' });
-    await context.route('**/*', route => allowed.has(new URL(route.request().url()).origin) ? route.continue() : route.abort());
+    await blockRemote(context);
     // Seed random values so mock identifiers and jitter do not depend on the run.
     await context.addInitScript(() => {
       let seed = 731;
@@ -338,22 +347,21 @@ async function main() {
     const captures = await capture(context, urls[0], urls[1], tmp, script, panelColour);
     // Capture at 2x, compose at 1x. ffmpeg must receive the requested output size.
     const composer = await browser.newContext({ serviceWorkers: 'block', deviceScaleFactor: 1, colorScheme: 'dark' });
-    await composer.route('**/*', route => allowed.has(new URL(route.request().url()).origin) ? route.continue() : route.abort());
+    await blockRemote(composer);
     const results = [];
     for (const cut of cuts) results.push(await encode(composer, urls[2], script, cut, tmp, path.basename(tmp), captures));
-    const inputs = ['docs/platform/index.md', 'site/assets/site.css', 'site/lib/facts.mjs', 'site/shots.mjs', 'mcp/brx_mcp/mc/state.py',
-      'site/video/build.mjs', 'site/video/scenes.mjs', 'site/video/composer.html',
-      ...(await filesUnder(path.join(REPO, 'app/www'))).map(p => path.relative(REPO, p)),
-      ...(await filesUnder(path.join(REPO, 'webapp/mc/dist'))).map(p => path.relative(REPO, p)),
-      ...(await filesUnder(path.join(SITE, 'public/fonts'))).map(p => path.relative(REPO, p)),
-      ...new Set(script.filter(s => s.photo).map(s => `site/photos/${s.photo}.jpg`))];
-    const fingerprints = Object.fromEntries(await Promise.all(inputs.map(async p => [p, await hash(path.join(REPO, p))])));
-    const manifest = { duration: script.reduce((n, s) => n + s.seconds, 0), fps: FPS, cuts, scenes: script,
+    // A rebuild of app/www or webapp/mc/dist during the render would mix old and new UI in the video.
+    if (JSON.stringify(await fingerprint()) !== JSON.stringify(fingerprints)) throw new Error('An input changed during the render. Run the build again.');
+    const manifest = { duration, fps: FPS, cuts, scenes: script,
       captures, files: results.flatMap(r => r.checks), inputs: fingerprints, chromium: browser.version(),
       ffmpeg: execFileSync(FFMPEG, ['-version'], { encoding: 'utf8' }).split('\n')[0], frames: keep ? path.relative(OUT, tmp) : null };
     // Publish only after every requested cut passes. Prior outputs survive a failed build.
     for (const file of results.flatMap(r => r.files)) await fs.rename(file, path.join(OUT, path.basename(file)));
     await fs.writeFile(path.join(OUT, `manifest-${cuts.join('-')}.json`), JSON.stringify(manifest, null, 2) + '\n');
+    // The site reads the screen-reader text from this file, so the text always matches the published video.
+    if (cuts.includes('landscape')) await fs.writeFile(path.join(OUT, 'highlight-16x9.json'), JSON.stringify({
+      mp4: await hash(path.join(OUT, 'highlight-16x9.mp4')), captions: script.map(s => [s.caption, s.detail].filter(Boolean).join(' ')),
+    }, null, 2) + '\n');
     console.log(JSON.stringify(manifest.files, null, 2));
     if (!keep) await fs.rm(tmp, { recursive: true });
   } catch (error) {

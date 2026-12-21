@@ -12,6 +12,10 @@ import { fileURLToPath } from 'node:url';
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(process.argv[2] || '');
 if (!process.argv[2]) throw new Error('usage: node site/video/storyboard.mjs <out folder>');
+// Delete only an earlier storyboard: a mistyped path (the repo root, say) must not lose work.
+if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(path.join(out, 'storyboard.html'))) {
+  throw new Error(`${out} is not empty and holds no storyboard.html. Give a new or empty folder.`);
+}
 fs.rmSync(out, { recursive: true, force: true });
 execFileSync('node', ['build.mjs', '--out', out], { cwd: SITE, stdio: 'inherit' });
 

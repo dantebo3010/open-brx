@@ -5,7 +5,7 @@ export function scenes(repo) {
   return [
     { id: 'hero', seconds: 5, photo: 'hero', caption: 'The BRX, unlocked.', anchor: 'The BRX, unlocked.' },
     { id: 'mc-armory', seconds: 4, ui: 'mc', layout: 'cards', regions: [{ selector: '[data-gun-card]', nth: 0 }, { selector: '[data-gun-card]', nth: 1 }], caption: 'Check every tagger before play.', anchor: '**Readiness board.**' },
-    { id: 'mc-play', seconds: 4, ui: 'mc', layout: 'modes', regions: modes(repo).map((_, nth) => ({ selector: '[aria-label="game mode"] button', nth })), caption: `${modes(repo).length} game modes. Your rules.`, anchor: 'modes' },
+    { id: 'mc-play', seconds: 4, ui: 'mc', layout: 'modes', regions: modes(repo).map((_, nth) => ({ selector: '[aria-label="game mode"] button', nth })), caption: 'Pick a game mode. Your rules.', anchor: '## Game modes' },
     { id: 'mc-kit', seconds: 4, ui: 'mc', layout: 'kit', regions: [
       { selector: '.kit-row', take: 3 }, { selector: '[aria-label="team"]', padding: 8 }, { selector: '.kit-rail > :nth-child(-n+3)', take: 3 },
     ], caption: 'Set teams and loadouts.', anchor: 'assign taggers, teams and loadout policy' },

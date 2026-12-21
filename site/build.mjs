@@ -11,7 +11,6 @@ import { createHash } from 'node:crypto';
 import { marked } from 'marked';
 import { buildWeapons, buildSounds } from './lib/data.mjs';
 import { ledFacts, ledPalette, drainDirection } from './lib/led-facts.mjs';
-import { scenes as videoScenes } from './video/scenes.mjs';
 import { modes as readModes, roles as readRoles, release as readRelease, arsenal as readArsenal } from './lib/facts.mjs';
 import { renderLanding } from './lib/landing.mjs';
 
@@ -93,7 +92,7 @@ const assetHref = name => '/' + assetFiles.find(a => a.src === name).out;
 const imageFiles = [...hashed('shots', 'shots'), ...hashed('photos', 'photos'), ...hashed('media', 'media')];
 const imageHref = href => {
   const f = imageFiles.find(i => '/' + i.out.split('/')[0] + '/' + i.src === href);
-  if (!f) throw new Error(`image ${href} is referenced but not in site/shots or site/photos`);
+  if (!f) throw new Error(`image ${href} is referenced but not in site/shots, site/photos or site/media`);
   return '/' + f.out;
 };
 // width/height so the browser reserves the box and the page never jumps as images arrive
@@ -486,6 +485,15 @@ try {
   // on-gun sounds only: the catalog also lists ids the app names that the gun does not carry
   facts = { modes: readModes(REPO), roles: readRoles(REPO), release: readRelease(REPO), arsenal: readArsenal(REPO), sounds: sounds.filter(s => s.on_gun).length, manual };
 } catch (e) { problems.push(e.message); }
+// the highlight video's captions, for screen readers: they must come from the render of the committed video
+let videoCaptions;
+try {
+  const v = JSON.parse(fs.readFileSync(path.join(HERE, 'media/highlight-16x9.json'), 'utf8'));
+  if (v.mp4 !== createHash('sha256').update(fs.readFileSync(path.join(HERE, 'media/highlight-16x9.mp4'))).digest('hex')) {
+    problems.push('site/media/highlight-16x9.json is from another render than highlight-16x9.mp4: copy both from site/video/out (site/video/README.md)');
+  }
+  videoCaptions = v.captions;
+} catch (e) { problems.push(`site/media/highlight-16x9.json: ${e.message}`); }
 if (problems.length) {
   // Nothing has been written yet, and that is the point: the build used to emit the assets, the
   // data files and every page and THEN exit 1, leaving a bad page and orphaned hashed assets in
@@ -500,7 +508,7 @@ for (const f of hudFiles) write(f.rel, f.buf);
 write('data/weapons.json', JSON.stringify(weapons));
 write('data/sounds.json', JSON.stringify(sounds));
 
-const ctx = { asset: imageHref, dims: imageDims, facts, github: GITHUB, videoCaptions: videoScenes(REPO).map(v => [v.caption, v.detail].filter(Boolean).join(' ')) };
+const ctx = { asset: imageHref, dims: imageDims, facts, github: GITHUB, videoCaptions };
 for (const p of pages) {
   let html;
   if (p.layout === 'doc') {

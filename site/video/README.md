@@ -9,8 +9,8 @@ Both cuts use the same scenes, UI crops and captions.
 
 Use Node.js and the installed Playwright package in `site/node_modules`.
 Use its installed Chromium browser. The build also needs ffmpeg and ffprobe.
-The default paths are `/home/tony/.local/bin/ffmpeg` and `/home/tony/.local/bin/ffprobe`.
-Set `FFMPEG` and `FFPROBE` to use other paths.
+The build finds `ffmpeg` and `ffprobe` on `PATH`.
+Set `FFMPEG` to use another ffmpeg. ffprobe then comes from the same folder, unless `FFPROBE` is set.
 ffmpeg must have the `libx264` and `libvpx-vp9` encoders.
 
 Run from the repository root:
@@ -63,15 +63,15 @@ After a forced stop, check that no build is active before you remove `out/.build
 
 Each caption restates a claim in `docs/platform/index.md`.
 The build checks that the literal source anchor of each caption is still on that page.
-`N` comes from `modes(repo).length` in `site/lib/facts.mjs`.
-The current source returns 4. The caption does not store that number.
+The mode caption names no count: a new mode must not make the committed video false.
+The scene shows one region per mode from `modes(repo)` in `site/lib/facts.mjs`.
 The raw UIs retain their fixture values. These are not marketing counts.
 
 | Time | Duration | Source | Caption | Landing section |
 | --- | --- | --- | --- | --- |
 | 0 to 5 s | 5 s | Hero photo | The BRX, unlocked. | Hero |
 | 5 to 9 s | 4 s | MC readiness cards | Check every tagger before play. | Mission Control |
-| 9 to 13 s | 4 s | MC mode choices | N game modes. Your rules. | Game modes |
+| 9 to 13 s | 4 s | MC mode choices | Pick a game mode. Your rules. | Game modes |
 | 13 to 17 s | 4 s | MC roster, team and loadout controls | Set teams and loadouts. | Mission Control |
 | 17 to 20 s | 3 s | MC push config or arm control | Prepare the phones for play. | Mission Control |
 | 20 to 23 s | 3 s | HUD `loadout-primary` | Choose your loadout. | The HUD |
@@ -156,11 +156,14 @@ The landing page plays the landscape cut. The square cut is for social posts and
 
 1. Render: `node site/video/build.mjs`.
 2. Look at every scene. Make a contact sheet with ffmpeg, or keep the frames with `--keep-frames`.
-3. Copy `highlight-16x9.mp4`, `highlight-16x9.webm` and `highlight-16x9-poster.jpg` from `site/video/out/` to `site/media/`.
+3. Copy `highlight-16x9.mp4`, `highlight-16x9.webm`, `highlight-16x9-poster.jpg` and `highlight-16x9.json` from `site/video/out/` to `site/media/`.
+   The JSON file holds the captions and the MP4 hash of that render. The page gives the captions to screen readers.
+   The site build fails when the JSON and the MP4 come from different renders.
+   Each new render adds about 2.7 MB to the git history. Publish a render only when the video changes.
 4. Build the site. The `highlight` data component in `site/lib/landing.mjs` embeds the video.
-   The site build hashes the files in `site/media/` as it hashes photos.
+   The site build hashes the media files in `site/media/` as it hashes photos. It does not deploy the JSON file.
 5. For a review of the page, run `node site/video/storyboard.mjs <folder>`.
-   It builds the site into the folder and writes `storyboard.html` beside it: live frames of the landing page, clipped to the video.
+   The folder must be new, empty or an earlier storyboard. It builds the site into the folder and writes `storyboard.html` beside it: live frames of the landing page, clipped to the video.
 
 The poster is the first frame of the HUD hit scene, because the hero photo already sits just above the video.
 Captions sit above the bottom tenth of the frame, so the native player controls do not cover them.

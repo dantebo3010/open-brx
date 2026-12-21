@@ -840,7 +840,12 @@ it('12i · every marketing landing answers "what is this" for a newcomer and lin
 
 it('12v · the highlight video on the landing loads nothing until play, and every file it names is served', async ({ page, request }) => {
   const errors = watchErrors(page);
+  const media = [];
+  page.on('request', r => { if (/\/media\/.*\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
   await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('figure.video').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  expect(media, 'no video bytes before play').toEqual([]);
   const video = page.locator('figure.video video');
   await expect(video).toHaveCount(1);
   // a silent video with burned-in captions: muted, inline on a phone, and nothing fetched before play
