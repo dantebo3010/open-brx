@@ -65,6 +65,9 @@ def _lan_alias(m: re.Match) -> str:
 
 
 def sanitise(text: str) -> str:
+    # The store also holds the players' real callsigns. The committed output calls player 1 QUILL. This
+    # function does not rename callsigns (their list would put the real names in the repo): replace them by
+    # hand before you commit a new extract.
     for sticker, alias in ALIASES:
         text = text.replace(sticker, alias)
     return _LAN_IP.sub(_lan_alias, text)
