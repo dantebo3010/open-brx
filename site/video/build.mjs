@@ -142,6 +142,20 @@ async function capture(browser, mcURL, hudURL, dir, script, panelColour) {
   return report;
 }
 
+// The composer loads site.css, whose @font-face rules point at /fonts/ (the deployed layout). A failed
+// font fetch rejects document.fonts.load and stalled the render, so serve the site folders in that layout.
+async function composerRoot(tmp) {
+  const root = path.join(tmp, 'root');
+  await fs.mkdir(root);
+  for (const [name, target] of [['assets', 'assets'], ['fonts', 'public/fonts'], ['public', 'public'], ['photos', 'photos'], ['video', 'video']])
+    await fs.symlink(path.join(SITE, target), path.join(root, name));
+  return root;
+}
+
+// page.evaluate has no timeout of its own; a promise that never settles must fail the build, not hang it.
+const within = (promise, what, ms = 60_000) => Promise.race([promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`Timed out: ${what}`)), ms).unref())]);
+
 async function encode(browser, baseURL, script, cut, tmp, runRel) {
   const square = cut === 'square', width = square ? 720 : 1280, height = 720;
   const stem = `highlight-${square ? '1x1' : '16x9'}`;
@@ -170,7 +184,7 @@ async function encode(browser, baseURL, script, cut, tmp, runRel) {
   try {
     for (const scene of script) {
       const src = scene.photo ? `/photos/${scene.photo}.jpg` : scene.ui ? `/video/out/tmp/${runRel}/${scene.id}.jpg` : null;
-      await page.evaluate(({ scene, src, square }) => window.prepare({ ...scene, src }, square), { scene, src, square });
+      await within(page.evaluate(({ scene, src, square }) => window.prepare({ ...scene, src }, square), { scene, src, square }), `prepare ${scene.id}`);
       let cached;
       const frames = scene.seconds * FPS;
       for (let f = 0; f < frames; f++, index++) {
@@ -181,7 +195,7 @@ async function encode(browser, baseURL, script, cut, tmp, runRel) {
         }
         if (f === 0) await fs.writeFile(path.join(cutDir, `${scene.id}.jpg`), cached);
         if (keep) await fs.writeFile(path.join(cutDir, `frame-${String(index).padStart(5, '0')}.jpg`), cached);
-        if (!proc.stdin.write(cached)) await once(proc.stdin, 'drain');
+        if (!proc.stdin.write(cached)) await within(once(proc.stdin, 'drain'), 'ffmpeg input');
       }
       console.log(`${cut}: ${scene.id} (${scene.seconds}s)`);
     }
@@ -261,7 +275,7 @@ async function main() {
     const urls = [];
     for (const [root, env, label] of [
       [path.join(REPO, 'webapp/mc/dist'), 'VIDEO_MC_PORT', 'Mission Control'],
-      [path.join(REPO, 'app/www'), 'VIDEO_HUD_PORT', 'HUD'], [SITE, 'VIDEO_PORT', 'composer'],
+      [path.join(REPO, 'app/www'), 'VIDEO_HUD_PORT', 'HUD'], [await composerRoot(tmp), 'VIDEO_PORT', 'composer'],
     ]) {
       const server = await serveStatic(root, port(env), label);
       servers.push(server);
