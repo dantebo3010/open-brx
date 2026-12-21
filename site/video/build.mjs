@@ -359,8 +359,10 @@ async function main() {
     for (const file of results.flatMap(r => r.files)) await fs.rename(file, path.join(OUT, path.basename(file)));
     await fs.writeFile(path.join(OUT, `manifest-${cuts.join('-')}.json`), JSON.stringify(manifest, null, 2) + '\n');
     // The site reads the screen-reader text from this file, so the text always matches the published video.
+    // It is written last and holds the hash of each landscape file: after a part publish, the site build refuses the set.
     if (cuts.includes('landscape')) await fs.writeFile(path.join(OUT, 'highlight-16x9.json'), JSON.stringify({
-      mp4: await hash(path.join(OUT, 'highlight-16x9.mp4')), captions: script.map(s => [s.caption, s.detail].filter(Boolean).join(' ')),
+      files: Object.fromEntries(await Promise.all(['highlight-16x9.mp4', 'highlight-16x9.webm', 'highlight-16x9-poster.jpg'].map(async f => [f, await hash(path.join(OUT, f))]))),
+      captions: script.map(s => [s.caption, s.detail].filter(Boolean).join(' ')),
     }, null, 2) + '\n');
     console.log(JSON.stringify(manifest.files, null, 2));
     if (!keep) await fs.rm(tmp, { recursive: true });

@@ -489,8 +489,13 @@ try {
 let videoCaptions;
 try {
   const v = JSON.parse(fs.readFileSync(path.join(HERE, 'media/highlight-16x9.json'), 'utf8'));
-  if (v.mp4 !== createHash('sha256').update(fs.readFileSync(path.join(HERE, 'media/highlight-16x9.mp4'))).digest('hex')) {
-    problems.push('site/media/highlight-16x9.json is from another render than highlight-16x9.mp4: copy both from site/video/out (site/video/README.md)');
+  for (const f of ['highlight-16x9.mp4', 'highlight-16x9.webm', 'highlight-16x9-poster.jpg']) {
+    if (v.files?.[f] !== createHash('sha256').update(fs.readFileSync(path.join(HERE, 'media', f))).digest('hex')) {
+      problems.push(`site/media/highlight-16x9.json is from another render than ${f}: copy all four files from site/video/out (site/video/README.md)`);
+    }
+  }
+  if (!Array.isArray(v.captions) || !v.captions.length || !v.captions.every(c => typeof c === 'string')) {
+    problems.push('site/media/highlight-16x9.json: captions must be a list of strings: copy it from site/video/out (site/video/README.md)');
   }
   videoCaptions = v.captions;
 } catch (e) { problems.push(`site/media/highlight-16x9.json: ${e.message}`); }
