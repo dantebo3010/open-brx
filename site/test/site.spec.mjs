@@ -610,6 +610,11 @@ it('12 · the root landing renders every section with a loaded image and one h1'
   // no uppercase styling: labels and headlines are in sentence case
   const upper = await page.locator('body *').evaluateAll(es => es.filter(e => getComputedStyle(e).textTransform === 'uppercase').map(e => e.className || e.tagName));
   expect(upper, 'uppercase text-transform is back').toEqual([]);
+  // no label above a section headline: the h2 stands alone in its head
+  expect(await page.locator('main.landing .feat-head > :not(h2)').count(), 'a label is back above a section headline').toBe(0);
+  // a copied or extracted terminal keeps one command per line
+  for (const t of await page.locator('main.landing .term').allTextContents()) expect(t, 'terminal lines run together').not.toMatch(/\S\$ /);
+  expect(await page.locator('main.landing .card .term').textContent()).toMatch(/open-brx\n\$ cd open-brx\n\$ \.\/start\.sh\n/);
   for (const a of await page.locator('.topnav a[href^="#"]').evaluateAll(as => as.map(a => a.getAttribute('href')))) {
     expect(await page.locator(a).count(), `nav anchor ${a} has no target`).toBe(1);
   }
@@ -698,14 +703,14 @@ it('12d · motion reveals as you scroll and never hides content from readers', a
   for (let i = 0; i < await ns.count(); i++) {
     await expect.poll(async () => (await ns.nth(i).textContent()).replace(/,/g, ''), { timeout: 3000 }).toBe(await ns.nth(i).getAttribute('data-n'));
   }
-  // the pinned layout: the shot never overlaps the lede or the captions beside it (desktop only; it stacks on a phone)
+  // the side-by-side layout: the shot never overlaps the lede or the captions beside it (desktop only; it stacks on a phone)
   if (page.viewportSize().width >= 1024) {
     const pin = page.locator('.feat.pin').first();
     await pin.locator('.shot.wide').scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
     const [lede, shot, caps] = await Promise.all([pin.locator('> .lede').boundingBox(), pin.locator('.shot.wide').boundingBox(), pin.locator('.caps').boundingBox()]);
     const overlap = (a, b) => !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
-    expect(overlap(lede, shot), 'the pinned shot overlaps its lede').toBe(false);
-    expect(overlap(caps, shot), 'the pinned shot overlaps its captions').toBe(false);
+    expect(overlap(lede, shot), 'the shot overlaps its lede').toBe(false);
+    expect(overlap(caps, shot), 'the shot overlaps its captions').toBe(false);
   }
   // an in-page anchor lands its heading BELOW the sticky header, not under it (the heading used to be
   // scrolled to while still translated by its reveal, then slid up 18px under the header)
@@ -866,7 +871,7 @@ it('12v · the hero video starts by itself, loops, and the button pauses it', as
   await expect.poll(() => video.evaluate(v => v.paused), 'it holds off screen').toBe(true);
   // screen readers get the same captions as text
   const text = await page.locator('#highlight-text').textContent();
-  expect(text).toContain('The BRX, unlocked.');
+  expect(text).toContain('A phone rides each tagger.');
   expect(text).not.toMatch(/\u2014/);
   const urls = [await video.getAttribute('poster'), ...await video.locator('source').evaluateAll(s => s.map(x => x.getAttribute('src')))];
   expect(urls.length).toBe(3);

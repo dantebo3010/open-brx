@@ -63,7 +63,7 @@ function terminal(t) {
     if (!l.trim()) return '';
     return `<span class="t-o">${esc(l)}</span>`;
   });
-  return `<pre class="term" data-reveal aria-label="Terminal session">${lines.map((l, i) => `<span class="t-l" style="--i:${i}">${l}</span>`).join('')}</pre>`;
+  return `<pre class="term" data-reveal aria-label="Terminal session">${lines.map((l, i) => `<span class="t-l" style="--i:${i}">${l}\n</span>`).join('')}</pre>`;
 }
 
 // ---- generated components ----
@@ -137,9 +137,9 @@ ${w.pickupOnly ? '<span class="badge">Pickup only</span>' : ''}
     const r = ctx.facts.release;
     return `<ul class="cards" data-reveal>
 <li class="card c-app"><span class="eyebrow">Android</span><span class="name">BRX Companion</span><p>The HUD. One phone per tagger, mounted on the rail. iOS builds from source.</p><dl><dt>Version</dt><dd>${esc(r.version)}</dd><dt>From</dt><dd><a href="${esc(r.releases)}">GitHub Releases</a></dd></dl><a class="btn btn-acc" href="/download/">Get the app <span class="v">v${esc(r.version)}</span></a></li>
-<li class="card c-mc"><span class="eyebrow">Laptop</span><span class="name">Mission Control + brx-mcp</span><p>Clone the repository and run one command. It sets everything up and starts Mission Control.</p><pre class="term small"><span class="t-l" style="white-space:pre-wrap;word-break:break-all"><span class="t-p">$</span> git clone https://github.com/tony99nyr/open-brx</span>\
-<span class="t-l"><span class="t-p">$</span> cd open-brx</span>\
-<span class="t-l"><span class="t-p">$</span> ./start.sh</span>\
+<li class="card c-mc"><span class="eyebrow">Laptop</span><span class="name">Mission Control + brx-mcp</span><p>Clone the repository and run one command. It sets everything up and starts Mission Control.</p><pre class="term small"><span class="t-l" style="white-space:pre-wrap;word-break:break-all"><span class="t-p">$</span> git clone https://github.com/tony99nyr/open-brx\n</span>\
+<span class="t-l"><span class="t-p">$</span> cd open-brx\n</span>\
+<span class="t-l"><span class="t-p">$</span> ./start.sh\n</span>\
 <span class="t-l"><span class="t-c"># start.cmd on Windows</span></span></pre><a class="btn btn-line" href="/docs/install/">Read the docs</a></li>
 <li class="card c-src"><span class="eyebrow">Source</span><span class="name">GitHub</span><p>The whole platform, the protocol reference and the manual in one repository.</p><dl><dt>Licence</dt><dd>MIT</dd><dt>Repository</dt><dd>tony99nyr/open-brx</dd></dl><a class="btn btn-line" href="${esc(ctx.github)}">Open on GitHub</a></li>
 </ul>`;
@@ -204,10 +204,9 @@ export function renderLanding(body, ctx) {
     if (s.photo) {
       return `<section class="feat backdrop" aria-labelledby="${s.id}">${figure(s.photo, ctx, 'bg')}<div class="over">${head}${s.html}</div></section>`;
     }
-    // a single wide shot followed by captions is the pinned layout: the shot holds while the captions scroll
+    // a single wide shot followed by captions sits beside them on a desktop (.pin)
     const pin = /^<figure class="shot wide">[\s\S]*?<\/figure>\n<ul class="caps"/.test(s.html.replace(/^<p class="lede"[\s\S]*?<\/p>\n/, ''));
-    // the pinned shot lives in its own grid cell, so `position: sticky` is bounded by that cell and
-    // the shot lets go before the row beneath it, instead of sticking over it
+    // the shot gets its own grid cell
     const html = pin ? s.html.replace(/(<figure class="shot wide">[\s\S]*?<\/figure>)/, '<div class="pin-shot">$1</div>') : s.html;
     return `<section class="feat${pin ? ' pin' : ''}" aria-labelledby="${s.id}">${head}${html}</section>`;
   }).join('\n');
