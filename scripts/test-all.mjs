@@ -260,7 +260,7 @@ for (const dir of new Set(selectedJobs.filter(j => j.ui || j.browser).map(j => j
   // INSTALLATION_COMPLETE into each browser folder last. `install chromium` fetches both.
   const parts = chromium.split(/[\\/]/);
   const at = parts.findLastIndex(part => /^chromium-\d+$/.test(part));
-  const installed = at >= 0 && ['chromium', 'chromium_headless_shell'].every(name => fs.existsSync(path.join(
+  const installed = at >= 0 && fs.existsSync(chromium) && ['chromium', 'chromium_headless_shell'].every(name => fs.existsSync(path.join(
     parts.slice(0, at).join(path.sep) || path.sep, `${name}-${parts[at].slice('chromium-'.length)}`, 'INSTALLATION_COMPLETE')));
   if (installed) continue;
   console.log(`test-all: fetching the Playwright browser for ${dir}`);
