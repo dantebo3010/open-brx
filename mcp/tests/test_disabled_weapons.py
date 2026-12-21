@@ -92,9 +92,13 @@ def test_a_saved_policy_naming_a_hidden_weapon_never_reaches_a_gun():
             s.config["loadout_policy"][slot] = {**base, "choice": "fixed", "fixed_id": wid, "only_ids": []}
             pool = s.loadout_pool()
             assert not set(pool["primary"]) & hidden and not set(pool["secondary_weapons"]) & hidden, (wid, slot, pool)
+            if (wid, slot) == ("stripper", "secondary"):   # F712: remapped to a CLOSE weapon, never a refused push
+                assert s._pool_refusal(slot) is None, s._pool_refusal(slot)
             s.config["loadout_policy"][slot] = {**base, "choice": "player", "only_ids": [wid]}
             pool = s.loadout_pool()
             assert not set(pool["primary"]) & hidden and not set(pool["secondary_weapons"]) & hidden, (wid, slot, pool)
+            if (wid, slot) == ("stripper", "secondary"):   # F712: remapped to a CLOSE weapon, never a refused push
+                assert s._pool_refusal(slot) is None, s._pool_refusal(slot)
             s.config["loadout_policy"][slot] = base
     for kits in _compile_all(s).values():
         assert not set(kits) & hidden, kits
@@ -111,6 +115,9 @@ def test_a_phone_cannot_pick_or_try_a_hidden_weapon():
             assert p.get("loadout") == before, (wid, slot, p.get("loadout"))
             assert s.trying.get(p["player_id"]) != wid
     assert not set(_compile_all(s)[p["player_id"]]) & set(_hidden_ids())
+    # CONTROL: the same request with an enabled weapon changes the kit, so the refusals above are the hidden check
+    s._on_loadout_request(nid, p["player_id"], {"slot": "secondary", "kind": "weapon", "id": "shotgun"})
+    assert p.get("loadout") != before, p.get("loadout")
 
 
 def test_a_pickup_preset_whose_weapon_is_hidden_is_not_offered():
@@ -151,3 +158,18 @@ def test_a_restored_player_kit_naming_a_hidden_weapon_remaps_silently():
         for lo in ({"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": wid}]}, {"weapons": [{"weapon_id": wid}]}):
             kit = _policy.apply(s.policy(), s.loadout_pool(), copy.deepcopy(lo), *s._catalog_rows())
             assert kit["weapons"] and not {w["weapon_id"] for w in kit["weapons"]} & hidden, (wid, kit)
+
+
+def test_a_station_item_whose_weapon_is_hidden_later_drops_and_the_push_goes_through():
+    """A stored or restored station item never passes `expand` again. When its weapon is hidden later, the item
+    drops (as an F331 invalid item does), and the compile rail never refuses the whole push for it."""
+    from _powerups import powerup_live, powerup_session, powerup_station
+    s, clock = powerup_session()
+    powerup_station(s, "u1", 5, "rail_gun")
+    powerup_station(s, "u2", 6, "rockets")                         # CONTROL: an enabled pickup keeps its item
+    by_id = s.compiler.catalog._by_id
+    by_id["rail_gun"] = {**by_id["rail_gun"], "hidden": True}      # a copy: the shared row stays enabled
+    powerup_live(s, clock)
+    assert "item" not in s.stations["u1"]["assigned"]
+    assert s.stations["u2"]["assigned"]["item"]["weapon_id"] == "rocket_launcher"
+    assert s.bundles and not any(p["weapon_id"] == "rail_gun" for p in s._compile_config().get("powerups") or [])

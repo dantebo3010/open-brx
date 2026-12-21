@@ -51,11 +51,22 @@ def test_the_toxin_rifle_is_in_the_picker_and_compiles():
     assert b["dot"]["11"]["per_tick"] == 4
 
 
+def _breacher_enabled_compiler():
+    """F712 hid the Breacher until a gun test. These tests pin the A17 contract for a match with two conditional
+    rows, so they enable the Breacher on a catalogue copy, as a bench run that arms it would."""
+    base = default_compiler()
+    rows = deepcopy(base.catalog._rows)
+    for r in rows:
+        if r["weapon_id"] == "stripper":
+            r.pop("hidden", None)
+    return Compiler(catalog=type(base.catalog)(rows))
+
+
 def test_breacher_and_toxin_share_one_match_without_tripping_the_a17_guard():
     """Playtest 2026-09-20: this exact new-weapon pair was blamed when the A17 guard stopped the arm.
     Pin the whole contract: Breacher is the legal secondary, Toxin the primary, every victim receives
     both conditional SIR rows, and the poison table reaches both phones."""
-    c = default_compiler()
+    c = _breacher_enabled_compiler()
     specialist = _player("specialist", 1, "blue", "toxin_rifle", "stripper")
     victim = _player("victim", 2, "yellow", "suppressor")
     roster = [specialist, victim]
@@ -73,7 +84,7 @@ def test_session_push_builds_breacher_and_toxin_plan_from_real_player_records():
     """The 2026-09-20 failure lived above Compiler: Session passed its public identity-only roster to
     hit_plan(), dropping every loadout. This real push pins the production seam that direct compilation
     cannot cover."""
-    s = Session(default_compiler(), FakeNet(), FakeArmory(demo_armory()))
+    s = Session(_breacher_enabled_compiler(), FakeNet(), FakeArmory(demo_armory()))
     cfg = deepcopy(_CONFIG)
     cfg["scoring"]["frag_limit"] = None
     s.set_config(cfg)

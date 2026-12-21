@@ -41,9 +41,9 @@ def _player(weapons, perk=None):
     return p
 
 
-def test_every_frame_in_a_compiled_smg_bundle_validates():
+def test_every_frame_in_a_compiled_automatic_bundle_validates():   # F712: the SMG is hidden, so the AR
     cfg = match_config("tdm", teams=TEAMS)
-    b = Compiler().compile(cfg, _player(("smg", "shotgun")), TEAMS)
+    b = Compiler().compile(cfg, _player(("assault_rifle", "shotgun")), TEAMS)
     frames = []
 
     def walk(v):
@@ -76,9 +76,9 @@ def test_the_compiler_refuses_a_bundle_carrying_a_malformed_frame():
         assert "$WEAP" in str(e) and "',*'" in str(e), e
 
 
-def test_an_armor_piercing_smg_bundle_validates_too():
+def test_an_armor_piercing_automatic_bundle_validates_too():
     """Armour Piercing rewrites the primary's damage, fire and headset tokens: the terminator must survive that path."""
-    b = Compiler().compile(match_config("tdm", teams=TEAMS), _player(("smg", "shotgun"), perk="armor_piercing"), TEAMS)
+    b = Compiler().compile(match_config("tdm", teams=TEAMS), _player(("assault_rifle", "shotgun"), perk="armor_piercing"), TEAMS)
     head = [f for f in b["head"] if f.startswith("$WEAP")]
     assert head and all(validate_frame(f) is None for f in head), head
 

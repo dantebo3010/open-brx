@@ -83,11 +83,16 @@ def _catalog(catalog: _Magazines | None) -> _Magazines:
     return WeaponCatalog()
 
 
-def _offered(preset: str, catalog: _Magazines) -> bool:
-    """F712: a weapon preset whose weapon the catalogue hides (not yet tested on a gun) is not offered."""
-    row = _PRESETS[preset]
+def _hidden(weapon_id: object, catalog: object) -> bool:
+    """F712: the catalogue hides this weapon (not yet tested on a gun). A stand-in catalogue with no `row` hides none."""
     lookup = getattr(catalog, "row", None)
-    return row["kind"] != "weapon" or not (lookup and (lookup(row["weapon_id"]) or {}).get("hidden"))
+    return bool(lookup and (lookup(weapon_id) or {}).get("hidden"))
+
+
+def _offered(preset: str, catalog: _Magazines) -> bool:
+    """F712: a weapon preset whose weapon the catalogue hides is not offered."""
+    row = _PRESETS[preset]
+    return row["kind"] != "weapon" or not _hidden(row["weapon_id"], catalog)
 
 
 def expand(preset: str, catalog: _Magazines | None = None) -> StationItem:
@@ -170,10 +175,11 @@ def weapon_slots(items: Iterable[StationItem]) -> list[PowerupSlot]:
     return out
 
 
-def invalid_reason(item: object) -> str | None:
+def invalid_reason(item: object, catalog: object = None) -> str | None:
     """Why a stored item cannot be scheduled, or None when it can. F331: an item restored from a session
     snapshot never passed `expand`; `spawn_every_s: 0` would hang the schedule's catch-up loop and a missing
-    key raises on every tick."""
+    key raises on every tick. F712: a weapon that `catalog` has since hidden is dropped too, so the compile
+    rail never refuses the whole push for one stored station item."""
     if not isinstance(item, dict):
         return "not an object"
     if item.get("kind") not in ("weapon", "overshield", "ammo"):
@@ -190,6 +196,8 @@ def invalid_reason(item: object) -> str | None:
         return "name or color missing"
     if item["kind"] == "weapon" and (not isinstance(item.get("weapon_id"), str) or not isinstance(item.get("charges"), int)):
         return "weapon_id or charges missing"
+    if item["kind"] == "weapon" and _hidden(item["weapon_id"], catalog):
+        return f"weapon {item['weapon_id']} is disabled (not yet tested on a gun)"
     if item["kind"] == "overshield" and not isinstance(item.get("amount"), int):
         return "amount missing"
     if item["kind"] == "ammo" and item.get("refill") not in AMMO_REFILLS:

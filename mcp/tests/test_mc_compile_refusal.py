@@ -173,12 +173,13 @@ def test_a_secondary_filter_that_leaves_nothing_is_refused_naming_the_secondary_
 
 
 def test_a_slot_fixed_to_a_weapon_it_cannot_hold_says_so_not_clear_an_exclusion():
-    """A fixed id that IS in the game but not allowed in the slot (a support weapon as primary) read `filtered`, and the
+    """A fixed id that IS in the game but not allowed in the slot (a support weapon or a pickup-only heavy as primary) read `filtered`, and the
     refusal sent the operator to class or id exclusions the slot does not have."""
     s, net, clock, ps = _real()
-    support = next(w["weapon_id"] for w in s._catalog_rows()[0] if "support" in (w.get("tags") or []))
+    # F712 hid the Breacher, the last support weapon, so the example is a pickup-only heavy
+    heavy = "rocket_launcher"
     pol = s.policy()
-    pol["primary"] = {**pol["primary"], "choice": "fixed", "fixed_id": support}
+    pol["primary"] = {**pol["primary"], "choice": "fixed", "fixed_id": heavy}
     s.set_config({"loadout_policy": pol})
     s._validate()
     said = [e for e in s.config_errors if "PRIMARY" in e]

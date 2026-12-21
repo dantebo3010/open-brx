@@ -2230,9 +2230,9 @@ class Compiler:
         `State._check_loadout`, `powerups.expand`), so this rail only fires when a path forgets. Then the push is
         refused, and no untested weapon goes onto a gun. Melee is hidden too, but no loadout or pickup names it.
         A bench arms a hidden weapon from `catalog.resolve()`, which this rail does not cover."""
-        bad = [w for w in ids if w and (self.catalog.row(w) or {}).get("hidden")]
+        bad = [row for w in ids if w and (row := self.catalog.row(w) or {}).get("hidden")]
         if bad:
-            names = ", ".join(str((self.catalog.row(w) or {}).get("name") or w).upper() for w in bad)
+            names = ", ".join(str(row.get("name") or row.get("weapon_id")).upper() for row in bad)
             raise ValueError(f"F712 GUARD: {names} IS DISABLED (NOT YET TESTED ON A GUN) AND CANNOT BE COMPILED INTO A GAME")
 
     @staticmethod

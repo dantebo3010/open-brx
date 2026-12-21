@@ -411,7 +411,7 @@ def test_a_PER_PLAYER_plan_would_break_cross_gun_coverage():
          "loadout": {"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "shotgun"}]}},
         {"player_id": "p2", "player_num": 2, "display": "TWO", "team_id": "yellow", "node_id": None,
          "gun_id": None, "voice": "male", "ready": True,
-         "loadout": {"weapons": [{"weapon_id": "smg"}, {"weapon_id": "sniper_rifle"}]}},
+         "loadout": {"weapons": [{"weapon_id": "energy_rifle"}, {"weapon_id": "sniper_rifle"}]}},   # F712: was the hidden SMG
     ]
     per_player = [c.compile(base, p, teams, plan=c.hit_plan([p], rekey=True))["head"] for p in roster]
     for h in per_player:
@@ -456,7 +456,7 @@ def test_a_player_whose_weapons_the_pinned_plan_never_saw_falls_back_to_STOCK_ce
              "gun_id": None, "voice": "male", "ready": True,
              "loadout": {"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "shotgun"}]}}
     late = {**early, "player_id": "p2", "player_num": 2,
-            "loadout": {"weapons": [{"weapon_id": "rocket_launcher"}, {"weapon_id": "plasma_sniper"}]}}
+            "loadout": {"weapons": [{"weapon_id": "rocket_launcher"}, {"weapon_id": "energy_rifle"}]}}   # F712: was the hidden Plasma Sniper
 
     plan = c.hit_plan([early], rekey=True)                 # pinned BEFORE the late joiner exists
     assert plan.cell_for("rocket_launcher") is None, "fixture no longer exercises an unknown weapon"

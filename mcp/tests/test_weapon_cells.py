@@ -165,7 +165,7 @@ def test_flag_off_is_byte_identical():
 
 
 def test_flag_on_with_no_collision_is_byte_identical_to_off():
-    roster = _roster(["smg", "deagle"], ["shotgun", "usp"])
+    roster = _roster(["assault_rifle", "deagle"], ["shotgun", "usp"])   # F712: was the hidden SMG
     _p, a = _compile_all(OFF, roster)
     _p, b = _compile_all(ON, roster)
     for x, y in zip(a, b):

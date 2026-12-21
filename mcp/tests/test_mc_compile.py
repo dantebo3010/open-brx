@@ -372,9 +372,9 @@ def test_catalog_excludes_hidden_melee_and_flags_verified():
     # 2026-09-19 (S16): the Toxin Rifle is visible now that the node tick clock is built: 10 primaries.
     # F577 (Tony 2026-10-18): the Haze is hidden, so one support secondary is left: 15.
     # F638 (Tony 2026-11-01): the SMG is hidden until its headset-backlog fix lands: 9 primaries, 14.
-    assert len(ids) == 14, (
-        f"the §3 roster is 9 primaries + 2 sidearms + 2 pickup-only heavies + 1 support "
-        f"secondary, got {len(ids)}")
+    # F712 (Tony 2026-12-20): the Breacher is hidden until a gun test, so no support secondary is left: 13.
+    assert len(ids) == 13, (
+        f"the §3 roster is 9 primaries + 2 sidearms + 2 pickup-only heavies, got {len(ids)}")
     assert "smoke_gun" not in ids, "F577: the Haze is hidden"
     by = {w["weapon_id"]: w for w in cat.all()}
     # `verified` now means SHIPPED EXACTLY AS CAPTURED. 2026-09-17 moved two more weapons off it: the

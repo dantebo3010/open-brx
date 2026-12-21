@@ -463,7 +463,7 @@ class StationRegistry:
         item = a.get("item")
         if item is None:
             return None
-        if (why := _pu.invalid_reason(item)) is not None:
+        if (why := _pu.invalid_reason(item, getattr(self.compiler, "catalog", None))) is not None:
             # F331: a restored item never passed `expand`; drop it once, loudly, rather than hang or raise per tick
             a.pop("item", None)
             import logging
