@@ -85,7 +85,7 @@ test('B21: one config key sets the native default on both platforms', () => {
   const config = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
   assert.equal(typeof config.plugins?.BrxDebug?.defaultOn, 'boolean', 'true for tester cuts, false for a public release (RELEASING.md)');
   assert.equal('webContentsDebuggingEnabled' in (config.android || {}), false,
-    'a second switch in capacitor.config.json would override the plugin default: the plugin owns it');
+    'plugins.BrxDebug.defaultOn is the one public-release switch: a second key would be a second place to forget');
   const java = readFileSync(new URL('../plugins/brx-debug/android/src/main/java/com/openbrx/debug/BrxDebugPlugin.java', import.meta.url), 'utf8');
   assert.match(java, /getConfig\(\)\.getBoolean\("defaultOn", FALLBACK_DEFAULT_ON\)/);
   assert.match(java, /prefs\(\)\.getBoolean\(KEY, defaultOn\(\)\)/);
