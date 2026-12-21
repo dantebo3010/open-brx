@@ -547,11 +547,11 @@ def test_the_console_drops_debug_lines_and_keeps_the_rest():
     expr = ("import('./scripts/lib/launcher.mjs').then(({consoleFilter}) => { const runs = [false, true].map(show => {"
             " let out = ''; const f = consoleFilter(t => { out += t; }, show);"
             " f.push('2026-12-20 17:07:07.115 DEBUG brx.mc.netinfo: probe failed\\n2026-12-20 17:07:07.113 INFO brx');"
-            " f.push('.mc: compiler\\n2026-12-20 17:07:08'); f.push('.001 DEB'); f.push('UG brx.mc: split\\n');"
+            " f.push('.mc: compiler\\n2026-12-20 17:07:08'); f.push('.001 DEB'); f.push('UG brx.mc: split\\nTraceback (most recent call last):\\n  File \"x.py\", line 1\\n    boom()\\nOSError: gone\\n  network changed\\n');"
             " f.push('Mission Control  http://h:8765/#tok=t \\nTraceback'); f.flush(); return out; });"
             " console.log(JSON.stringify(runs)); })")
     quiet, loud = run_node_json(expr, cwd=REPO)
-    assert quiet == "2026-12-20 17:07:07.113 INFO brx.mc: compiler\nMission Control  http://h:8765/#tok=t \nTraceback", quiet
+    assert quiet == "2026-12-20 17:07:07.113 INFO brx.mc: compiler\nOSError: gone\n  network changed\nMission Control  http://h:8765/#tok=t \nTraceback", quiet
     assert "DEBUG brx.mc.netinfo" in loud and loud.endswith("Traceback"), loud
     assert "'-v'" in (REPO / "scripts" / "mc.mjs").read_text(), "mc.log must keep the DEBUG lines"
 
@@ -563,7 +563,8 @@ def test_test_all_installs_only_the_missing_npm_packages_its_jobs_need():
         root = Path(tmp)
         for d in ("app", "site", "webapp/mc"):
             (root / d).mkdir(parents=True)
-        (root / "webapp" / "mc" / "node_modules").symlink_to(root)   # a worktree's live link counts as installed
+        (root / ".package-lock.json").write_text("{}", encoding="utf-8")
+        (root / "webapp" / "mc" / "node_modules").symlink_to(root)   # a worktree's link to a complete install counts
         (root / "site" / "node_modules").mkdir()                       # an interrupted npm ci: no .package-lock.json
         (root / "app" / "node_modules").symlink_to(root / "gone")      # a dead link
         expr = ("import('./scripts/lib/cache-plan.mjs').then(m => console.log(JSON.stringify(["
@@ -571,6 +572,8 @@ def test_test_all_installs_only_the_missing_npm_packages_its_jobs_need():
                 f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'site', www: true}}]),"
                 f"m.missingNodeModules({json.dumps(tmp)}, [{{cwd: 'app', dist: true}}, {{cwd: 'webapp/mc'}}])])))")
         assert run_node_json(expr, cwd=REPO) == [[], ["app", "site"], ["app"]]
+        (root / ".package-lock.json").unlink()                         # the link's target is now incomplete
+        assert run_node_json(expr, cwd=REPO)[2] == ["app", "webapp/mc"]
 
 
 def test_no_package_manager_is_pinned_at_the_root():

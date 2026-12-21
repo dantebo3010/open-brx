@@ -841,7 +841,6 @@ async def _fleet(addresses: list[str]) -> None:
         line = (f"  {t.get('name') or t['address'][:16]:20} "
                 f"fw={t.get('firmware') or '?':8} "
                 f"batt={batt.get('pack_v') or '?':>5}V "
-                f"{('('+str(batt.get('charge_pct'))+'%)') if batt.get('charge_pct') is not None else '':6} "
                 f"ping={t.get('pong_latency_ms') or '?':>4}ms "
                 f"rssi={t.get('rssi') or '?'}"
                 + ("" if t.get("reachable") else "  UNREACHABLE"))

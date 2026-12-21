@@ -22,10 +22,10 @@ brx-desk-reds, row-triage, desk-three, desk-four, desk-emu and desk-swap are in 
 F691 are desk rows not yet given to a lane.
 **Blocked:** Tony's storyboard signoff.
 ## Lane: brx-site-review, accuracy of the public site
-**State (2026-12-20):** every page the site builds was checked against main and the bench evidence; the fixes are on
-branch `brx-site-review` (log 2026-12-20). Weapon names on `docs/platform/index.md` and `arsenal.md` are unchanged
-until brx-weapons-gate lands its enabled list. **Next:** after the weapons gate lands, re-check the landing weapon
-names against `weapons.json`; F720 and F721 are desk rows for any lane.
+**State (2026-12-20):** every page the site builds was checked against main and the bench evidence, and the fixes
+landed (log 2026-12-20). The weapon lines follow the F712 enabled list (13 in the game, five classes). F720 is
+closed. **Next:** F721 (MC alerts name a missing control) is a UI row for any lane; re-check the weapon lines when
+`weapons.json` hides or shows a weapon.
 ## Lane: brx2, tooling, the test system, CI and the docs structure
 **State (2026-11-02):** the balance review (`mcp/tools/balance_review.py`, skill `balance-review`) judges a change
 on the scenario list in its `SCENARIO_VERSION`; Tony's decisions are in `docs/balance-decisions.md`. The 2026-11-01
@@ -78,7 +78,7 @@ Untested weapons disabled (13 on, 13 off; the Breacher newly off), compile refus
 The 2026-11-29 bench recorded, every bench row read and simulated, the sheet THIS WEEK in bench-plan: log 12-20; F709, F710, F711 open
 
 ## Lane: brx-onboarding
-Newcomer path (npm only, quieter start, Getting started): log 12-20; F723 open; Mac double-click untested
+Newcomer path (npm only, quieter start, Getting started): log 12-20; F723 closed 12-21; Mac double-click untested
 
 ## Start here
 

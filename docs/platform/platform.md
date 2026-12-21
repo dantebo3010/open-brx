@@ -20,7 +20,7 @@ The BRX is a laser tag gun by [Battle Company](https://battlecompany.com/). On i
 Mission Control scans the armory and shows each tagger's headset, battery and link. A tagger that cannot join a game says so here, in the room, not on the field.
 
 - **Headset.** A tagger with its headset off silently refuses to enter a game. The board catches it first.
-- **Battery.** Every pack's charge, read off the tagger, with the low ones in amber and red.
+- **Battery.** A battery reading off every tagger, with the low ones in amber.
 - **Link.** Which phone holds which tagger, and how long since it last spoke.
 
 ## Write the game
