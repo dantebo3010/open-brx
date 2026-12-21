@@ -66,8 +66,8 @@ Every player carries three slots.
 
 | Slot | Holds | Notes |
 |---|---|---|
-| Primary | Any of the eleven weapons that can kill. Not a support weapon, not a pickup. | Required. Never empty. |
-| Secondary | Any of the twelve, including the two pistols and the support weapon | Optional. |
+| Primary | Any of the eleven. Not a pickup. | Required. Never empty. |
+| Secondary | Any of the eleven, including the two pistols | Optional. |
 | Perk | One perk | Optional, and it rides beside the secondary. An assault rifle, a pistol and a perk is a legal kit. |
 
 Four perks are offered today. Body Armor gives 20 extra armour and
@@ -114,10 +114,10 @@ weapon is data, not firmware, and a game can hand out numbers Battle Company nev
 
 The catalogue holds 26 entries. Most are weapons captured from the Callsign app, melee among them.
 We added three pistols (Glock-18, USP-S, Desert Eagle) and some weapons of our own that the stock app
-has no equivalent for. Fourteen are in the game. Twelve rows are hidden, because the full list is
-mostly duplicates and a player should not have to tell four grenade launchers apart. Of the fourteen, two are
+has no equivalent for. Thirteen are in the game. Thirteen rows are hidden, because the full list is
+mostly duplicates and a player should not have to tell four grenade launchers apart. Of the thirteen, two are
 never in a starting kit: the Rocket Launcher and the Rail Gun are pickups. A player takes one from a
-powerup station during the match. Pickups have worked on the bench; they have not yet run at a field. So a player building a loadout chooses from twelve, counting the two
+powerup station during the match. Pickups have worked on the bench; they have not yet run at a field. So a player building a loadout chooses from eleven, counting the two
 pistols on their own tab. Melee is always loaded and never shown.
 
 Every weapon starts from the real frame Battle Company sent. Only the balance numbers are
