@@ -77,6 +77,8 @@ only warns it. `mcp/tests/test_docs_hygiene.py` enforces the Updated stamp, id, 
 - **[gun-stage.md](gun-stage.md)** — the click-to-try page + walkthrough for one real gun.
 - **[chaos-testing.md](chaos-testing.md)**: the seeded chaos fuzzer over the real MC stack, the invariants, and how
   to add a scenario or turn a bug into one.
+- **[release/store-listing.md](release/store-listing.md)**: the Google Play and App Store listing draft, the Data
+  safety answers and the open naming decision. The build steps are `../app/RELEASING.md`.
 - **[capture-runbook.md](capture-runbook.md)** — how to take a capture (iOS PacketLogger, Android HCI
   snoop, the ESP32 IR rig, the decoders and their gotchas) and the capture jobs still open.
 

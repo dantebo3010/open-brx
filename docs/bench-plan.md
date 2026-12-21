@@ -1,13 +1,154 @@
 # Bench plan: every open bench step, and the desk work that gates it
 
-Updated: 2026-12-06. **Open this file first at the bench.** How a live bench run works with Tony (who drives
+Updated: 2026-12-20. **Open this file first at the bench.** How a live bench run works with Tony (who drives
 the tools, the "1" reply, the recorder at the end): the [`bench-session` skill](../.claude/skills/bench-session/SKILL.md).
 
-The next sitting is NEXT GAME PREP ([below](#next-game-prep-one-sitting-in-this-order-2026-11-02)), from its *Start here* list, before the next game; it includes the rest of the swap and reload sheet. The Sunday AM sheet ([below](#sunday-am-the-bench-before-the-game-on-2026-11-01)) put gameplay first
-for the game on 2026-11-01. NEXT ([below](#next-the-bench-after-0430-2026-10-26)) is every MVP bench row, in rig order.
+The next sitting is THIS WEEK ([below](#this-week-the-sitting-of-2026-12-21-in-this-order)): every open MVP bench row, in rig order,
+each with the simulator result the bench confirms. NEXT GAME PREP, the Sunday AM sheet and NEXT below are the older
+orders; THIS WEEK wins where they differ, and the procedures stay in them.
 
 This file holds the ORDER only. Each step points to the sheet section or the FOLLOWUPS row that holds the procedure.
 Do not copy a procedure into this file. When a sitting ends, strike its steps here (the skill's close, step 4).
+
+## THIS WEEK: the sitting of 2026-12-21, in this order
+
+Written 2026-12-20 by brx-bench-prep against main `9b8ceec7a`. Tony's rule (2026-12-20): a simulator runs on every step
+first, and the bench only confirms. So each step names what the sim predicts; a step with no sim says why. The sims:
+the frozen firmware emulator (private), the stage and the app tests, chaos, the Stick host sim and tests, and the
+balance sim. Their verdict tables and the 2026-11-29 bench record: [log 2026-12-20](experiment-log/2026-12.md).
+"step N" is a step of NEXT ([below](#next-the-bench-after-0430-2026-10-26)); a P or SR is a row of the tables below.
+Each block runs 🔴 and 🟠 first. About 21 h 50 min in all, so several sittings: blocks 0 and 1 (about 2 h 25 min) come first.
+
+**Not on this sheet until a desk fix lands:** F681 and F678 (step 108) and F463 wait for F709 (a stun hit mutes the
+gun's `$PLAY` for 6 to 7 s). F684 (step 110) waits for its desk remainder. F322, F659, F710 and F711 are desk work.
+The Breacher (F712, brx-weapons-gate) is step BR in block 3.
+
+**0. Before Tony sits down (agents, about 60 min of his time for the Sticks).** P3: install the local bench APK
+0.4.51 (main `9b8ceec7a` plus a version bump, not published) on every phone. P1: reflash every Stick from main (the
+firmware compiles: 1830319 bytes). Start MC from the main checkout with `--bench-volume 65`. The table list and the
+first commands are outside the repo (the bench folder's checklist).
+
+**1. One gun, its phone, MC and the rig emitter (about 85 min).**
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| SR24 | 🔴 F650, F277 | 10 | Emulator: the 2026-11-29 desync comes back when the bind lands early; with the bind held until the refill, the AR refills (32, 376) and fires slot 1. `swap-mid-reload.test.mjs` 6 of 6. Confirm: no `gun fired slot` line in AR and Energy Rifle runs; does a warm Energy Rifle refill or vent? |
+| P25 | 🔴 F694 | 5 | Stage: a locked gun with the link down and the headset `joining` shows KEEP POWER ON and RE-ARMING (`gun-lock.test.mjs`, `headset-join.test.mjs`). Confirm by eye on a real power-cycle: never "YOUR GUN HAS STOPPED". |
+| SR13 | 🟠 F650, F663 | 3 | Emulator: `$TMP` reads accuracy 100 at once; stage F663 tests pass. Confirm: three holds, the release-to-crisp time over BLE (about 160 ms). |
+| 42 | 🟠 F459 | 10 | Stage: the stun deadline survives a relink, one re-arm at the window end. No sim of the gun's restore. Confirm: no shot during the stun, then shots with the live counts. |
+| 32 | 🟠 F563 | 15 | Stage: the reconnect rests after 30 tries outside a match. No sim of battery. Confirm: the battery delta with the gun off. |
+| 30 | 🟠 F340 | 5 | Stage: the picker is blocked with Location off on API 30. Confirm on the Android 11 phone. |
+| 31, 99, 100 | 🟠 F293 | 30 | No sim: the loop is radio, cause unknown. Confirm: no link loop in any run. |
+| 50 | 🟡 F296 | 5 | No sim (eyes). |
+
+**2. One gun on the laptop MCP, no phone (about 230 min).**
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| 7 | 🔴 B26 | 10 | No sim: the emulator has no headset. Local play with no headset. |
+| P13 | 🟠 F661 | 85 | Balance: three blasts kill Standard (1074 ms), four kill Shields; the gun locks on blast 8 (heat 91 after 7, 104 after 8). The range numbers rest on the unmeasured range table (F606). ES0 to ES5. |
+| 12, 15 | 🟠 F272 | 30 | No sim: lock-ups need real BLE. The screamers sheet. |
+| 13 | 🟠 F269 | 40 | Emulator: the A7 gun half passed on 2026-11-24. A8 and A8b stay. |
+| 14, 15 | 🟡 F274, F270 | 40 | No sim: soaks. |
+| F668 | 🟠 F668 (f) | 10 | The emulator does not model rule (f) (it needs a phone). Rule (h) passed on it. |
+| F637 | 🟡 F637 | 10 | Emulator: no `$START` gives a zeroed `$LCD` without a headset. Confirm: a real power-on with the headset off, then on. |
+| 8 | 🟡 S10 | 5 | No sim (eyes, 60 s hold). |
+| 10 | 🟡 F282 | 10 | Optional. No sim (flash and sound). |
+
+**3. Two guns on the laptop MCP and the rig receiver (about 150 min).**
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| 33 | 🟡 F618, 🟢 F686 | 35 | Balance: against 45 HP, the AMR needs 5 hits (about 1.6 s), the Burst Rifle 7 (2.6 s), the USP 9 (2.2 s). Count hits per word (F686). |
+| 102 to 106 | 🟠 F575 | 60 | No sim: the emulator does not match the gun on heat. Data for Tony's F575 call. |
+| 35 | 🟠 S57 | 25 | No sim (IR gun to gun). |
+| 34 | 🟡 F515 | 10 | Compare a CLI-armed gun with MC's frames. |
+| 107 | 🟡 F641 | 10 | No sim: the emulator has no headset. |
+| BR | 🟡 F712, F701 | 10 | Emulator: the Breacher fires on 5 of 5 pulls. No sim of fn 20 with friendly fire on. Confirm: the Breacher fires, and one hit in FFA (friendly fire on) on a gun with armour below its cap; record whether armour goes up or down. |
+
+**4. Two guns, both phones, MC and a phone station (about 65 min).**
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| 38 | 🔴 F438 | 10 | Stage: an own-id `$HIR` gives the damage back with `$LIFE`, no death. Confirm with a real bounce. |
+| 44 | 🟠 F436 | 10 | Stage: the phone re-sends the equip. The gun's ignore-first-change is firmware: trials 2 and 3. |
+| 43 | 🟠 F460 | 5 | Stage: an echo never moves the trigger, ALT or swap. Confirm a real revive magazine echo. |
+| 40 | 🟡 F298 | 15 | Balance: pool 150; the shield starts to refill 6.5 s after the last hit and is full about 9.5 s after it. |
+| 41 | 🟡 F461 | 10 | No sim: count lost fill `$HP` on the gun. |
+| 51 | 🟢 F592 (1) | 10 | No sim (load over two guns). |
+| 36, 46 | 🟡 F395, F21, F442, F396 | 6 | Eyes only. |
+
+**5. Hills and stations in a 12 m hall (about 110 min).**
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| 56, 65 | 🔴 F440 | 25 | Chaos: a binary circle, 2 s median, 4 s grace. The 8 dB phone asymmetry is radio. Tony picks the advert power after. |
+| P9 | 🟠 F648 | 20 | Chaos: a hill that missed arming takes the newest game byte and warns. Confirm: Bluetooth off and on mid-match. |
+| 56, 57 | 🟠 F383 | 20 | The default -78 reaches Stick and phone hills. RSSI is radio. |
+| 54 | 🟠 F525 | 10 | Chaos and stage: the latch goes within 2 s of the last advert. |
+| 55 | 🟠 F526 | 10 | Stage: the player claims the free station. Two real stations. |
+| 59 | 🟠 F345 | 10 | The threshold is -57 per platform. Walk in at about 3 m. |
+| 60 | 🟠 F443, F365 | 8 | Lock logic in tests; the holds on glass. |
+| F444 | 🟠 F444 | 5 | Chaos: the badge fires at capture start. Eyes on the enemy-captured card. |
+| 62 | 🔴 F464 | 0 | Skip unless a labelled dense-advert APK exists (chaos: about 29 of 200 stray captures). |
+
+**6. The Sticks, after P1 (about 255 min).** The host tests (22 files) and `stick_sim.py` (69 scenarios, 0 flagged)
+pass on main; each step keeps only its radio, Wi-Fi, flash or eyes part.
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| P23 | 🟠 F692 | 12 | Host: migration keeps the old network, the pick takes the strongest saved one. Confirm: the router off, the Stick falls to the other network in about 30 s. |
+| P24 | 🟡 F693 | 10 | No sim of the real LiPo curve. |
+| 64 | 🔴 F434 | 35 | STATUS reads -45 by default. Confirm the 4 dB margin each way at 30 cm and 3 m, both phones. |
+| SR22 | 🔴 F650 | 5 | A Stick Rockets powerup: a double ALT after a heavy. |
+| P2 (2, 5) | 🟠 F642 | 10 | Host: the dial order and last good. Confirm real mDNS (not with MC under WSL) and a reboot rejoin. |
+| P6, P18 | 🟠 F658 | 21 | Host: the hill follows live-bit players of the newest game. Confirm on real BLE with two phones. |
+| P7 | 🟠 F666 | 15 | Chaos: points equal the owner timelines through drops; host: `own_ms` rises. Three real hills. |
+| 67 | 🟠 F417 | 20 | One award per spawn. A true two-phone race. |
+| 66 | 🟠 F399 | 12 | The Stick leg adds about 0.1 s. Nine real claims within about 1 s. |
+| 76 | 🟠 F453 | 10 | Claim kept until acked, resent every 2 s. Pull Wi-Fi mid-claim. |
+| P20, H7 | 🟡 F671, F673 | 11 | Host: UNASSIGNED on the clear; the amber blink. Carry-out part and eyes. |
+| 71 | 🟠 F391, 🟡 F504 | 5 | Host: a restart keeps the lock. One power cycle on real flash. |
+| 74, 75 | 🟠 F374, 🟡 F386 | 19 | Host: the arm starts UNKNOWN; freeze at MATCH OVER. Carry-out A/B/A and a powerup match. |
+| 70, 73 | 🟠 F388, F389 | 12 | Host: the lock refuses RANGE; the drop gate. One real hold each, the socket leaves :8766. |
+| 58 (c) | 🟠 F452 | 2 | About 0.4 ms a 64-player flood against a 250 ms tick (arithmetic). One serial timing print. |
+| P21 | 🟢 F675 | 3 | Host: four distinct idle floors under 300 mA. Eyes. |
+| 78 to 81 | 🟡 F519, F521, F508, F392 | 21 | Host covers the logic; real buttons, IR beacon every 5 s, a glance, the F392 repro. |
+| 77, 83 | 🟡 F353, H8 | 30 | No sim: advert jitter and drain. |
+| P15 | A88 | 70 | Optional, before a Domination game: HT1 to HT5. |
+
+**7. The field network, on the travel router (about 40 min).**
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| P26 | 🟠 F696 | 10 | Chaos and tests: the sweep finds MC on 192.168.8.x. Confirm the real phone's own address and the sweep. |
+| 86 | 🟠 F311 | 20 | No sim of Android's Wi-Fi stack. |
+| 87 | 🟡 F309 | 10 | MC counts a phone covered only on tunnel and cellular. Confirm the plugin's real `connectionType`. |
+
+**8. Outdoors, 25 m or more in shade (about 275 min).** The balance sim reads no t2, t13 or distance: it predicts
+the damage once a word lands, not the reach.
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| P27 | 🟠 F699 | 25 | Chaos: MC converges after late flushes. No sim of Android's BSSID block. |
+| 88 | 🔴 F232 | 30 | No sim: every pull has the same odds in the sim. |
+| 89, 90 | 🟠 F580, 🟡 F308 (3) | 40 | Balance: a Shotgun pull is 39 with both words, 19 with the gun word only (3 pulls against 7). Record where each word drops. |
+| 93 | 🟠 F231 | 45 | Balance: the Shotgun rules hold while the headset word lands at close range. Tony's t2 call after. |
+| 91 | 🟡 F606 | 15 | Any change of hits with t2 or distance is new: the sim's range table is invented. |
+| P11 | 🟠 F649 | 35 | At night. Balance: 2 swings kill Standard, 3 kill Shields. |
+| P12 | 🟠 F662 | 85 | HE1 to HE5, data for Tony's recoil call. |
+
+**9. The MacBook (about 45 min).**
+
+| step | row | min | the sim says; the bench confirms |
+|---|---|---|---|
+| P5 | 🔴 F643 | 10 | No sim (the Mac firewall). Only when MC runs on the Mac. |
+| 95 | 🟠 B21 | 30 | **Before the release:** the iPhone X build (`.claude/skills/iphone-build`). |
+| P17 | 🟠 F660 | 5 | Every branch prints one `keep-awake:` line (`test_mc_keepawake.py`). The Mac, and one Windows-native start. |
+
+**Before the release, outside this sheet:** the Android store build (an App Bundle) and the Mac builds are lane
+brx-release-prep's. **No bench minutes:** P16 (F644, F657) through a whole game; the watches of F264 (step 39),
+F157 (step 94), F226 and F640 (1).
 
 ## NEXT GAME PREP: one sitting, in this order (2026-11-02)
 

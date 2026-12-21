@@ -1,11 +1,11 @@
 # Download
-Last verified: 2026-11-22
+Last verified: 2026-12-20
 
 The BRX Companion is the phone app that rides each tagger. Mission Control and brx-mcp are one Python package for the laptop.
 
 ## Android
 
-Get the current build below.
+The app needs Android 7.0 or later with Android System WebView 111 or later. Get the current build below.
 
 ```data
 download
@@ -13,7 +13,7 @@ download
 
 1. When Android warns about installing from outside the Play Store, allow it from the browser or Files app that downloaded the APK.
 2. Open the downloaded file to install it.
-3. Grant the permission the app asks for. On Android 12 and later it is Nearby devices (Bluetooth). On Android 11 and older it is Location, and Location must also be turned on: those versions cannot scan for Bluetooth devices without it.
+3. Grant the permissions the app asks for. On Android 12 and later it asks for Nearby devices (Bluetooth). On Android 11 and older it asks for Location, and Location must also be turned on: those versions cannot scan for Bluetooth devices without it. It also asks for the camera, to scan the join QR code.
 
 The build is release-signed by Open BRX but does not come from the Play Store, so Android shows its usual warning for an app from outside the store.
 

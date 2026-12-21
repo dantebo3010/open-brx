@@ -458,6 +458,21 @@ def test_the_mac_firewall_check_warns_only_when_phones_could_be_blocked():
     assert _firewall({"globalState": "", "stealth": "", "apps": ""}, py) == "[]"   # unreadable output never warns
 
 
+def test_the_mac_double_click_launcher_runs_start_sh_and_is_executable_in_git():
+    # Finder runs a .command file only when its execute bit is set; git keeps that bit, and a lost one
+    # turns the double-click into an "access privileges" error on the host's Mac.
+    cmd = REPO / "Start Open BRX.command"
+    src = cmd.read_text()
+    assert src.startswith("#!/bin/sh\n")
+    assert 'cd "$(dirname "$0")"' in src, "Finder starts the file in the home folder, not the repo"
+    assert 'exec sh ./start.sh "$@"' in src
+    git = shutil.which("git")
+    needs(git, "git")
+    mode = subprocess.run([git, "ls-files", "-s", cmd.name], cwd=REPO, capture_output=True, text=True).stdout
+    needs(mode, "the launcher committed to git")
+    assert mode.startswith("100755 "), f"not executable in git: {mode!r}"
+
+
 def _no_ensurepip_run(*flags: str) -> tuple[str, str | None]:
     """Run start.mjs where a fake python3 refuses a plain `-m venv` (Debian or Ubuntu without python3-venv) and a
     local server stands in for bootstrap.pypa.io. The fake venv python records each get-pip.py run and fails pip, so

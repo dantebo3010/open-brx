@@ -25,9 +25,11 @@ public class BrxDebugPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise)
     ]
 
-    // Matches Android's DEFAULT_ON (BrxDebugPlugin.java): on while MVP features are still being built.
-    // Flip both for a public release.
-    static let defaultOn = true
+    // The default (no stored choice yet) is `plugins.BrxDebug.defaultOn` in capacitor.config.json, the one
+    // switch for Android and iOS (BrxDebugPlugin.java reads the same key). A public release sets it to false
+    // (app/RELEASING.md). The fallback is used only when the key is missing.
+    static let fallbackDefaultOn = true
+    private var defaultOn: Bool { getConfig().getBoolean("defaultOn", BrxDebugPlugin.fallbackDefaultOn) }
     private let key = "brx_debug_webview_debugging"
 
     private var supported: Bool {
@@ -37,7 +39,7 @@ public class BrxDebugPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func stored() -> Bool {
         let d = UserDefaults.standard
-        if d.object(forKey: key) == nil { return BrxDebugPlugin.defaultOn }
+        if d.object(forKey: key) == nil { return defaultOn }
         return d.bool(forKey: key)
     }
 
@@ -53,7 +55,7 @@ public class BrxDebugPlugin: CAPPlugin, CAPBridgedPlugin {
         return [
             "enabled": sup && stored(),
             "forced": false,
-            "defaultOn": BrxDebugPlugin.defaultOn,
+            "defaultOn": defaultOn,
             "supported": sup
         ]
     }

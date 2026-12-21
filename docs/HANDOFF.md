@@ -5,7 +5,7 @@ what is done is [`archive/followups-closed.md`](archive/followups-closed.md). Th
 What 1.0.0 ships is [`release-1.0.md`](release-1.0.md); the roadmap after it is [`post-launch.md`](post-launch.md).
 Update only the lane you worked.
 ## State of main (2026-12-06)
-**App 0.4.49 is the last published build** (`app-v0.4.49`, 2026-12-06). Publishing waits for Tony's own go. The next
+**App 0.4.50 is the last published build** (`app-v0.4.50`, 2026-12-07). Publishing waits for Tony's own go. The next
 bench is the Sunday AM sheet at the top of [`bench-plan.md`](bench-plan.md) (2026-11-01), then NEXT, "the bench after 0.4.30": every MVP BENCH row in rig order;
 each step cites the sheet that holds its procedure. Reflash every Stick from main before a Stick step. The iPhone X
 build (B21 iOS half) is Tony's MacBook step, `.claude/skills/iphone-build`. The 2026-10-17 field report
@@ -71,6 +71,9 @@ Chaos at 10 to 20 players on real kits, field 12-06 faults: log 12-08; F701, F70
 F703 (late join after a restart) and F702 (clock step at the gate) fixed: log 12-08; F704 open
 ## Lane: brx-desk-follow
 F705, F704 and p26 (land status offline) fixed: log 12-11; F706, F707, F708 open
+
+## Lane: brx-bench-prep
+The 2026-11-29 bench recorded, every bench row read and simulated, the sheet THIS WEEK in bench-plan: log 12-20; F709, F710, F711 open
 
 ## Lane: brx-onboarding
 Newcomer path (npm only, quieter start, Getting started): log 12-20; F723 open; Mac double-click untested

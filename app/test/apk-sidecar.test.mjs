@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { apkName, releaseAssetUrl, setUrl, writeSidecar } from '../scripts/apk-sidecar.mjs';
+import { aabName, apkName, releaseAssetUrl, setUrl, writeBundle, writeSidecar } from '../scripts/apk-sidecar.mjs';
 
 const GRADLE = 'ext {\n    minSdkVersion = 24\n    compileSdkVersion = 36\n    targetSdkVersion = 36\n}\n';
 
@@ -94,4 +94,33 @@ test('the CLI runs from a path with a space in it and prints only the file name'
   assert.equal(r.stdout, 'brx-companion-0.4.6-android-release.apk\n');
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'build.json'), 'utf8')).url,
     'https://github.com/o/r/releases/download/app-v0.4.6/brx-companion-0.4.6-android-release.apk');
+});
+
+test('the Play App Bundle gets its own record and never touches the download sidecar', ctx => {
+  const { dir, gradle } = sandbox(ctx);
+  const aab = path.join(dir, 'app-release.aab');
+  fs.writeFileSync(aab, 'signed aab bytes');
+  const out = path.join(dir, 'play');
+  const { file, record } = writeBundle({ aab, out, version: '0.4.50', versionCode: 450, git: 'abc1234', dirty: false, gradle,
+    now: () => new Date('2026-12-20T10:00:00Z') });
+  assert.equal(file, aabName('0.4.50'));
+  assert.equal(file, 'brx-companion-0.4.50-android-release.aab');
+  const bytes = fs.readFileSync(aab);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, 'play.json'), 'utf8')), record);
+  assert.deepEqual(record, {
+    file, version: '0.4.50', versionCode: 450, minSdk: 24, targetSdk: 36, built: '2026-12-20T10:00:00.000Z',
+    bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), git: 'abc1234', dirty: false,
+  });
+  assert.equal(fs.existsSync(path.join(out, 'build.json')), false, 'the site sidecar is the APK\'s alone');
+  assert.throws(() => writeBundle({ aab, out, version: '1', versionCode: NaN, git: 'a', dirty: false, gradle }), /bad versionCode/);
+});
+
+test('the AAB build is one flag on the release script, with the same key and its own folder', () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.scripts['android:bundle'], './scripts/android-release.sh --aab');
+  const release = fs.readFileSync(new URL('../scripts/android-release.sh', import.meta.url), 'utf8');
+  assert.match(release, /gradlew bundleRelease/);
+  assert.match(release, /scripts\/apk-sidecar\.mjs bundle /);
+  assert.match(release, /AAB_OUT_DIR:-\$REPO\/app\/build\/play/, 'the AAB never lands in webapp/download');
+  assert.match(release, /--version-code "\$\(python3 scripts\/app_version\.py build\)"/, 'one versionCode formula');
 });

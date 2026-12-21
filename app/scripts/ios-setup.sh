@@ -131,13 +131,10 @@ set_str NSBluetoothPeripheralUsageDescription "$BT_MSG"   # iOS 12 and earlier
 # --- Camera usage string ------------------------------------------------------
 # Same trap as Bluetooth above, and it bit for real (Tony, iPhone, field 2026-09-11):
 # iOS TERMINATES the app the instant it touches the camera without this key. No prompt,
-# no error, no log line -- the HUD just dies. Two callers need it:
-#   (a) the CAM look-through button (@capacitor-community/camera-preview, src/app.js:295)
-#   (b) the in-app MC join QR scanner (webview getUserMedia, src/app.js:429)
-# android-setup.sh had carried android.permission.CAMERA for both since it was written;
-# only the iOS side was ever missing. Audio is NOT needed -- cam.start() passes
-# disableAudio:true -- so no NSMicrophoneUsageDescription here on purpose.
-CAM_MSG="Open BRX uses the camera for the see-through HUD and to scan the Mission Control join code."
+# no error, no log line -- the HUD just dies. Two callers need it, both QR scanners through
+# webview getUserMedia: the MC join scan (src/app.js) and the station scan (src/utility.js).
+# Both ask for video only, so no NSMicrophoneUsageDescription here on purpose.
+CAM_MSG="Open BRX uses the camera to scan the Mission Control join code."
 set_str NSCameraUsageDescription "$CAM_MSG"
 
 # --- Field LAN gates (docs/spec/contracts.md §5, the node<->MC wire) ---------
@@ -172,6 +169,13 @@ $PB -c "Add :UIBackgroundModes:0 string bluetooth-central" "$PLIST"
 # this MUST be revisited — it is a legal declaration, not a build flag.
 set_bool ITSAppUsesNonExemptEncryption false
 
+# --- Store settings: version, build number, privacy manifest -------------------
+# MARKETING_VERSION and CURRENT_PROJECT_VERSION from package.json (the build number is Android's versionCode,
+# app_version.py), and scripts/ios/PrivacyInfo.xcprivacy in the App target. The Info.plist template reads
+# both versions as $(MARKETING_VERSION) / $(CURRENT_PROJECT_VERSION), so the project is the place to set them.
+echo "==> store settings (ios-project.py)"
+python3 scripts/ios-project.py ios
+
 # --- Landscape, rail-mounted -------------------------------------------------
 $PB -c "Delete :UISupportedInterfaceOrientations" "$PLIST" 2>/dev/null || true
 $PB -c "Add :UISupportedInterfaceOrientations array" "$PLIST"
@@ -184,6 +188,8 @@ for k in NSBluetoothAlwaysUsageDescription NSCameraUsageDescription NSLocalNetwo
          ITSAppUsesNonExemptEncryption; do
   printf '   %s = ' "$k"; $PB -c "Print :$k" "$PLIST"
 done
+printf '   MARKETING_VERSION / CURRENT_PROJECT_VERSION = '; grep -m1 -o 'MARKETING_VERSION = [^;]*' "$PBXPROJ" | sed 's/.*= //' | tr '\n' ' '
+grep -m1 -o 'CURRENT_PROJECT_VERSION = [^;]*' "$PBXPROJ" | sed 's/.*= //'
 printf '   IPHONEOS_DEPLOYMENT_TARGET = '; grep -m1 -o 'IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*' "$PBXPROJ" | sed 's/.*= //'
 printf '   Package.swift platforms = '; grep -o 'platforms: \[[^]]*\]' "$SPM_PACKAGE"
 echo "==> done. Open with: npx cap open ios   (needs full Xcode)"

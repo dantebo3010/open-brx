@@ -81,11 +81,17 @@ test('B21: a debuggable APK reports forced ON and the switch writes nothing', as
   assert.deepEqual(plugin.sets, []);
 });
 
-test('B21: the native default is ON and the plugin is a declared dependency for both platforms', () => {
+test('B21: one config key sets the native default on both platforms', () => {
+  const config = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
+  assert.equal(typeof config.plugins?.BrxDebug?.defaultOn, 'boolean', 'true for tester cuts, false for a public release (RELEASING.md)');
+  assert.equal('webContentsDebuggingEnabled' in (config.android || {}), false,
+    'a second switch in capacitor.config.json would override the plugin default: the plugin owns it');
   const java = readFileSync(new URL('../plugins/brx-debug/android/src/main/java/com/openbrx/debug/BrxDebugPlugin.java', import.meta.url), 'utf8');
-  assert.match(java, /static final boolean DEFAULT_ON = true;/);
+  assert.match(java, /getConfig\(\)\.getBoolean\("defaultOn", FALLBACK_DEFAULT_ON\)/);
+  assert.match(java, /prefs\(\)\.getBoolean\(KEY, defaultOn\(\)\)/);
   const swift = readFileSync(new URL('../plugins/brx-debug/ios/Sources/BrxDebugPlugin/BrxDebugPlugin.swift', import.meta.url), 'utf8');
-  assert.match(swift, /defaultOn = true/);
+  assert.match(swift, /getConfig\(\)\.getBoolean\("defaultOn", BrxDebugPlugin\.fallbackDefaultOn\)/);
+  assert.match(swift, /object\(forKey: key\) == nil \{ return defaultOn \}/);
   assert.match(swift, /iOS 16\.4/);
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(pkg.dependencies['brx-debug'], 'file:plugins/brx-debug', 'cap sync installs only a declared plugin');
