@@ -36329,7 +36329,9 @@
     "validate": {
       "ok": true,
       "errors": [],
-      "warnings": []
+      "warnings": [
+        "SMG IS DISABLED (NOT YET TESTED ON A GUN): THE PUSH WILL REFUSE IT"
+      ]
     },
     "compile": {
       "exception": {
