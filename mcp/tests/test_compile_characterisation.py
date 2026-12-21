@@ -64,7 +64,7 @@ def _cases():
     cfg = _config(); cfg["presentation"] = {"preset": "silenced"}
     yield "presentation_silenced", cfg, [PLAYER], {}
     cfg = _config(); cfg["station_source"] = "phone"
-    cfg["powerups"] = [{"weapon_id": "smg", "slot": 3}]
+    cfg["powerups"] = [{"weapon_id": "rail_gun", "slot": 3}]
     yield "powerups_smoke", cfg, [PLAYER], {}
     p = dict(PLAYER); p["loadout"] = {"weapons": [{"weapon_id": "death_ray"}]}
     yield "unknown_weapon", _config(), [p], {}

@@ -940,8 +940,15 @@ it('12k · the arsenal landing shows every pickable weapon once, with art and th
   // a weapon that cannot kill (lethal: false) never shows a bare 0 in the hits-to-kill slot: a
   // visible dash (its own desc already says "It cannot kill") plus a visually-hidden word for
   // assistive tech, which does not read the desc paragraph as part of the stat block.
+  // F712 (2026-12-20): the Breacher, the last visible non-lethal weapon, is hidden until a gun test. When no visible
+  // weapon is non-lethal, the loop below checks nothing, so the hidden non-lethal rows must at least not render.
   const nonLethal = weapons.filter(w => w.lethal === false);
-  expect(nonLethal.length, 'no non-lethal weapon to check the stat slot against').toBeGreaterThan(0);
+  const hiddenNonLethal = JSON.parse(fs.readFileSync(path.join(DOCS, '../mcp/brx_mcp/mc/weapons.json'), 'utf8'))
+    .weapons.filter(w => w.hidden && w.lethal === false);
+  expect(nonLethal.length + hiddenNonLethal.length, 'no non-lethal weapon in weapons.json at all').toBeGreaterThan(0);
+  for (const w of hiddenNonLethal) {
+    await expect(page.locator('.card.weapon .name', { hasText: new RegExp(`^${w.name}$`) }), `${w.name} is hidden`).toHaveCount(0);
+  }
   for (const w of nonLethal) {
     const card = page.locator('.card.weapon', { has: page.locator('.name', { hasText: new RegExp(`^${w.name}$`) }) });
     const stat = card.locator('dd').first();
