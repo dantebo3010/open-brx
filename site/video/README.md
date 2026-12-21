@@ -157,8 +157,9 @@ The landing page plays the landscape cut. The square cut is for social posts and
 1. Render: `node site/video/build.mjs`.
 2. Look at every scene. Make a contact sheet with ffmpeg, or keep the frames with `--keep-frames`.
 3. Copy `highlight-16x9.mp4`, `highlight-16x9.webm`, `highlight-16x9-poster.jpg` and `highlight-16x9.json` from `site/video/out/` to `site/media/`.
-   The JSON file holds the captions and the MP4 hash of that render. The page gives the captions to screen readers.
-   The site build fails when the JSON and the MP4 come from different renders.
+   The JSON file holds the captions and the hash of each file of that render. The page gives the captions to screen readers.
+   The site build fails when any of the four files comes from another render (`site/lib/highlight.mjs`).
+   A build that fails after the landscape files moved leaves the old JSON in `out/`: render again, do not edit the hashes.
    Each new render adds about 2.7 MB to the git history. Publish a render only when the video changes.
 4. Build the site. The `highlight` data component in `site/lib/landing.mjs` embeds the video.
    The site build hashes the media files in `site/media/` as it hashes photos. It does not deploy the JSON file.

@@ -1,5 +1,9 @@
 {
-  "mp4": "01b55904bd8103b2e27e5676c569efca50348997be26939b1ba82b6ef8f9edee",
+  "files": {
+    "highlight-16x9.mp4": "01b55904bd8103b2e27e5676c569efca50348997be26939b1ba82b6ef8f9edee",
+    "highlight-16x9.webm": "ff5fb67693ba2c4aad00a7d395a5037614e1698e5eb42f3bcfc94b3752d98d72",
+    "highlight-16x9-poster.jpg": "3e670afbb3e4729298a96aa45cf4611a688941155631d22bb5b3c4cd65bfa15e"
+  },
   "captions": [
     "The BRX, unlocked.",
     "Check every tagger before play.",

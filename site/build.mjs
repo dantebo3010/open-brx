@@ -13,6 +13,7 @@ import { buildWeapons, buildSounds } from './lib/data.mjs';
 import { ledFacts, ledPalette, drainDirection } from './lib/led-facts.mjs';
 import { modes as readModes, roles as readRoles, release as readRelease, arsenal as readArsenal } from './lib/facts.mjs';
 import { renderLanding } from './lib/landing.mjs';
+import { highlight } from './lib/highlight.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
@@ -486,14 +487,8 @@ try {
   facts = { modes: readModes(REPO), roles: readRoles(REPO), release: readRelease(REPO), arsenal: readArsenal(REPO), sounds: sounds.filter(s => s.on_gun).length, manual };
 } catch (e) { problems.push(e.message); }
 // the highlight video's captions, for screen readers: they must come from the render of the committed video
-let videoCaptions;
-try {
-  const v = JSON.parse(fs.readFileSync(path.join(HERE, 'media/highlight-16x9.json'), 'utf8'));
-  if (v.mp4 !== createHash('sha256').update(fs.readFileSync(path.join(HERE, 'media/highlight-16x9.mp4'))).digest('hex')) {
-    problems.push('site/media/highlight-16x9.json is from another render than highlight-16x9.mp4: copy both from site/video/out (site/video/README.md)');
-  }
-  videoCaptions = v.captions;
-} catch (e) { problems.push(`site/media/highlight-16x9.json: ${e.message}`); }
+const { captions: videoCaptions, problems: videoProblems } = highlight(path.join(HERE, 'media'));
+problems.push(...videoProblems);
 if (problems.length) {
   // Nothing has been written yet, and that is the point: the build used to emit the assets, the
   // data files and every page and THEN exit 1, leaving a bad page and orphaned hashed assets in
