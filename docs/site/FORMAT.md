@@ -62,7 +62,7 @@ Four pages are landings, not doc pages: `docs/platform/index.md` (`/`), `docs/pl
 
 - `# Title` is the hero headline. The first paragraph is the hero lede. The first list whose items
   are all links is the hero buttons (the first item is the primary button). The first image is the
-  hero photo.
+  hero photo. The `highlight` component can take the place of the photo, as it does on `/`.
 - Each `## Short name` opens a section (the short name becomes the small eyebrow label and the nav
   anchor). The `### Big headline` directly under it is the section's display headline. The first
   paragraph after that is the section lede.

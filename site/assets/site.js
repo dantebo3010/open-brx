@@ -340,6 +340,30 @@
   }
 })();
 
+// ---- the hero video ----
+// Starts and loops by itself, muted. It holds while off screen. A pause by the reader sticks. Reduced motion
+// and data saver leave it on the poster, and so does a browser that refuses autoplay (iOS Low Power Mode).
+(() => {
+  'use strict';
+  const video = document.querySelector('.hero .video video');
+  const btn = document.querySelector('.hero .video-toggle');
+  if (!video || !btn) return;
+  let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+  let onScreen = !('IntersectionObserver' in window);
+  const sync = () => { if (wanted && onScreen) video.play().catch(() => {}); else video.pause(); };   // refused: the button still says Play
+  const label = () => {
+    btn.classList.toggle('playing', !video.paused);
+    btn.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+  };
+  video.controls = false;
+  btn.hidden = false;
+  video.addEventListener('play', label);
+  video.addEventListener('pause', label);
+  btn.addEventListener('click', () => { wanted = video.paused; onScreen = true; sync(); });
+  if (!onScreen) new IntersectionObserver(es => { onScreen = es.at(-1).isIntersecting; sync(); }, { threshold: 0.1 }).observe(video);
+  else sync();
+})();
+
 // ---- landing motion ----
 // Reveal on scroll, a one-shot count-up on the hero numbers, and a slow parallax on a backdrop
 // photo. All of it is decoration: the CSS shows everything when motion is reduced or JS is off,

@@ -563,7 +563,7 @@ it('12 · the root landing renders every section with a loaded image and one h1'
     expect(phone.y + phone.height, 'the phone should overlap the console\'s lower edge').toBeGreaterThan(main.y + main.height);
     expect(phone.y, 'the phone should sit over the console, not below it').toBeLessThan(main.y + main.height);
   } else {
-    await expect(page.locator('.hero .photo img')).toBeVisible();
+    await expect(page.locator('.hero .photo').locator('img, video')).toBeVisible();
   }
   expect((await page.locator('.wm').innerText()).replace(/\s+/g, ' ').trim()).toMatch(/^OPEN-BRX ?\/$/i);
   // the wordmark sits on one line: icon, name and the nav links share a vertical centre within 3px
@@ -838,18 +838,31 @@ it('12i · every marketing landing answers "what is this" for a newcomer and lin
   }
 });
 
-it('12v · the highlight video on the landing loads nothing until play, and every file it names is served', async ({ page, request }) => {
+it('12v · the hero video starts by itself, loops, and the button pauses it', async ({ page, request }) => {
   const errors = watchErrors(page);
-  const media = [];
-  page.on('request', r => { if (/\/media\/.*\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
-  await page.goto('/', { waitUntil: 'networkidle' });
-  await page.locator('figure.video').scrollIntoViewIfNeeded();
-  await page.waitForLoadState('networkidle');
-  expect(media, 'no video bytes before play').toEqual([]);
-  const video = page.locator('figure.video video');
+  await page.goto('/');
+  const video = page.locator('.hero figure.video video');
   await expect(video).toHaveCount(1);
-  // a silent video with burned-in captions: muted, inline on a phone, and nothing fetched before play
-  expect(await video.evaluate(v => [v.muted, v.playsInline, v.preload, v.autoplay])).toEqual([true, true, 'none', false]);
+  expect(await video.evaluate(v => [v.muted, v.playsInline, v.loop, v.controls])).toEqual([true, true, true, false]);
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime > 0), 'the video plays with no click').toBe(true);
+  const button = page.locator('.hero .video-toggle');
+  await expect(button).toHaveAttribute('aria-label', 'Pause video');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-label', 'Play video');
+  expect(await video.evaluate(v => v.paused)).toBe(true);
+  // a pause by the reader survives a scroll away and back
+  const visible = () => video.evaluate(v => { const r = v.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect.poll(visible).toBe(false);
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(visible).toBe(true);
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await video.evaluate(v => v.paused), 'a pause sticks').toBe(true);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-label', 'Pause video');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => video.evaluate(v => v.paused), 'it holds off screen').toBe(true);
   // screen readers get the same captions as text
   const text = await page.locator('#highlight-text').textContent();
   expect(text).toContain('The BRX, unlocked.');
@@ -862,6 +875,18 @@ it('12v · the highlight video on the landing loads nothing until play, and ever
     expect(r.headers()['content-type'], u).toMatch(/^(video\/mp4|video\/webm|image\/jpeg)/);
   }
   expect(errors).toEqual([]);
+});
+
+it('12w · with reduced motion the hero video loads nothing until play', async ({ page }) => {
+  const media = [];
+  page.on('request', r => { if (/\/media\/.*\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('.hero .video').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  expect(media, 'no video bytes before play').toEqual([]);
+  await page.locator('.hero .video-toggle').click();
+  await expect.poll(() => page.locator('.hero video').evaluate(v => !v.paused && v.currentTime > 0)).toBe(true);
 });
 
 it('12j · the live HUD demo on the landing is the real app: pick a weapon, ready up', async ({ page }) => {

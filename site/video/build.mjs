@@ -244,10 +244,10 @@ async function encode(browser, baseURL, script, cut, tmp, runRel, captures) {
     }
     proc.stdin.end();
     await done;
-    // The poster is the HUD hit frame: the landing page already shows the hero photo just above the video.
+    // The poster is the first frame, so the hero does not jump when the video starts.
     const poster = path.join(tmp, `${stem}-poster.jpg`);
     for (const quality of [5, 8, 12]) {
-      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', path.join(cutDir, 'hud-hit.jpg'), '-frames:v', '1', '-q:v', String(quality), poster]);
+      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', path.join(cutDir, `${script[0].id}.jpg`), '-frames:v', '1', '-q:v', String(quality), poster]);
       if ((await fs.stat(poster)).size < 150_000) break;
     }
     const duration = script.reduce((n, s) => n + s.seconds, 0);
