@@ -239,15 +239,17 @@ def _siblings(kind: str, ids: list[str]) -> list[str]:
 @functools.lru_cache(maxsize=64)
 def _siblings_cached(kind: str, ids: tuple[str, ...]) -> tuple[str, ...]:
     """The visible weapons that share each id's FIRST type that still has one (a hidden SMG -> the other CLOSE
-    weapons; a hidden glock -> the sidearms, not every CLOSE weapon too). F712: every SUPPORT weapon is hidden,
-    so a hidden Breacher falls through to its next type, CLOSE. A primary never gains a support weapon: the
+    weapons; a hidden glock -> the sidearms, not every CLOSE weapon too). A SUPPORT weapon looks only at the
+    other support weapons (Tony 2026-12-21: a hidden Breacher stays off, it never turns into a lethal CLOSE
+    weapon), so with every support weapon hidden it has no sibling. A primary never gains a support weapon: the
     primary pool drops those, so the remap would read valid and still leave the push an empty pool."""
     if kind == "perks":
         return ()
     rows = {w["weapon_id"]: w for w in WeaponCatalog()._rows}
     sib: list[str] = []
     for i in ids:
-        for t in (rows.get(i, {}).get("types") or []):
+        types = rows.get(i, {}).get("types") or []
+        for t in (["support"] if "support" in types else types):
             if t not in _WEAPON_TYPE_IDS:
                 continue
             out = _expand_type_tokens([t], kind)
@@ -278,6 +280,13 @@ def _drop_retired(kind: PieceKind, rule: Any, allowed: frozenset[str]) -> Any:
     # the push name it, because a host asked for a weapon this slot can never hold (F594).
     def opens(ids: list[str]) -> bool:
         return kind == "perks" or all(i in _hidden_ids() for i in ids)
+    # Tony 2026-12-21: a secondary that named only hidden SUPPORT weapons (the Breacher, the Haze) with no visible
+    # support weapon left turns off. It never becomes a lethal weapon or an open pick.
+    # Only the active field counts: a player or host rule can keep a stale `fixed_id` (`policy.merge`).
+    named = [rule["fixed_id"]] if rule.get("choice") == "fixed" else list(rule["only_ids"])
+    if (kind == "secondary" and named and set(named) <= set(retired) and opens(retired) and all(_is_support(i) for i in retired)
+            and not _siblings(kind, retired)):
+        return {**rule, "choice": "off", "fixed_id": None, "only_ids": []}
     if rule["only_ids"] and not only and kind != "perks":
         only = _siblings(kind, list(rule["only_ids"]))
         if not only and not opens([i for i in retired if i in rule["only_ids"]]):
@@ -294,6 +303,15 @@ def _drop_retired(kind: PieceKind, rule: Any, allowed: frozenset[str]) -> Any:
         else:
             out["fixed_id"] = None         # an off or host slot keeps its choice; only the stale id goes
     return out
+
+
+def _is_support(weapon_id: str) -> bool:
+    return weapon_id in _support_ids()
+
+
+@functools.lru_cache(maxsize=1)
+def _support_ids() -> frozenset[str]:
+    return frozenset(w["weapon_id"] for w in WeaponCatalog()._rows if "support" in (w.get("types") or []))
 
 
 @functools.lru_cache(maxsize=1)

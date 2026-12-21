@@ -106,12 +106,14 @@ def test_a_saved_policy_naming_a_hidden_weapon_never_reaches_a_gun():
             s.config["loadout_policy"][slot] = {**base, "choice": "fixed", "fixed_id": wid, "only_ids": []}
             pool = s.loadout_pool()
             assert not set(pool["primary"]) & hidden and not set(pool["secondary_weapons"]) & hidden, (wid, slot, pool)
-            if (wid, slot) == ("stripper", "secondary"):   # F712: remapped to a CLOSE weapon, never a refused push
+            if (wid, slot) in (("stripper", "secondary"), ("smoke_gun", "secondary")):   # Tony 2026-12-21: slot off
+                assert s.policy()[slot]["choice"] == "off" and not pool["secondary_weapons"], (s.policy()[slot], pool)
                 assert s._pool_refusal(slot) is None, s._pool_refusal(slot)
             s.config["loadout_policy"][slot] = {**base, "choice": "player", "only_ids": [wid]}
             pool = s.loadout_pool()
             assert not set(pool["primary"]) & hidden and not set(pool["secondary_weapons"]) & hidden, (wid, slot, pool)
-            if (wid, slot) == ("stripper", "secondary"):   # F712: remapped to a CLOSE weapon, never a refused push
+            if (wid, slot) in (("stripper", "secondary"), ("smoke_gun", "secondary")):   # Tony 2026-12-21: slot off
+                assert s.policy()[slot]["choice"] == "off" and not pool["secondary_weapons"], (s.policy()[slot], pool)
                 assert s._pool_refusal(slot) is None, s._pool_refusal(slot)
             s.config["loadout_policy"][slot] = base
     for kits in _compile_all(s).values():
@@ -187,3 +189,18 @@ def test_a_station_item_whose_weapon_is_hidden_later_drops_and_the_push_goes_thr
     assert "item" not in s.stations["u1"]["assigned"]
     assert s.stations["u2"]["assigned"]["item"]["weapon_id"] == "rocket_launcher"
     assert s.bundles and not any(p["weapon_id"] == "rail_gun" for p in s._compile_config().get("powerups") or [])
+
+
+def test_a_hidden_support_secondary_turns_the_slot_off_never_a_lethal_weapon():
+    """Tony 2026-12-21: a saved game whose secondary named only the Breacher keeps that slot off. Break it once (let
+    `_siblings` fall through to CLOSE) and watch the Shotgun come back."""
+    from brx_mcp.mc.pieces import drop_retired_policy
+    for rule in ({"choice": "fixed", "fixed_id": "stripper", "only_ids": []},
+                 {"choice": "player", "fixed_id": None, "only_ids": ["stripper"]},
+                 {"choice": "player", "fixed_id": None, "only_ids": ["stripper", "smoke_gun"]},
+                 {"choice": "player", "fixed_id": "shotgun", "only_ids": ["stripper"]}):   # a stale fixed_id
+        out = drop_retired_policy({"secondary": {"kinds": ["weapon"], "exclude_tags": [], **rule}})["secondary"]
+        assert out["choice"] == "off" and out["fixed_id"] is None and out["only_ids"] == [], (rule, out)
+    mixed = {"choice": "player", "fixed_id": None, "only_ids": ["stripper", "shotgun"], "kinds": ["weapon"], "exclude_tags": []}
+    out = drop_retired_policy({"secondary": mixed})["secondary"]
+    assert out["choice"] == "player" and out["only_ids"] == ["shotgun"], out

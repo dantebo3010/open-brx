@@ -15,12 +15,11 @@ Every firmware fact from the drive is a disassembly reading until a bench proves
 [`protocol/brx-protocol.md`](../protocol/brx-protocol.md) and [`manual/dev.md`](manual/dev.md).
 
 ## Lane: brx1, orchestration
-**State (2026-12-06):** app 0.4.49 is published (`app-v0.4.49`). Tony hosted a field game on it (8 matches, travel
-router, MacBook MC). Its four reports are F694 to F700, built by brx-field-1206 (log 2026-12). The finished lanes
-brx-desk-reds, row-triage, desk-three, desk-four, desk-emu and desk-swap are in `git log -p -- docs/HANDOFF.md`.
-**Next:** land brx-field-1206 after Tony signs its storyboard; then the bench rows P23 to P27 and SR24. F128 and
-F691 are desk rows not yet given to a lane.
-**Blocked:** Tony's storyboard signoff.
+**State (2026-12-21):** the launch-prep lanes (bench prep, release prep, launch prep, onboarding, site review, site
+video, weapons gate) all landed (log 2026-12). Tony: the Breacher is not MVP; F701 and F712 moved to `post-mvp.md`,
+and a secondary that named only a hidden support weapon turns off. CI's balance review chunks have a 600 s cap.
+**Next:** the THIS WEEK sheet in `bench-plan.md`; p42 (the old app name) waits for the store name.
+**Blocked:** Tony: the Play and Apple accounts, the launch-plan decisions, the app name.
 ## Lane: brx-site-review, accuracy of the public site
 **State (2026-12-20):** every page the site builds was checked against main and the bench evidence, and the fixes
 landed (log 2026-12-20). The weapon lines follow the F712 enabled list (13 in the game, five classes). F720 is
