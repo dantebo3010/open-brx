@@ -74,6 +74,9 @@ F705, F704 and p26 (land status offline) fixed: log 12-11; F706, F707, F708 open
 ## Lane: brx-weapons-gate
 Untested weapons disabled (13 on, 13 off; the Breacher newly off), compile refuses a hidden weapon: log 12-20; bench F712. F713 closed (a hidden fixed weapon with no sibling becomes a player pick)
 
+## Lane: brx-site-video
+A 58 s highlight video on the landing page (real MC, HUD and photos), source in `site/video/`: log 12-21; F726 open
+
 ## Lane: brx-bench-prep
 The 2026-11-29 bench recorded, every bench row read and simulated, the sheet THIS WEEK in bench-plan: log 12-20; F709, F710, F711 open
 
