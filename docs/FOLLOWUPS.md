@@ -17,7 +17,7 @@ The lander regenerates this block when it lands a batch. Do not edit it by hand.
 **MVP DESK (19),** a keyboard is enough:
 - 🟠 **F684** · **F659** · **F709** · **F710**
 - 🟡 **F676** · **F679** · **F128** · **F691** · **F701** · **F706** · **F707** · **F322** · **F711** · **F713**
-- 🟢 **F680** · **F708** · **F720** · **F721** · **F724**
+- 🟢 **F680** · **F708** · **F721** · **F724** · **F725**
 
 **MVP BENCH (93),** needs a gun, a Stick, phones or a field (the order is the bench plan):
 - 🔴 **F643** · **F650** · **F464** · **F438** · **F434** · **F440** · **B26** · **F232** · **F264** · **F226** · **F694**
