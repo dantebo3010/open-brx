@@ -73,6 +73,19 @@ def test_the_compiler_refuses_a_hidden_weapon():
             raise AssertionError(f"{wid} compiled into a game")
 
 
+def test_validate_warns_on_a_hidden_weapon():
+    """F712 follow-up: validate() names a hidden weapon as a warning (not an error, so a resumed match still
+    validates). CONTROL: the same roster with an enabled weapon gives no such warning."""
+    s, *_ = mk_loadout_session(2, compiler=Compiler())
+    p = next(iter(s.players.values()))
+    p["loadout"] = {"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "stripper"}]}
+    out = s.compiler.validate(s._compile_config(), list(s.players.values()))
+    assert any("BREACHER IS DISABLED" in w for w in out["warnings"]), out["warnings"]
+    p["loadout"] = {"weapons": [{"weapon_id": "assault_rifle"}, {"weapon_id": "shotgun"}]}
+    out = s.compiler.validate(s._compile_config(), list(s.players.values()))
+    assert not any("IS DISABLED" in w for w in out["warnings"]), out["warnings"]
+
+
 def test_a_saved_kit_naming_a_hidden_weapon_remaps_silently():
     """A kit saved before the weapon was hidden: a secondary drops, a primary becomes the pool's first. No warning."""
     s, *_ = mk_loadout_session(2, compiler=Compiler())

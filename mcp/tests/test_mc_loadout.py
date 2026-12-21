@@ -1546,28 +1546,18 @@ def test_round3_merge4_a_policy_fixed_to_an_unplayable_weapon_self_corrects_and_
     out = P.apply(pol, lp, {"weapons": [{"weapon_id": "energy_launcher"}]}, Wu, PK)
     assert out["weapons"][0]["weapon_id"] == "assault_rifle", out
 
-    # 2026-09-17: the LIVE catalog now also hides `energy_launcher` (one of the 8 arsenal cuts), so a
-    # config fixed to it is `fixed_missing` (the weapon is not offered at all), not `unplayable` (the
-    # weapon is offered but blocked) — a REFUSAL (`config_errors`), not MERGE-4's silent self-heal.
-    # That silent-self-heal path is still live for any future UNPLAYABLE_IDS entry that stays visible;
-    # `test_round3_ux2_...` above and the `P.apply` call directly above cover it.
+    # The LIVE catalog hides `energy_launcher` (2026-09-17 arsenal cut), and no visible weapon shares its
+    # type. Since F713 a fixed pick with no visible sibling falls back to the player's pick from the offered
+    # pool (issue 12 and the 2026-09-28 rule: remap silently), so the config is valid and the push goes out.
     s, _net, _clock, _ps = mk_loadout_session(2, compiler=Compiler())
     res = s.set_config({"loadout_policy": {"preset": "custom",
                                            "primary": {"choice": "fixed", "fixed_id": "energy_launcher"}}})
-    assert s.loadout_pool()["reasons"]["primary"] == "fixed_missing"
+    assert res["ok"], res
+    assert s.policy()["primary"]["choice"] == "player" and s.policy()["primary"]["fixed_id"] is None, s.policy()
     for p in s.players.values():
         assert p["loadout"]["weapons"][0]["weapon_id"] != "energy_launcher", p["loadout"]
-    assert not res["ok"] and any("energy_launcher" in e for e in res["errors"])
-    assert s._primary_pool_refusal() is not None, "fixed to a weapon the game no longer offers at all — a real refusal"
-    assert any("ENERGY LAUNCHER" in w.upper() for w in s.config_warnings), s.config_warnings
-    # `force` is only about the missing phones, never a bad ruleset — MERGE-4's silent self-heal made
-    # the push safe for a merely-`unplayable` weapon; a `fixed_missing` one (hidden now) is an actual
-    # invalid config, and `force` does not open that door either.
-    try:
-        s.push_config(force=True)
-        raise AssertionError("pushed a config fixed to a weapon this game does not offer at all")
-    except ValueError as e:
-        assert "energy_launcher" in str(e), e
+    assert s._primary_pool_refusal() is None
+    s.push_config(force=True)
 
 
 def test_a_thin_shield_only_game_warns_when_someone_carries_armour_piercing():

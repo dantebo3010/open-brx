@@ -225,19 +225,38 @@ def test_low_respawn_and_slot_rule_errors_are_hand_written_not_raw_uppercased():
         assert "." not in str(e) and "LOADOUT_POLICY" not in str(e).upper(), e
 
 
-def test_high1_a_weapon_since_hidden_keeps_the_piece_read_only_with_a_reason():
-    """HIGH 1's own probe: a PRIMARY preset naming a weapon that is hidden today with no visible weapon of its type (laser_cannon; issue 12
-    remaps any other hidden id) is kept,
-    not dropped, with a reason naming the weapon by its catalogue name -- not the raw snake_case id."""
+def test_high1_a_piece_naming_an_unknown_weapon_keeps_the_piece_read_only_with_a_reason():
+    """HIGH 1's own probe, after F713: a hidden weapon now always remaps, so only an id the catalogue never
+    held still reads invalid. The piece is kept, not dropped, with a reason that names the weapon in
+    display form, not the raw snake_case id."""
     _, path = _store()
     path.write_text(json.dumps({"v": 1, "pieces": [
         {"piece_id": "z1", "kind": "primary", "name": "Old Loadout",
-         "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "laser_cannon"}},
+         "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "ghost_gun"}},
     ]}))
     st2 = PieceStore(path)
     row = next(r for r in st2.list() if r["name"] == "Old Loadout")
-    assert row["invalid"] == "NAMES LASER CANNON, WHICH IS NO LONGER OFFERED: PICK A DIFFERENT WEAPON OR PERK"
-    assert row["value"]["fixed_id"] == "laser_cannon"   # kept verbatim, not repaired
+    assert row["invalid"] == "NAMES GHOST GUN, WHICH IS NO LONGER OFFERED: PICK A DIFFERENT WEAPON OR PERK"
+    assert row["value"]["fixed_id"] == "ghost_gun"   # kept verbatim, not repaired
+
+
+def test_f713_a_hidden_weapon_with_no_visible_sibling_becomes_a_player_pick():
+    """F713: the Haze and the Laser Cannon have no visible weapon of their type. A piece fixed to one, or an
+    only-list of them, must not refuse the push (the 2026-09-28 rule: remap silently). The fixed pick
+    becomes a player pick from the offered pool, and the list empties to every offered weapon."""
+    _, path = _store()
+    path.write_text(json.dumps({"v": 1, "pieces": [
+        {"piece_id": "z1", "kind": "secondary", "name": "Haze Only",
+         "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "smoke_gun"}},
+        {"piece_id": "z2", "kind": "primary", "name": "Cannon List",
+         "value": {"choice": "player", "kinds": ["weapon"], "only_ids": ["laser_cannon"]}},
+    ]}))
+    rows = {r["name"]: r for r in PieceStore(path).list()}
+    haze, cannon = rows["Haze Only"], rows["Cannon List"]
+    assert "invalid" not in haze, haze.get("invalid")
+    assert (haze["value"]["choice"], haze["value"]["fixed_id"]) == ("player", None), haze["value"]
+    assert "invalid" not in cannon, cannon.get("invalid")
+    assert cannon["value"]["only_ids"] == [], cannon["value"]
 
 
 def test_old_shape_type_rule_expands_to_plain_ids_on_load():
@@ -282,7 +301,7 @@ def _pclient_with_pieces_file(rows):
 def test_high1_invalid_piece_is_never_pickable_and_survives_a_save_untouched():
     needs(HAVE, "starlette + httpx")
     ghost = {"piece_id": "ghost1", "kind": "primary", "name": "Old Loadout",
-            "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "laser_cannon"}}
+            "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "ghost_gun"}}
     c, s, net, clock, ps, path = _pclient_with_pieces_file([ghost])
     # named directly by a request -> 400, treated like a vanished id, never silently accepted
     r = c.post("/api/play/pick", json={"pieces": {"primary": "ghost1"}})
@@ -297,19 +316,19 @@ def test_high1_invalid_piece_is_never_pickable_and_survives_a_save_untouched():
                                         "value": {"max_hp": 45, "max_armor": 0, "max_shield": 0}}).json()
     c.put(f"/api/pieces/{other['piece_id']}", json={"name": "Another Mk2"})
     kept = next(p for p in c.get("/api/pieces").json() if p["piece_id"] == "ghost1")
-    assert kept.get("invalid") and kept["value"]["fixed_id"] == "laser_cannon"
+    assert kept.get("invalid") and kept["value"]["fixed_id"] == "ghost_gun"
     # Low (brx1 review): re-open the SAME file a second time -- proves the invalid row survives a real
     # load + save round trip (the first PieceStore's `_save()` already ran, above, from the PUT), not
     # just staying in the one process's memory that loaded it first.
     st2 = PieceStore(path)
     row2 = next(r for r in st2.list() if r["piece_id"] == "ghost1")
-    assert row2.get("invalid") and row2["value"]["fixed_id"] == "laser_cannon"
+    assert row2.get("invalid") and row2["value"]["fixed_id"] == "ghost_gun"
 
 
 def test_high1_put_with_a_valid_value_clears_invalid():
     needs(HAVE, "starlette + httpx")
     ghost = {"piece_id": "ghost1", "kind": "primary", "name": "Old Loadout",
-            "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "laser_cannon"}}
+            "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "ghost_gun"}}
     c, s, net, clock, ps, path = _pclient_with_pieces_file([ghost])
     r = c.put("/api/pieces/ghost1", json={"value": {"choice": "player", "kinds": ["weapon"]}})
     assert r.status_code == 200
@@ -324,7 +343,7 @@ def test_medium_attach_pieces_falls_back_a_restored_pick_naming_an_invalid_piece
     `gamepick._usable`, the same check `resolve_pieces_with_fallback`/`resolve_pieces_mixed` already
     give a stale id elsewhere."""
     ghost = {"piece_id": "ghost1", "kind": "primary", "name": "Old Loadout",
-            "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "laser_cannon"}}
+            "value": {"choice": "fixed", "kinds": ["weapon"], "fixed_id": "ghost_gun"}}
     path = pathlib.Path(tempfile.mkdtemp()) / "pieces.json"
     path.write_text(json.dumps({"v": 1, "pieces": [ghost]}))
     s, net, clock, ps = mk_loadout_session(2)
