@@ -202,5 +202,12 @@ test('android-setup.sh MANIFEST patch: the Capacitor template allowBackup="true"
     assert.match(out, /android:allowBackup="false"/);
     assert.doesNotMatch(out, /android:allowBackup="true"/);
     assert.equal(out.match(/allowBackup/g).length, 1);
+    assert.equal(out.match(/android:dataExtractionRules="@xml\/data_extraction_rules"/g)?.length, 1);
+    const rules = readFileSync(path.join(dir, 'res/xml/data_extraction_rules.xml'), 'utf8');
+    for (const part of ['cloud-backup', 'device-transfer']) {
+      const body = rules.split(`<${part}>`)[1].split(`</${part}>`)[0];
+      assert.match(body, /domain="sharedpref"/, `${part} keeps the player name and keys off`);
+      assert.match(body, /domain="root"/, `${part} keeps the WebView storage off`);
+    }
   }
 });

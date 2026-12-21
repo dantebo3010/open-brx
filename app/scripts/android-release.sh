@@ -70,6 +70,13 @@ if [ "$AAB" = 0 ]; then
   elif [ "$rc" -ne 2 ]; then   # 2 = no such tag; anything else = the check itself failed
     echo "warning: could not reach origin to check app-v${VERSION}; make sure this version has not shipped." >&2
   fi
+else
+  # The AAB must carry the code of its shipped APK. Warn when the tag exists on another commit.
+  tag_sha="$(git ls-remote --tags origin "refs/tags/app-v${VERSION}" "refs/tags/app-v${VERSION}^{}" 2>/dev/null \
+    | awk '{ sha = $1; if ($2 ~ /\^\{\}$/) { peeled = $1 } } END { print (peeled != "" ? peeled : sha) }')"
+  if [ -n "$tag_sha" ] && [ "$tag_sha" != "$(git rev-parse HEAD)" ]; then
+    echo "warning: app-v${VERSION} is at ${tag_sha}, not at HEAD. This AAB would differ from the APK of its version." >&2
+  fi
 fi
 
 # --- the packages the lockfile names (OP4) ---------------------------------------------------------
