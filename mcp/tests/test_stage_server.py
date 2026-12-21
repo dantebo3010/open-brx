@@ -17,7 +17,9 @@ def _client(**stage_options):
     # due from real CPU load and land after a report the test injected (the stage-mirror flake class).
     tagger_opts = {"clock": stage_options["now"]} if "now" in stage_options else {}
     mgr = FakeConnectionManager([FakeTagger("FA:KE:00:00:00:01", "FAKE-STAGE", team=1, **tagger_opts)])
-    return TestClient(create_app(GunStage(mgr, None, **stage_options)))
+    client = TestClient(create_app(GunStage(mgr, None, **stage_options)))
+    client.mgr = mgr   # type: ignore[attr-defined]  # a test that must flush the fake gun's delayed replies
+    return client
 
 
 def test_page_state_and_actions():
@@ -97,6 +99,14 @@ def test_the_control_point_reload_and_ammo_actions_through_the_api():
         assert r["stations"][0]["advertising"] is False
         # F54: after an ammo report the reload glances. The "no reserve known" control is in test_stage_mirror:
         # here the fake gun's `$ALCD` replies to the spawn's `$AMMO` land during the F347 play gap.
+        # The fake gun's `$ALCD` replies to the spawn's `$AMMO` wait in its queue until the fixed clock passes their
+        # 40 ms delay. Flush them now (as `flush_fake_ammo` does in test_stage_mirror), or the next write after the
+        # clock jump below drains a full magazine over the injected report and the lever has nothing to reload
+        # (CI on main f11c8c4a8, 2026-12-21, under load).
+        t[0] += 0.1
+        c.mgr.pump()
+        c.get("/api/state")   # its `poll()` takes the replies in
+        assert not c.mgr.taggers["FA:KE:00:00:00:01"]._pending, "the fake gun's delayed ammo replies did not drain"
         r = c.post("/api/do", json={"action": "alcd", "mag": 10, "reserve": 20}).json()
         assert r["model"]["reserve"] == 20 and any(l["why"] == "injected by the page" for l in r["log"])
         t[0] += 1.5 + 0.06   # past the gun's spawn wait (emulator 2026-11-09, SR23): the lever works
