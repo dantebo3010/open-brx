@@ -6,8 +6,9 @@ project. Open BRX is free, open-source software. It has no accounts, no ads, no 
 
 ## What the developer receives
 
-Nothing. The app and Mission Control send no data to the Open BRX developer. No company receives game data,
-except that the internet backup, when a host turns it on, runs through Cloudflare (see below). The only way data
+Nothing. The app and Mission Control send no data to the Open BRX developer. No company receives the data sent
+during play, except that the internet backup, when a host turns it on, runs through Cloudflare (see below). Your
+phone's own backup can keep the app's settings (see *What stays on your phone*). The only way data
 reaches the developer is a bug report that a host chooses to file in public on GitHub (see *Bug reports*).
 
 ## What the phone app sends, and to whom

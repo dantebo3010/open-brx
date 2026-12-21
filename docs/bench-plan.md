@@ -17,11 +17,11 @@ first, and the bench only confirms. So each step names what the sim predicts; a 
 the frozen firmware emulator (private), the stage and the app tests, chaos, the Stick host sim and tests, and the
 balance sim. Their verdict tables and the 2026-11-29 bench record: [log 2026-12-20](experiment-log/2026-12.md).
 "step N" is a step of NEXT ([below](#next-the-bench-after-0430-2026-10-26)); a P or SR is a row of the tables below.
-Each block runs 🔴 and 🟠 first. About 21 h 40 min in all, so several sittings: blocks 0 and 1 (about 2 h 25 min) come first.
+Each block runs 🔴 and 🟠 first. About 21 h 50 min in all, so several sittings: blocks 0 and 1 (about 2 h 25 min) come first.
 
 **Not on this sheet until a desk fix lands:** F681 and F678 (step 108) and F463 wait for F709 (a stun hit mutes the
 gun's `$PLAY` for 6 to 7 s). F684 (step 110) waits for its desk remainder. F322, F659, F710 and F711 are desk work.
-The Breacher (F712, brx-weapons-gate) joins block 2 when its sim result arrives.
+The Breacher (F712, brx-weapons-gate) is step BR in block 3.
 
 **0. Before Tony sits down (agents, about 60 min of his time for the Sticks).** P3: install the local bench APK
 0.4.51 (main `9b8ceec7a` plus a version bump, not published) on every phone. P1: reflash every Stick from main (the
@@ -55,7 +55,7 @@ first commands are outside the repo (the bench folder's checklist).
 | 8 | 🟡 S10 | 5 | No sim (eyes, 60 s hold). |
 | 10 | 🟡 F282 | 10 | Optional. No sim (flash and sound). |
 
-**3. Two guns on the laptop MCP and the rig receiver (about 140 min).**
+**3. Two guns on the laptop MCP and the rig receiver (about 150 min).**
 
 | step | row | min | the sim says; the bench confirms |
 |---|---|---|---|
@@ -64,6 +64,7 @@ first commands are outside the repo (the bench folder's checklist).
 | 35 | 🟠 S57 | 25 | No sim (IR gun to gun). |
 | 34 | 🟡 F515 | 10 | Compare a CLI-armed gun with MC's frames. |
 | 107 | 🟡 F641 | 10 | No sim: the emulator has no headset. |
+| BR | 🟡 F712, F701 | 10 | Emulator: the Breacher fires on 5 of 5 pulls. No sim of fn 20 with friendly fire on. Confirm: the Breacher fires, and one hit in FFA (friendly fire on) on a gun with armour below its cap; record whether armour goes up or down. |
 
 **4. Two guns, both phones, MC and a phone station (about 65 min).**
 
