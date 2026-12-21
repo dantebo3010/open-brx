@@ -1,5 +1,5 @@
 # Sound bank
-Last verified: 2026-09-20
+Last verified: 2026-12-20
 
 Every sound id stored on the BRX gun, in one searchable table, with its meaning where we know it and a community label where the community has one.
 
@@ -76,7 +76,7 @@ Sums to 2,166, the app's list; the gun holds 2,477 files.
 | `VA85` | VA | Countdown to game over, no music | 10.01 s |
 | `VSB` | VS | Countdown to game over + music | 10.46 s |
 | `VS6` | VS | Game-end line (solo game close) | 2.42 s |
-| `VSF` + `JAY` | VS / JA | Victory sting + "Victory": the winner's end-of-game pair | 1.86 s + 5.69 s |
+| `VSF` + `JAY` | VS / JA | "Victory" + victory music: the winner's end-of-game pair | 1.86 s + 5.69 s |
 | `VA46` | VA | "Life's depleted" (not a multi-kill cue) | 1.47 s |
 | `V3A` | V3 | "All clear": the Heavy per-kill line | 0.79 s |
 | `VB17` | VB | Score / lead-change line | 1.94 s |

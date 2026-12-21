@@ -9,9 +9,9 @@ import path from 'node:path';
 
 // $WEAP token positions, from the bench-proven map in docs/manual/dev.md.
 // The frame is `$WEAP,<t0>,<t1>,...`, so token N sits at split index N+1.
-// F207 (bench 2026-09-16/17): the player's spare rounds are **t40**, and the gun's `$ALCD` reserve mirrors it.
-// t17 is twice t40 in every captured frame, so publishing t17 as "Reserve" doubled the number a player carries.
-const TOK = { damage: 5, cycle: 14, mag: 16, reserve: 40, reload: 18, heat: 24, sound: 27 };
+// Reserve is **t17**, the count the player carries (bench 2026-09-18, protocol/brx-protocol.md, the $WEAP token table).
+// t40 is half of t17 in every captured frame: it is what a bare $WEAP leaves behind until $SPAWN.
+const TOK = { damage: 5, cycle: 14, mag: 16, reserve: 17, reload: 18, heat: 24, sound: 27 };
 const tok = (frame, n) => {
   const v = frame.split(',')[n + 1];
   return v === undefined || v === '' ? null : v;
