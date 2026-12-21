@@ -63,8 +63,8 @@ Four pages are landings, not doc pages: `docs/platform/index.md` (`/`), `docs/pl
 - `# Title` is the hero headline. The first paragraph is the hero lede. The first list whose items
   are all links is the hero buttons (the first item is the primary button). The first image is the
   hero photo. The `highlight` component can take the place of the photo, as it does on `/`.
-- Each `## Short name` opens a section (the short name becomes the small eyebrow label and the nav
-  anchor). The `### Big headline` directly under it is the section's display headline. The first
+- Each `## Short name` opens a section (the short name becomes the anchor and the header nav
+  label; the page does not print it). The `### Big headline` directly under it is the section's display headline. The first
   paragraph after that is the section lede.
 - A paragraph containing only images renders as a row of screenshots (one image is a wide shot, two
   or three are a row). Image paths are `/shots/<name>.jpg` (generated into `site/shots/` by `site/shots.mjs`,

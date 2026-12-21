@@ -6,7 +6,7 @@
 //   first paragraph              hero lede
 //   list of links                buttons (first is primary)
 //   image                        photo (under /photos/) or screenshot (under /shots/)
-//   ## Short name                a section: eyebrow + anchor
+//   ## Short name                a section: its anchor and nav name (not shown on the page)
 //   ### Big headline             the section's h2 on the page
 //   paragraph of only images     a row of shots (1 = wide, 2-3 = a row)
 //   list of **Bold lead.** items a caption grid
@@ -63,7 +63,7 @@ function terminal(t) {
     if (!l.trim()) return '';
     return `<span class="t-o">${esc(l)}</span>`;
   });
-  return `<pre class="term" data-reveal aria-label="Terminal session">${lines.map((l, i) => `<span class="t-l" style="--i:${i}">${l}</span>`).join('\n')}</pre>`;
+  return `<pre class="term" data-reveal aria-label="Terminal session">${lines.map((l, i) => `<span class="t-l" style="--i:${i}">${l}</span>`).join('')}</pre>`;
 }
 
 // ---- generated components ----
@@ -75,10 +75,10 @@ const DATA = {
   },
   modes(ctx) {
     const colour = { tdm: '#39b4ff', ffa: '#e8eef5', koth: '#c48bff', domination: '#5fd4c4' };
-    return `<ul class="tiles" data-reveal>${ctx.facts.modes.map(m => `<li class="tile${m.proven ? '' : ' wip'}"><span class="abbr" style="color:${colour[m.id] || '#8aa0b4'}">${esc(m.abbr)}</span><span class="name">${esc(titleCase(m.name))}</span>${m.proven ? '' : '<span class="badge">In development</span>'}<p>${esc(m.brief)}</p></li>`).join('')}</ul>`;
+    return `<ul class="tiles" data-reveal>${ctx.facts.modes.map(m => `<li class="tile${m.proven ? '' : ' wip'}"><span class="abbr" style="color:${colour[m.id] || '#8aa0b4'}">${esc(m.abbr)}</span><span class="name">${esc(sentenceCase(m.name))}</span>${m.proven ? '' : '<span class="badge">In development</span>'}<p>${esc(m.brief)}</p></li>`).join('')}</ul>`;
   },
   roles(ctx) {
-    return `<ul class="chips" data-reveal aria-label="Weapon classes">${ctx.facts.roles.roles.map(r => `<li class="chip" style="--c:${r.color}">${esc(titleCase(r.label))} <b>${r.n}</b></li>`).join('')}</ul>`;
+    return `<ul class="chips" data-reveal aria-label="Weapon classes">${ctx.facts.roles.roles.map(r => `<li class="chip" style="--c:${r.color}">${esc(sentenceCase(r.label))} <b>${r.n}</b></li>`).join('')}</ul>`;
   },
   // one card per pickable weapon: art, class, a short lift off its own desc, and the two numbers a
   // reader actually wants (hits to kill, magazine). rocket_launcher and rail_gun carry pickup_only
@@ -94,7 +94,7 @@ const DATA = {
       const src = ctx.asset(href);
       const dims = ctx.dims(href);
       const size = dims ? ` width="${dims.w}" height="${dims.h}"` : '';
-      const cls = titleCase(w.label);
+      const cls = sentenceCase(w.label);
       const alt = `${w.name}, an Open BRX ${cls}-class weapon`;
       // lethal === false (Breacher, Haze) cannot kill by design (S16 stripping/denial). Their own
       // `desc` already opens with "It cannot kill", so the stat slot carries a dash, not a repeat of
@@ -136,16 +136,16 @@ ${w.pickupOnly ? '<span class="badge">Pickup only</span>' : ''}
   release(ctx) {
     const r = ctx.facts.release;
     return `<ul class="cards" data-reveal>
-<li class="card c-app"><span class="eyebrow">Android</span><span class="name">BRX Companion</span><p>The HUD. One phone per tagger, mounted on the rail. iOS builds from source.</p><dl><dt>version</dt><dd>${esc(r.version)}</dd><dt>from</dt><dd><a href="${esc(r.releases)}">GitHub Releases</a></dd></dl><a class="btn btn-acc" href="/download/">Get the app <span class="v">v${esc(r.version)}</span></a></li>
-<li class="card c-mc"><span class="eyebrow">Laptop</span><span class="name">Mission Control + brx-mcp</span><p>Clone the repository and run one command. It sets everything up and starts Mission Control.</p><pre class="term small"><span class="t-l" style="white-space:pre-wrap;word-break:break-all"><span class="t-p">$</span> git clone https://github.com/tony99nyr/open-brx</span>
-<span class="t-l"><span class="t-p">$</span> cd open-brx</span>
-<span class="t-l"><span class="t-p">$</span> ./start.sh</span>
+<li class="card c-app"><span class="eyebrow">Android</span><span class="name">BRX Companion</span><p>The HUD. One phone per tagger, mounted on the rail. iOS builds from source.</p><dl><dt>Version</dt><dd>${esc(r.version)}</dd><dt>From</dt><dd><a href="${esc(r.releases)}">GitHub Releases</a></dd></dl><a class="btn btn-acc" href="/download/">Get the app <span class="v">v${esc(r.version)}</span></a></li>
+<li class="card c-mc"><span class="eyebrow">Laptop</span><span class="name">Mission Control + brx-mcp</span><p>Clone the repository and run one command. It sets everything up and starts Mission Control.</p><pre class="term small"><span class="t-l" style="white-space:pre-wrap;word-break:break-all"><span class="t-p">$</span> git clone https://github.com/tony99nyr/open-brx</span>\
+<span class="t-l"><span class="t-p">$</span> cd open-brx</span>\
+<span class="t-l"><span class="t-p">$</span> ./start.sh</span>\
 <span class="t-l"><span class="t-c"># start.cmd on Windows</span></span></pre><a class="btn btn-line" href="/docs/install/">Read the docs</a></li>
-<li class="card c-src"><span class="eyebrow">Source</span><span class="name">GitHub</span><p>The whole platform, the protocol reference and the manual in one repository.</p><dl><dt>license</dt><dd>MIT</dd><dt>repo</dt><dd>tony99nyr/open-brx</dd></dl><a class="btn btn-line" href="${esc(ctx.github)}">Open on GitHub</a></li>
+<li class="card c-src"><span class="eyebrow">Source</span><span class="name">GitHub</span><p>The whole platform, the protocol reference and the manual in one repository.</p><dl><dt>Licence</dt><dd>MIT</dd><dt>Repository</dt><dd>tony99nyr/open-brx</dd></dl><a class="btn btn-line" href="${esc(ctx.github)}">Open on GitHub</a></li>
 </ul>`;
   },
 };
-const titleCase = s => s.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bOf\b/g, 'of').replace(/\bThe\b/g, 'the').replace(/^the/, 'The');
+const sentenceCase = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
 /**
  * Render a landing page body. `ctx` supplies: asset(href) -> hashed URL, dims(href) -> {w,h}|null,
@@ -156,7 +156,6 @@ export function renderLanding(body, ctx) {
   const sections = [];
   let hero = { html: '' };
   let cur = null;     // current section
-  let n = 0;
   const flush = () => { if (cur) { sections.push(cur); cur = null; } };
   const target = () => cur || hero;
   const push = html => { target().html += html + '\n'; };
@@ -165,9 +164,8 @@ export function renderLanding(body, ctx) {
     if (t.type === 'space') continue;
     if (t.type === 'heading' && t.depth === 2) {
       flush();
-      n += 1;
       const text = inline(t.tokens);
-      cur = { id: slugify(text), eyebrow: `${String(n).padStart(2, '0')} · ${text}`, text, headline: null, html: '', photo: null };
+      cur = { id: slugify(text), text, headline: null, html: '', photo: null };
       continue;
     }
     if (t.type === 'heading' && t.depth === 3 && cur && !cur.headline) { cur.headline = inline(t.tokens); continue; }
@@ -202,7 +200,7 @@ export function renderLanding(body, ctx) {
 
   const heroHtml = `<section class="hero">${hero.html}</section>`;
   const secs = sections.map(s => {
-    const head = `<div class="feat-head"><p class="eyebrow" data-reveal>${s.eyebrow}</p><h2 id="${s.id}" data-reveal>${s.headline || s.text}</h2></div>`;
+    const head = `<div class="feat-head"><h2 id="${s.id}" data-reveal>${s.headline || s.text}</h2></div>`;
     if (s.photo) {
       return `<section class="feat backdrop" aria-labelledby="${s.id}">${figure(s.photo, ctx, 'bg')}<div class="over">${head}${s.html}</div></section>`;
     }

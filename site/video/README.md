@@ -69,7 +69,7 @@ The raw UIs retain their fixture values. These are not marketing counts.
 
 | Time | Duration | Source | Caption | Landing section |
 | --- | --- | --- | --- | --- |
-| 0 to 5 s | 5 s | Hero photo | The BRX, unlocked. | Hero |
+| 0 to 5 s | 5 s | Hero photo | A phone rides each tagger. | Hero |
 | 5 to 9 s | 4 s | MC readiness cards | Check every tagger before play. | Mission Control |
 | 9 to 13 s | 4 s | MC mode choices | Pick a game mode. Your rules. | Game modes |
 | 13 to 17 s | 4 s | MC roster, team and loadout controls | Set teams and loadouts. | Mission Control |

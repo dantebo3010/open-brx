@@ -86,8 +86,9 @@ it('1b · a doc page opens with its title, and its header lists its own section'
     const wm = (await page.locator('.wm').innerText()).replace(/\s+/g, ' ').trim();
     const want = u.startsWith('/manual') || u === '/credits/' ? /^BRX ?\/ ?DOCS$/i : /^PLATFORM ?\/ ?DOCS$/i;   // every doc page carries DOCS; only the two landings are bare
     expect(wm, `${u}: the wordmark reads "${wm}"`).toMatch(want);
-    // and a hairline separates the wordmark from the section links beside it
-    expect(await page.locator('.brand').evaluate(e => getComputedStyle(e).borderRightWidth), `${u}: no separator after the wordmark`).toBe('1px');
+    // and a hairline separates the wordmark from the section links beside it (on a phone the links are behind the burger)
+    const beside = await page.locator('.topnav').isVisible();
+    expect(await page.locator('.brand').evaluate(e => getComputedStyle(e).borderRightWidth), `${u}: separator after the wordmark`).toBe(beside ? '1px' : '0px');
   }
 });
 
@@ -602,13 +603,13 @@ it('12 · the root landing renders every section with a loaded image and one h1'
   // modes that have not run on real taggers say so
   const wip = await page.locator('.tile.wip .badge').allTextContents();
   expect(wip.length, 'no mode is badged in development, yet state.py says some are unproven').toBeGreaterThan(0);
-  // sections: eyebrow + h2 each, anchored, and the header's in-page links resolve to them
+  // sections: one h2 each, anchored, and the header's in-page links resolve to them
   const secs = page.locator('main.landing section.feat');
   const srcMd = fs.readFileSync(path.join(DOCS, 'platform/index.md'), 'utf8');
   expect(await secs.count(), 'a landing section went missing').toBe((srcMd.match(/^## /gm) || []).length);
-  // the eyebrows number the sections in order, 01 upward, no gaps and no repeats
-  const eyebrows = await page.locator('main.landing .feat .feat-head .eyebrow').allTextContents();
-  expect(eyebrows.map(e => e.trim().slice(0, 2))).toEqual(eyebrows.map((_, i) => String(i + 1).padStart(2, '0')));
+  // no uppercase styling: labels and headlines are in sentence case
+  const upper = await page.locator('body *').evaluateAll(es => es.filter(e => getComputedStyle(e).textTransform === 'uppercase').map(e => e.className || e.tagName));
+  expect(upper, 'uppercase text-transform is back').toEqual([]);
   for (const a of await page.locator('.topnav a[href^="#"]').evaluateAll(as => as.map(a => a.getAttribute('href')))) {
     expect(await page.locator(a).count(), `nav anchor ${a} has no target`).toBe(1);
   }
@@ -735,7 +736,7 @@ it('12d · motion reveals as you scroll and never hides content from readers', a
 it('12e · the landing is accessible: landmarks, heading order, contrast, tap targets, fonts', async ({ page }, testInfo) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   for (const lm of ['header', 'nav', 'main', 'footer']) expect(await page.locator(lm).count(), `no <${lm}>`).toBeGreaterThan(0);
-  // h1 then h2s only: the section eyebrows are labels, not headings, so the outline stays flat
+  // h1 then h2s only, so the outline stays flat
   const levels = await page.locator('main h1, main h2, main h3, main h4').evaluateAll(hs => hs.map(h => h.tagName));
   expect(levels[0]).toBe('H1');
   expect(levels.filter(l => l !== 'H1' && l !== 'H2'), 'a landing section skipped a heading level').toEqual([]);
@@ -828,7 +829,7 @@ it('12f · the manual front door searches from its hero and lists every manual p
 it('12i · every marketing landing answers "what is this" for a newcomer and links Battle Company', async ({ page }) => {
   for (const u of ['/', '/platform/', '/manual/']) {
     await page.goto(u, { waitUntil: 'networkidle' });
-    const sec = page.locator('main.landing section.feat', { has: page.locator('.eyebrow', { hasText: /what is (this|it)\?/i }) });
+    const sec = page.locator('main.landing section.feat', { has: page.locator('h2#what-is-this, h2#what-is-it') });
     expect(await sec.count(), `${u} has no "what is this" section`).toBe(1);
     await expect(sec.locator('a[href^="https://battlecompany.com"]')).toHaveCount(1);
     await expect(sec).toContainText(/laser tag/i);
