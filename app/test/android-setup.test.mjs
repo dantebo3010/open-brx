@@ -208,6 +208,7 @@ test('android-setup.sh MANIFEST patch: the Capacitor template allowBackup="true"
       const body = rules.split(`<${part}>`)[1].split(`</${part}>`)[0];
       assert.match(body, /domain="sharedpref"/, `${part} keeps the player name and keys off`);
       assert.match(body, /domain="root"/, `${part} keeps the WebView storage off`);
+      assert.match(body, /domain="device_root"/, `${part} keeps device-protected storage off`);
     }
   }
 });

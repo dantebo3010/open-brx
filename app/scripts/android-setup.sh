@@ -106,7 +106,8 @@ if 'android:dataExtractionRules' not in s:
 import os
 xml_dir = os.path.join(os.path.dirname(p), "res", "xml")
 os.makedirs(xml_dir, exist_ok=True)
-DOMAINS = "".join(f'        <exclude domain="{d}" path="." />\n' for d in ("root", "file", "database", "sharedpref", "external"))
+DOMAINS = "".join(f'        <exclude domain="{d}" path="." />\n' for d in ("root", "file", "database", "sharedpref", "external",
+                                                                     "device_root", "device_file", "device_database", "device_sharedpref"))
 with open(os.path.join(xml_dir, "data_extraction_rules.xml"), "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n'
             f'    <cloud-backup>\n{DOMAINS}    </cloud-backup>\n'

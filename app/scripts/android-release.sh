@@ -71,12 +71,13 @@ if [ "$AAB" = 0 ]; then
     echo "warning: could not reach origin to check app-v${VERSION}; make sure this version has not shipped." >&2
   fi
 else
-  # The AAB must carry the code of its shipped APK. Warn when the tag exists on another commit.
-  tag_sha="$(git ls-remote --tags origin "refs/tags/app-v${VERSION}" "refs/tags/app-v${VERSION}^{}" 2>/dev/null \
-    | awk '{ sha = $1; if ($2 ~ /\^\{\}$/) { peeled = $1 } } END { print (peeled != "" ? peeled : sha) }')"
-  if [ -n "$tag_sha" ] && [ "$tag_sha" != "$(git rev-parse HEAD)" ]; then
-    echo "warning: app-v${VERSION} is at ${tag_sha}, not at HEAD. This AAB would differ from the APK of its version." >&2
-  fi
+  # The AAB must carry the code of its published APK: warn when the APK of this version (the download
+  # sidecar records its source commit) was built from another commit than HEAD.
+  apk_git="$(node -p "const b = require('../webapp/download/build.json'); b.version === '${VERSION}' ? b.git : ''" 2>/dev/null || true)"
+  case "$(git rev-parse HEAD)" in
+    "${apk_git:-none}"*) ;;
+    *) [ -z "$apk_git" ] || echo "warning: the ${VERSION} APK was built from ${apk_git}, not HEAD. This AAB would differ from it." >&2 ;;
+  esac
 fi
 
 # --- the packages the lockfile names (OP4) ---------------------------------------------------------
