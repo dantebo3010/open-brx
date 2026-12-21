@@ -1,5 +1,5 @@
 # Running a match
-Last verified: 2026-11-22
+Last verified: 2026-12-20
 
 How to get from a bag of taggers to a finished game with a scoreboard. There are two ways to run
 one, and the simpler way needs nothing but a laptop.
@@ -29,13 +29,13 @@ field session played four matches (Free-for-all, Team Deathmatch and two King of
 player phones and two station phones. It is also unfinished and changes week to week, and the
 published Android build can be behind the current game rules. Three things have never been run: a
 dispersed start with players out of Wi-Fi range before T-0, a recovery after real coverage loss, and
-a 20 minute soak. The 2026-10-17 field day does not count as that recovery, because all four player phones stayed on the Wi-Fi and kept sending status all day. It did lead to fixes in how Mission Control waits for results, which were then measured and tested.
+a 20 minute soak. The 2026-10-17 field day does not count as that recovery, because all four player phones stayed on the Wi-Fi and kept sending status all day. It did lead to fixes in how Mission Control waits for results, which were then measured and tested. On 2026-12-06 a field session played eight 5-minute matches with four player phones. Phones dropped off the Wi-Fi mid-match, and between matches Android kept them off it. That led to the OFF THE FIELD WI-FI line and CONNECT AND SYNC (see *When something goes wrong*).
 
 ## What you need
 
 For the laptop-only way:
 
-- A laptop with a Bluetooth radio (Windows, macOS or Linux).
+- A laptop with a Bluetooth radio (Windows or macOS; Linux through BlueZ is untested).
 - The software: clone the repository and run `./start.sh --setup-only` (`start.cmd` on Windows). See
   [Install](/docs/install/).
 - Your taggers, each with a charged headset **switched on**.
@@ -47,6 +47,9 @@ For Mission Control plus phones, all of the above, and:
 - One phone per player, with the BRX Companion installed and paired to that player's tagger
   **before** match day. Install it at home, where there is internet.
 - The armory map for your taggers (`~/.brx-mcp/armory.json`) on the machine that will host.
+- Keep `~/.brx-mcp/mc-install-secret` on the machine that hosts. A new one makes every phone scan the QR again.
+- Put the router in the middle of the field, raised. Give it a steady internet uplink or none at all.
+- Type the field Wi-Fi password once in Mission Control (menu, Field Wi-Fi), so CONNECT AND SYNC can try to rejoin it after the match.
 - Optional, for phones that have a data plan: internet at the laptop and `cloudflared` installed (the
   start script offers to install it for you and keeps it at version 2026.10.2 or later). See *Reaching phones over the internet* below.
 
@@ -142,7 +145,7 @@ the phones. This is optional, and a match never depends on it.
    result anywhere it has signal. The chip
    also says how many of those are on mobile data. A phone on mobile data counts as covered
    when it is on backhaul, or on the Wi-Fi while the backhaul is up (it can switch to it). When every phone is covered,
-   the score-cap and last-one-standing ends reach every phone that keeps its signal.
+   the score cap reaches every phone that keeps its signal.
 
 What it needs and what it does not do: the laptop must have internet; the phone must have a data plan and a
 signal, so a park with no cell service plays exactly as it does without it; the time limit is still required.
@@ -241,11 +244,18 @@ join, silently. Look for the rainbow blink, fix the headset, power-cycle that ta
 
 **A phone shows as on the wrong Wi-Fi, or Mission Control unreachable.** The field router has no
 internet, so Android decides the network is dead and sends new connections over mobile data, where the
-game network cannot be reached. A current Android app is built to keep its own link on the game Wi-Fi, which is not yet proven on a phone. Do not ask the player to change anything on the phone. Mission Control turns the internet tunnel
+game network cannot be reached. After a range drop mid-match, Android also blocks the router for a while
+(5 minutes, then 10, then 20). The app's held Wi-Fi request does not stop Android from dropping the game
+Wi-Fi or from blocking it. Mission Control shows an amber OFF THE FIELD WI-FI line when a phone is on another
+network. After the match, the player taps CONNECT AND SYNC on the phone's result screen. It tries to rejoin the
+field Wi-Fi (Android may ask the player to approve the network, and opens its Wi-Fi panel if the join fails),
+finds Mission Control and sends the results. It needs the field Wi-Fi password, which the host
+types once in Mission Control (menu, Field Wi-Fi). CONNECT AND SYNC is not yet bench-proven. If it fails,
+tap the field network in the phone's Wi-Fi settings, which clears Android's block. Mission Control turns the internet tunnel
 on by itself when it hears that (see *Reaching phones over the internet*). If an operator turned it off, turn
 it back on. That phone then reaches Mission Control over mobile
-data by itself, and its row reads BACKHAUL. A phone with no mobile data at all is simply on the game
-Wi-Fi and is not affected.
+data by itself, and its row reads BACKHAUL. A phone with no mobile data at all has no internet route to lose, but it can
+still drop off the game Wi-Fi: use the steps above.
 
 **A tagger will not connect, or connects and drops straight away.** A tagger left powered all day
 starts doing this: power-rest the taggers between sessions. Establishing a Bluetooth link succeeds

@@ -1,5 +1,5 @@
 # Modes and game setup
-Last verified: 2026-11-22
+Last verified: 2026-12-20
 
 This page covers the modes Open BRX itself runs, and the pieces you choose when you build a game.
 The stock on-tagger and Callsign modes are a separate thing and live on the [gameplay page](/manual/gameplay).
@@ -19,7 +19,7 @@ Free-for-all, one Team Deathmatch and two King of the Hill matches.
 |---|---|---|
 | Team Deathmatch | Teams score a point per elimination. Downed players respawn after a delay. Highest score at the cap or the clock wins. | The laptop-only path on 2026-08-25: two taggers, one command, spawn, hits, deaths, host-driven respawn, a frag limit and the correct winner. The Mission Control plus phones path ran outdoors on 2026-09-01 with two Android phones, and the frag limit ends the match from Mission Control's own scorer. |
 | Free-for-all | No teams. Every elimination scores for the shooter. First to the frag limit, or the top score at the clock. | A 300 second match on 2026-08-30: two phones, two taggers, 12 kills over 126 landed hits. |
-| King of the Hill | One point. Hold the hill and possession scores for your team. | Proven end to end through a tagger on 2026-09-10, using a BRX Smart Grenade in hill mode: the grenade beacons its owner, the tagger reports the beacon over Bluetooth, and Mission Control scores possession. The grenade hill still works and stays selectable, but it is now post-MVP: the default hill is a spare phone in the utility role, captured by presence. A Stick hill (2026-09-26) and a phone hill (2026-10-02) have each run a two-player match on the bench. On the phone hill the hold target ended the match and the recap named the winner. On 2026-10-17 a bench run passed a two-team capture, contest and flip on the phone hill, and the field session then played King of the Hill twice on phone hills. |
+| King of the Hill | One point. Hold the hill and possession scores for your team. | Proven end to end through a tagger on 2026-09-10, using a BRX Smart Grenade in hill mode: the grenade beacons its owner, the tagger reports the beacon over Bluetooth, and Mission Control scores possession. The grenade hill still works, but the console does not offer it: load it through the API (`PUT /api/config` with `station_source` set to `grenade`). It is now post-MVP: the default hill is a spare phone in the utility role, captured by presence. A Stick hill (2026-09-26) and a phone hill (2026-10-02) have each run a two-player match on the bench. On the phone hill the hold target ended the match and the recap named the winner. On 2026-10-17 a bench run passed a two-team capture, contest and flip on the phone hill, and the field session then played King of the Hill twice on phone hills. |
 
 **Written, never played on taggers:**
 
@@ -84,7 +84,7 @@ tag. Concussion jams an enemy's weapon for a few seconds. Med Kit and Concussion
 test. EMP throws a pulse on the LEFT button that jams every enemy gun around you for a few seconds.
 
 Body Armor buys survival with reload speed. Armour Piercing counters Body Armor: against a bare
-target it kills no faster than a normal rifle, and against a heavily armoured one it ignores the
+target it kills more slowly than a normal rifle, and against a heavily armoured one it ignores the
 armour entirely.
 
 Who picks is set per slot, per game:
@@ -138,7 +138,7 @@ the reload without it counting for anything.
 
 A control point is a place on the field a team can own: the King of the Hill point, a Domination point, a bomb site. There are two ways to put one on your field, and the choice is not cheap against expensive.
 
-**The Smart Grenade is the only control point you can shoot**, and the only one that plays inside a native game with no host running at all. What it does and what it costs are on the [gameplay page](/manual/gameplay). It is the control point King of the Hill was proven with on hardware, on 2026-09-10, but the mode's default has since moved on: King of the Hill now defaults to a phone control point instead, and the grenade is a post-MVP option you can still pick.
+**The Smart Grenade is the only control point you can shoot**, and the only one that plays inside a native game with no host running at all. What it does and what it costs are on the [gameplay page](/manual/gameplay). It is the control point King of the Hill was proven with on hardware, on 2026-09-10, but the mode's default has since moved on: King of the Hill now defaults to a phone control point instead, and the grenade is a post-MVP option that the console does not offer. Only `PUT /api/config` with `station_source` set to `grenade` selects it.
 
 **A phone as a control point is King of the Hill's default (2026-09-24).** Read the table below as the plan. It is what you reach for when you want more than one point, or want the point to count people, or want it to keep its owner after you walk away.
 
@@ -150,7 +150,7 @@ A control point is a place on the field a team can own: the King of the Hill poi
 | Downed players | no idea they are there | ignored, so reviving on the point matters |
 | Contested | not readable. A non-capturing hit emits nothing we can decode | a real state it can see and announce |
 | Progress you can watch | the LED colour and a beep | a percentage on the air for other phones and stations, and an animated bar on its own screen, so a defender can see the point going |
-| A point nobody is standing on | ownership travels only over IR and only a gun receives IR, so nobody learns that a far point flipped until a player walks into range | the phone sits on the point all match and keeps its own state, so the point stays held with nobody there. It scores for its owner only while a living owner stands on it |
+| A point nobody is standing on | ownership travels only over IR and only a gun receives IR, so nobody learns that a far point flipped until a player walks into range | the phone sits on the point all match and keeps its own state, so the point stays held with nobody there. In King of the Hill it scores only while a living owner stands on it. In Domination an owned point keeps scoring with nobody on it |
 | Points talking to each other | no | yes, with no network at all. The adverts are broadcast, so a respawn station can read a control point |
 | Presence range | you aim a gun at it | a circle around the point, the same for every phone, with no direction at all. Its size at the default setting is not yet measured outdoors |
 | It fights back | yes. A tagger near an enemy-held hill takes damage from its own internal table. No damage shot goes through the air. So pushing onto a point you do not own costs you health | no |
@@ -161,7 +161,7 @@ The money does not buy capability, then. It buys the interaction: you can shoot 
 
 ## What is not built yet
 
-- Capture the Flag and Counter-Strike cannot be configured from Mission Control. Their settings do not cross the wire yet. King of the Hill and Domination are in the mode list. King of the Hill's hill now defaults to a phone control point rather than the Smart Grenade, which stays selectable as a post-MVP option. Domination runs only on phone or Stick control points.
+- Capture the Flag and Counter-Strike cannot be configured from Mission Control. Their settings do not cross the wire yet. King of the Hill and Domination are in the mode list. King of the Hill's hill now defaults to a phone control point rather than the Smart Grenade, which only `PUT /api/config` can select (`station_source` set to `grenade`), as a post-MVP option. Domination runs only on phone or Stick control points.
 - Extraction's objective rules (the zone, the loot, the channel timer) run only on the laptop command line. The phone knows nothing about them.
 - Syphon and regenerating health are laptop-only for the same reason.
 - Mission Control arms utility phones from the muster items panel: a spare phone can be armed as a respawn station or a control point before the match. An M5StickS3 has run as a hill in a two-phone King of the Hill match on the bench. It has not yet run at a field. The Smart Grenade is set by its own button, not by Mission Control.

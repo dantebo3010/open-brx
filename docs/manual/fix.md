@@ -1,5 +1,5 @@
 # Fix, mod and accessorise
-Last verified: 2026-11-22
+Last verified: 2026-12-20
 
 Diagnose a tagger that won't fire, work through the fix ladders for pairing, sound and battery,
 and see what the community repairs, mods and accessories actually look like.
@@ -104,9 +104,10 @@ about "screamers", the after-an-hour failure that ends hosted games.
    it out before you re-pair.
 4. **Still rainbow after 3 minutes?** → Re-pair with the steps below.
 5. **Just updated firmware (v4.30 or later)?** → The v4.30 "makeover" wipes your config. It also
-   breaks headset pairing until you go back into setup. Battle Company verified this fix for a
-   headset that will not pair after the update. Downgrade to the previous gun firmware, run
-   `SETUP` over the USB console, re-pair, then upgrade again.
+   breaks headset pairing. First try the re-pair steps below. If they
+   fail, contact Battle Company. Owners report a fix from Battle Company that downgrades the
+   firmware and runs the factory `SETUP` prompt. Do not try it yourself: the firmware cannot be
+   backed up, and a wrong `SETUP` answer re-provisions the gun.
 6. **Paired, then the whole fleet drops after an hour?** → Those are "screamers". See below.
 
 **Re-pair a headset to a tagger (Gen-3, the "PAIRING MODE" steps, contributed by the owner
@@ -126,8 +127,8 @@ community)**
 - **USB serial console (`QUERY` / `SETUP`):** the micro-USB programming port is a plain serial
   terminal (PuTTY in serial mode, or `screen`). `QUERY` prints the device record, including the
   Serial Number / Head PIN. That PIN matches the sticker on the paired headset. `SETUP` asks for a
-  headset serial to bind. Entering `SETUP` and backing out changes nothing. Committing it is a
-  factory re-provision. Credit LaserTagMods for the command set.
+  headset serial to bind. Entering `SETUP` and then switching the gun off changed nothing on our
+  bench. Do not answer its prompts: `SETUP` is factory provisioning. Credit LaserTagMods for the command set.
 - **Pairing PIN facts:** change one digit of the PIN and the pair breaks. Make the digits match
   again and it pairs again.
 
@@ -143,30 +144,31 @@ community)**
 
 1. **Android 11 or newer?** → Owners report that the official Callsign app works only on Android 10 and older. Use an
    older Android device.
-2. **Is the headset linked (not rainbow)?** → no → Callsign connects to a headset-less tagger,
-   then quietly drops about a second later. You cannot create a game until the app's top-right
-   icon is green and reads "connected". The gun answers other clients fine. The app is the thing
-   enforcing the headset.
+2. **Is the headset linked (not rainbow)?** → no → The gun drops any Bluetooth link about a second
+   after it connects if no headset is linked. The official app shows this as a connect, then a
+   quiet drop. You cannot create a game until the app's top-right icon is green and reads
+   "connected". Link the headset first.
 3. **"Connection failed" once?** → Try again. A Bluetooth link does not always come up first try,
    and that includes the official app. The link holds once it is up. Retrying is the fix, not a
    sign of a broken stack.
 4. **Reconnecting right after the gun dropped you?** → Wait at least 5 seconds after a
    gun-initiated disconnect. Any sooner and the new session comes up dead.
-5. **Gun is admin-locked?** → A locked tagger cannot host. Unlock it (LEFT+RIGHT 3 s).
+5. **Gun is admin-locked?** → A locked tagger cannot host. Unlock it with the same hold that set it: LEFT+RIGHT for 3 s, or
+   LEFT+RIGHT+SELECT for 3 s for the stronger lock.
 6. **Gen-1 tagger?** → It uses Bluetooth Classic. It advertises as `LTP-alpha` with the default
    pair code `0001`. It also needs the headset connected for Bluetooth to work at all. Gen-2/3
-   advertise as `Tactix-XXXX` over BLE with no PIN.
+   advertise as `Tactix2-XXXX` over BLE with no PIN.
 
 > **"My gun is called Tactix2 again."** Opening the official app resets an owner-assigned gun name
-> back to the factory `Tactix2`. The Bluetooth advertised name (`Tactix-XXXX`, built from the
-> radio address) is a different field and never changes. This is not a fault. Re-apply your name,
-> then power-cycle. The advertised name only refreshes at boot.
+> back to the factory `Tactix2`. The Bluetooth advertised name is `<gun name>-<last 4 hex of the
+> MAC>` and only refreshes at boot. This is not a fault. Re-apply your name with your own tools,
+> then power-cycle.
 
 ### What survives a Bluetooth drop vs. a power cycle
 
 | State | Survives a BLE drop? | Survives a power cycle? |
 |---|---|---|
-| Pushed game config (weapon, health pools, team) | Yes. Reconnect, re-spawn, reload, and it plays on with the config intact | No. The gun boots live with nothing loaded, so the whole head must be sent again |
+| Pushed game config (weapon, health pools, team) | Usually, but two bench readings disagree. Re-send the whole head after a reconnect | No. The gun boots live with nothing loaded, so the whole head must be sent again |
 | Alive/dead status and ammo count | Yes (the gun keeps counting) | No |
 | Indoor/outdoor mode (ALT at power-on) | Yes | Yes |
 | On-gun menu settings (lives, time, respawn, volume) | Yes | Yes. They are remembered per game mode |
@@ -186,12 +188,13 @@ When the gun fires but nothing lands, nothing is heard, or nothing lasts.
 ### "IR isn't registering hits"
 
 1. **Same team, friendly fire off?** → yes → Zero damage. The firmware enforces it in both
-   directions (one 2026-09-07 bench run registered team hits the other way round and is still
-   unexplained; treat the rule as documented, not proven): a same-team shot lands nothing, and an
+   directions (confirmed on the bench 2026-10-16; one earlier run,
+   on 2026-09-07, disagreed and is unexplained): a same-team shot lands nothing, and an
    enemy heal lands nothing either. Turn friendly fire on in the game settings if you want same-team
    hits to count.
-2. **Is the target alive and in a started game?** → no → A dead tagger accepts no IR at all. A
-   tagger that is set up but not started ignores it too. Silence from a corpse proves nothing.
+2. **Is the target alive and in a started game?** → no → A dead tagger takes no hits. A
+   tagger that is set up but not started ignores hits too. Silence from a dead player proves
+   nothing.
 3. **Bright sunlight?** → The gun's hit radius shrinks by about half in full sun, because of IR
    noise filtering. Range is best in shade and at night. Typical max is ~600 ft in good
    conditions.
@@ -222,9 +225,9 @@ When the gun fires but nothing lands, nothing is heard, or nothing lasts.
    speakers.
 2. **Volume set to 1?** → On-gun volume is 1-5 in the SELECT menu, and it is remembered per game
    mode.
-3. **Driven from an app or host?** → The wire-level volume command has a much wider range. The
-   Android Callsign app sends 100, and iOS sends 69. At a "safe" 30 you cannot hear weapon audio
-   outdoors at all.
+3. **Driven from an app or host?** → The wire-level volume command runs 0-100. The
+   Android Callsign app sends 100, and iOS sends 69. At 30 you cannot hear weapon audio at all,
+   and 69 was hard to hear outdoors. See the Sound page.
 4. **Booted into USB disk mode by accident?** → SELECT-at-boot turns the startup sound off
    completely. Reboot with nothing held.
 5. **Just updated to v4.30+?** → That release needs a complete new audio file set in the `AUDIO`
@@ -299,13 +302,18 @@ first, every time.
 
 **Firmware update over USB (the official path: use only Battle Company's files)**
 
+> **Warning.** The gun cannot read its firmware back, so a bad update has no undo. Update only
+> with a file from Battle Company, and only when they tell you to. Never reflash a gun whose
+> version reads `devhost`.
+
 1. Gun off. Hold SELECT, slide power on. There is no startup sound, and that is correct.
 2. Plug the micro-USB programming port (not the charging port) into a computer. A disk drive
    appears with a firmware `.BIN` at the root and an `AUDIO` folder.
-3. Delete the existing `.BIN`, then copy the new one to the root. Non-logo guns wait ~10 s and say
+3. Copy the existing `.BIN` to your computer and keep it. Then delete it from the gun and copy the
+   new one to the root. Non-logo guns wait ~10 s and say
    "UPGRADE COMPLETE". Gen-1 guns need an extra step: reboot, then press SELECT three times.
-4. Expect v4.30+ to wipe your config. It also breaks headset pairing until you re-run setup, and
-   it demands a complete new audio set in `AUDIO`.
+4. Expect v4.30+ to wipe your config. It also breaks headset pairing: use the re-pair steps on this page, and contact Battle
+   Company if they fail. It also demands a complete new audio set in `AUDIO`.
 5. Headset, hatchet, shield and sidearm firmware: hold the device's PROGRAM pin-button while
    powering on to enter disk mode, then replace the root file.
 
@@ -425,8 +433,8 @@ you.
   JBOX Mini is the minimal build: an ESP32, IR rx/tx and one RGB LED, powered over USB.
 - **JHALO:** a spare BRX headset plus an ESP32 becomes a respawn or utility box. It reuses gear
   you already own.
-- **Measured radio ranges (Jay, obstructed trail):** ESP-NOW reached ~250 ft, or ~580 ft with an
-  external antenna. LoRa standard mode reached ~1,370 ft with zero loss, but the round trip took
+- **Measured radio ranges (Jay, obstructed trail):** ESP-NOW reached ~250 ft, or ~580 ft in
+  long-range mode with an external antenna. LoRa standard mode reached ~1,370 ft with zero loss, but the round trip took
   ~3.5 s.
 
 ### Headset variants
@@ -471,7 +479,7 @@ Where BRX owners really solve things, and what each place is good for.
 - **Jay, "Extreme Laser Tag And More!" (YouTube @extremelasertag3602).** The grenade manual that
   never shipped, measured radio-range tests, every JBOX mode demonstrated, and the 45-rifle field
   host. Best for: seeing a mode or accessory actually work before you build it.
-- **lasertaginfo.org forum + Jay's Google Drive.** Legacy JEDGE documentation and binaries.
+- **lasertaginfo.org forum.** Legacy JEDGE documentation and binaries.
 - **SWAPTX-EVOLVER (Facebook).** The sister group for the SwapTX headset mod and Evolver
   cross-play.
 - **[Battle Company](https://battlecompany.com/).** Official manual PDFs (we link them, we do not rehost), the
