@@ -3,7 +3,7 @@ import { modes } from '../lib/facts.mjs';
 // Each caption cites a literal anchor in the landing page (docs/platform/index.md). The build checks it.
 export function scenes(repo) {
   return [
-    { id: 'hero', seconds: 5, photo: 'hero', caption: 'The BRX, unlocked.', anchor: 'The BRX, unlocked.' },
+    { id: 'hero', seconds: 5, photo: 'hero', caption: 'A phone rides each tagger.', anchor: 'A phone rides each tagger.' },
     { id: 'mc-armory', seconds: 4, ui: 'mc', layout: 'cards', regions: [{ selector: '[data-gun-card]', nth: 0 }, { selector: '[data-gun-card]', nth: 1 }], caption: 'Check every tagger before play.', anchor: '**Readiness board.**' },
     { id: 'mc-play', seconds: 4, ui: 'mc', layout: 'modes', regions: modes(repo).map((_, nth) => ({ selector: '[aria-label="game mode"] button', nth })), caption: 'Pick a game mode. Your rules.', anchor: '## Game modes' },
     { id: 'mc-kit', seconds: 4, ui: 'mc', layout: 'kit', regions: [

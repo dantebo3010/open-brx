@@ -69,7 +69,7 @@ The raw UIs retain their fixture values. These are not marketing counts.
 
 | Time | Duration | Source | Caption | Landing section |
 | --- | --- | --- | --- | --- |
-| 0 to 5 s | 5 s | Hero photo | The BRX, unlocked. | Hero |
+| 0 to 5 s | 5 s | Hero photo | A phone rides each tagger. | Hero |
 | 5 to 9 s | 4 s | MC readiness cards | Check every tagger before play. | Mission Control |
 | 9 to 13 s | 4 s | MC mode choices | Pick a game mode. Your rules. | Game modes |
 | 13 to 17 s | 4 s | MC roster, team and loadout controls | Set teams and loadouts. | Mission Control |
@@ -166,6 +166,7 @@ The landing page plays the landscape cut. The square cut is for social posts and
 5. For a review of the page, run `node site/video/storyboard.mjs <folder>`.
    The folder must be new, empty or an earlier storyboard. It builds the site into the folder and writes `storyboard.html` beside it: live frames of the landing page, clipped to the video.
 
-The poster is the first frame of the HUD hit scene, because the hero photo already sits just above the video.
+The video is the hero of the landing page. It starts by itself, muted, and loops; a button pauses it (`site/assets/site.js`).
+It does not start by itself under reduced motion or data saver. The poster is the first frame, so the start shows no jump.
 Captions sit above the bottom tenth of the frame, so the native player controls do not cover them.
 The build is run outside the Codex sandbox: the sandbox blocks ffmpeg and Chromium.

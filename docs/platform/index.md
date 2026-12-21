@@ -5,14 +5,12 @@ Open source software that turns stock Battle Company BRX taggers into a hosted g
 - [Get the app](/download/)
 - [Read the BRX manual](/manual/)
 
-![A BRX tagger with a phone mounted on the rail, the HUD live, headset beside it](/photos/hero.jpg)
-
 ```data
-counts
+highlight
 ```
 
 ```data
-highlight
+counts
 ```
 
 ## What is this?

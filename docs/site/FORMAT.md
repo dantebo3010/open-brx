@@ -62,9 +62,9 @@ Four pages are landings, not doc pages: `docs/platform/index.md` (`/`), `docs/pl
 
 - `# Title` is the hero headline. The first paragraph is the hero lede. The first list whose items
   are all links is the hero buttons (the first item is the primary button). The first image is the
-  hero photo.
-- Each `## Short name` opens a section (the short name becomes the small eyebrow label and the nav
-  anchor). The `### Big headline` directly under it is the section's display headline. The first
+  hero photo. The `highlight` component can take the place of the photo, as it does on `/`.
+- Each `## Short name` opens a section (the short name becomes the anchor and the header nav
+  label; the page does not print it). The `### Big headline` directly under it is the section's display headline. The first
   paragraph after that is the section lede.
 - A paragraph containing only images renders as a row of screenshots (one image is a wide shot, two
   or three are a row). Image paths are `/shots/<name>.jpg` (generated into `site/shots/` by `site/shots.mjs`,
@@ -80,8 +80,7 @@ Four pages are landings, not doc pages: `docs/platform/index.md` (`/`), `docs/pl
 - A ` ```data ` fence with one keyword renders a generated component. On landings: `counts`, `modes`,
   `roles`, `arsenal`, `manual`, `release`, `highlight` (the highlight video from `site/media/`, rendered by `site/video/build.mjs`), `huddemo` (the real phone HUD from `app/www`, `?demo&kit`, in the phone frame, loaded on tap). On a doc page: `download` (the Android card off `webapp/download/build.json`),
   plus the two tables below. Every component reads repo source (`site/lib/facts.mjs`), never prose.
-- A wide shot followed directly by a caption list is the pinned layout on a desktop: the shot holds
-  while the captions scroll past it.
+- A wide shot followed directly by a caption list sits beside its captions on a desktop, and above them on a phone.
 - Only `##` headings get anchors, same as a doc page.
 
 **Landing pages carry capabilities, never status.** No `Last verified` line, no dates anywhere, no

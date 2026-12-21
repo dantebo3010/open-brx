@@ -86,8 +86,9 @@ it('1b · a doc page opens with its title, and its header lists its own section'
     const wm = (await page.locator('.wm').innerText()).replace(/\s+/g, ' ').trim();
     const want = u.startsWith('/manual') || u === '/credits/' ? /^BRX ?\/ ?DOCS$/i : /^PLATFORM ?\/ ?DOCS$/i;   // every doc page carries DOCS; only the two landings are bare
     expect(wm, `${u}: the wordmark reads "${wm}"`).toMatch(want);
-    // and a hairline separates the wordmark from the section links beside it
-    expect(await page.locator('.brand').evaluate(e => getComputedStyle(e).borderRightWidth), `${u}: no separator after the wordmark`).toBe('1px');
+    // and a hairline separates the wordmark from the section links beside it (on a phone the links are behind the burger)
+    const beside = await page.locator('.topnav').isVisible();
+    expect(await page.locator('.brand').evaluate(e => getComputedStyle(e).borderRightWidth), `${u}: separator after the wordmark`).toBe(beside ? '1px' : '0px');
   }
 });
 
@@ -563,7 +564,7 @@ it('12 · the root landing renders every section with a loaded image and one h1'
     expect(phone.y + phone.height, 'the phone should overlap the console\'s lower edge').toBeGreaterThan(main.y + main.height);
     expect(phone.y, 'the phone should sit over the console, not below it').toBeLessThan(main.y + main.height);
   } else {
-    await expect(page.locator('.hero .photo img')).toBeVisible();
+    await expect(page.locator('.hero .photo').locator('img, video')).toBeVisible();
   }
   expect((await page.locator('.wm').innerText()).replace(/\s+/g, ' ').trim()).toMatch(/^OPEN-BRX ?\/$/i);
   // the wordmark sits on one line: icon, name and the nav links share a vertical centre within 3px
@@ -602,13 +603,18 @@ it('12 · the root landing renders every section with a loaded image and one h1'
   // modes that have not run on real taggers say so
   const wip = await page.locator('.tile.wip .badge').allTextContents();
   expect(wip.length, 'no mode is badged in development, yet state.py says some are unproven').toBeGreaterThan(0);
-  // sections: eyebrow + h2 each, anchored, and the header's in-page links resolve to them
+  // sections: one h2 each, anchored, and the header's in-page links resolve to them
   const secs = page.locator('main.landing section.feat');
   const srcMd = fs.readFileSync(path.join(DOCS, 'platform/index.md'), 'utf8');
   expect(await secs.count(), 'a landing section went missing').toBe((srcMd.match(/^## /gm) || []).length);
-  // the eyebrows number the sections in order, 01 upward, no gaps and no repeats
-  const eyebrows = await page.locator('main.landing .feat .feat-head .eyebrow').allTextContents();
-  expect(eyebrows.map(e => e.trim().slice(0, 2))).toEqual(eyebrows.map((_, i) => String(i + 1).padStart(2, '0')));
+  // no uppercase styling: labels and headlines are in sentence case
+  const upper = await page.locator('body *').evaluateAll(es => es.filter(e => getComputedStyle(e).textTransform === 'uppercase').map(e => e.className || e.tagName));
+  expect(upper, 'uppercase text-transform is back').toEqual([]);
+  // no label above a section headline: the h2 stands alone in its head
+  expect(await page.locator('main.landing .feat-head > :not(h2)').count(), 'a label is back above a section headline').toBe(0);
+  // a copied or extracted terminal keeps one command per line
+  for (const t of await page.locator('main.landing .term').allTextContents()) expect(t, 'terminal lines run together').not.toMatch(/\S\$ /);
+  expect(await page.locator('main.landing .card .term').textContent()).toMatch(/open-brx\n\$ cd open-brx\n\$ \.\/start\.sh\n/);
   for (const a of await page.locator('.topnav a[href^="#"]').evaluateAll(as => as.map(a => a.getAttribute('href')))) {
     expect(await page.locator(a).count(), `nav anchor ${a} has no target`).toBe(1);
   }
@@ -697,19 +703,19 @@ it('12d · motion reveals as you scroll and never hides content from readers', a
   for (let i = 0; i < await ns.count(); i++) {
     await expect.poll(async () => (await ns.nth(i).textContent()).replace(/,/g, ''), { timeout: 3000 }).toBe(await ns.nth(i).getAttribute('data-n'));
   }
-  // the pinned layout: the shot never overlaps the lede or the captions beside it (desktop only; it stacks on a phone)
+  // the side-by-side layout: the shot never overlaps the lede or the captions beside it (desktop only; it stacks on a phone)
   if (page.viewportSize().width >= 1024) {
     const pin = page.locator('.feat.pin').first();
     await pin.locator('.shot.wide').scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
     const [lede, shot, caps] = await Promise.all([pin.locator('> .lede').boundingBox(), pin.locator('.shot.wide').boundingBox(), pin.locator('.caps').boundingBox()]);
     const overlap = (a, b) => !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
-    expect(overlap(lede, shot), 'the pinned shot overlaps its lede').toBe(false);
-    expect(overlap(caps, shot), 'the pinned shot overlaps its captions').toBe(false);
+    expect(overlap(lede, shot), 'the shot overlaps its lede').toBe(false);
+    expect(overlap(caps, shot), 'the shot overlaps its captions').toBe(false);
   }
   // an in-page anchor lands its heading BELOW the sticky header, not under it (the heading used to be
   // scrolled to while still translated by its reveal, then slid up 18px under the header)
   for (const a of ['#mission-control', '#the-hud', '#game-modes']) {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });   // not networkidle: the hero video streams, so a busy machine may never go idle
     if (await page.locator('.burger').isVisible()) await page.locator('.burger').click();   // the nav is behind the burger on a phone
     await page.locator(`.topnav a[href="${a}"]`).click();
     await page.waitForTimeout(1200);
@@ -735,7 +741,7 @@ it('12d · motion reveals as you scroll and never hides content from readers', a
 it('12e · the landing is accessible: landmarks, heading order, contrast, tap targets, fonts', async ({ page }, testInfo) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   for (const lm of ['header', 'nav', 'main', 'footer']) expect(await page.locator(lm).count(), `no <${lm}>`).toBeGreaterThan(0);
-  // h1 then h2s only: the section eyebrows are labels, not headings, so the outline stays flat
+  // h1 then h2s only, so the outline stays flat
   const levels = await page.locator('main h1, main h2, main h3, main h4').evaluateAll(hs => hs.map(h => h.tagName));
   expect(levels[0]).toBe('H1');
   expect(levels.filter(l => l !== 'H1' && l !== 'H2'), 'a landing section skipped a heading level').toEqual([]);
@@ -828,7 +834,7 @@ it('12f · the manual front door searches from its hero and lists every manual p
 it('12i · every marketing landing answers "what is this" for a newcomer and links Battle Company', async ({ page }) => {
   for (const u of ['/', '/platform/', '/manual/']) {
     await page.goto(u, { waitUntil: 'networkidle' });
-    const sec = page.locator('main.landing section.feat', { has: page.locator('.eyebrow', { hasText: /what is (this|it)\?/i }) });
+    const sec = page.locator('main.landing section.feat', { has: page.locator('h2#what-is-this, h2#what-is-it') });
     expect(await sec.count(), `${u} has no "what is this" section`).toBe(1);
     await expect(sec.locator('a[href^="https://battlecompany.com"]')).toHaveCount(1);
     await expect(sec).toContainText(/laser tag/i);
@@ -838,21 +844,34 @@ it('12i · every marketing landing answers "what is this" for a newcomer and lin
   }
 });
 
-it('12v · the highlight video on the landing loads nothing until play, and every file it names is served', async ({ page, request }) => {
+it('12v · the hero video starts by itself, loops, and the button pauses it', async ({ page, request }) => {
   const errors = watchErrors(page);
-  const media = [];
-  page.on('request', r => { if (/\/media\/.*\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
-  await page.goto('/', { waitUntil: 'networkidle' });
-  await page.locator('figure.video').scrollIntoViewIfNeeded();
-  await page.waitForLoadState('networkidle');
-  expect(media, 'no video bytes before play').toEqual([]);
-  const video = page.locator('figure.video video');
+  await page.goto('/');
+  const video = page.locator('.hero figure.video video');
   await expect(video).toHaveCount(1);
-  // a silent video with burned-in captions: muted, inline on a phone, and nothing fetched before play
-  expect(await video.evaluate(v => [v.muted, v.playsInline, v.preload, v.autoplay])).toEqual([true, true, 'none', false]);
+  expect(await video.evaluate(v => [v.muted, v.playsInline, v.loop, v.controls])).toEqual([true, true, true, false]);
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime > 0), 'the video plays with no click').toBe(true);
+  const button = page.locator('.hero .video-toggle');
+  await expect(button).toHaveAttribute('aria-label', 'Pause video');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-label', 'Play video');
+  expect(await video.evaluate(v => v.paused)).toBe(true);
+  // a pause by the reader survives a scroll away and back
+  const visible = () => video.evaluate(v => { const r = v.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect.poll(visible).toBe(false);
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(visible).toBe(true);
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(await video.evaluate(v => v.paused), 'a pause sticks').toBe(true);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-label', 'Pause video');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => video.evaluate(v => v.paused), 'it holds off screen').toBe(true);
   // screen readers get the same captions as text
   const text = await page.locator('#highlight-text').textContent();
-  expect(text).toContain('The BRX, unlocked.');
+  expect(text).toContain('A phone rides each tagger.');
   expect(text).not.toMatch(/\u2014/);
   const urls = [await video.getAttribute('poster'), ...await video.locator('source').evaluateAll(s => s.map(x => x.getAttribute('src')))];
   expect(urls.length).toBe(3);
@@ -862,6 +881,22 @@ it('12v · the highlight video on the landing loads nothing until play, and ever
     expect(r.headers()['content-type'], u).toMatch(/^(video\/mp4|video\/webm|image\/jpeg)/);
   }
   expect(errors).toEqual([]);
+});
+
+it('12w · with reduced motion the hero video loads nothing until play', async ({ page }) => {
+  const media = [];
+  page.on('request', r => { if (/\/media\/.*\.(mp4|webm)$/.test(new URL(r.url()).pathname)) media.push(r.url()); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('.hero .video').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  expect(media, 'no video bytes before play').toEqual([]);
+  await page.locator('.hero .video-toggle').click();
+  await expect.poll(() => page.locator('.hero video').evaluate(v => !v.paused && v.currentTime > 0)).toBe(true);
+  // turning reduced motion on while the video plays stops it
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => page.locator('.hero video').evaluate(v => v.paused)).toBe(true);
 });
 
 it('12j · the live HUD demo on the landing is the real app: pick a weapon, ready up', async ({ page }) => {
